@@ -126,8 +126,20 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   view.set(root);
   if (camera) view.yaw = camera.yaw;
   list.forEach((n, i) => (n.cat = String(i).padStart(3, "0")));
-  added.forEach(graft);
-  for (const rec of added) if (edits[rec.id]) Object.assign(byId[rec.id], edits[rec.id]);
+  const childrenByParent = new Map();
+  for (const rec of added) {
+    if (!childrenByParent.has(rec.parent)) childrenByParent.set(rec.parent, []);
+    childrenByParent.get(rec.parent).push(rec);
+  }
+  function graftChildren(parentId) {
+    for (const rec of childrenByParent.get(parentId) || []) {
+      if (graft(rec)) graftChildren(rec.id);
+    }
+  }
+  graftChildren(root.id);
+  for (const rec of added) {
+    if (byId[rec.id] && edits[rec.id]) Object.assign(byId[rec.id], edits[rec.id]);
+  }
 
   // Deleting a concept removes it and everything inside it, plus every connection to them.
   let myLinks = [], unlinked = [];
