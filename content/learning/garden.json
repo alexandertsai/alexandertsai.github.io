@@ -1,5 +1,5 @@
 {
-  "saved": 1795931916354,
+  "saved": 1795942638626,
   "added": [
     {
       "id": "umwixasws",
@@ -17,7 +17,7 @@
       "id": "umwiyr9o9",
       "title": "mechanistic interpretability",
       "note": "",
-      "parent": "umwixb2wh"
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4"
     },
     {
       "id": "umwk7yqze",
@@ -41,7 +41,7 @@
       "id": "umwizxpma",
       "title": "model training",
       "note": "",
-      "parent": "umwixb2wh"
+      "parent": "u81b32b03-3aa0-427b-8ab2-562e060dd5d1"
     },
     {
       "id": "umwizymrr",
@@ -62,22 +62,16 @@
       "parent": "umwizyqff"
     },
     {
-      "id": "umwj01xjg",
-      "title": "learning algorithms",
-      "note": "",
-      "parent": "umwizyqff"
-    },
-    {
       "id": "umwj021w0",
       "title": "grpo",
       "note": "",
-      "parent": "umwj01xjg"
+      "parent": "umwizyqff"
     },
     {
       "id": "umwj022hi",
       "title": "dpo",
       "note": "",
-      "parent": "umwj01xjg"
+      "parent": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34"
     },
     {
       "id": "umwj0gssf",
@@ -116,16 +110,10 @@
       "parent": "umwj20i3k"
     },
     {
-      "id": "umwj2nr3p",
-      "title": "phenomena",
-      "note": "",
-      "parent": "umwixasws"
-    },
-    {
       "id": "umwj2ojaq",
       "title": "Double Descent",
       "note": "",
-      "parent": "umwj2nr3p"
+      "parent": "u55ebfabe-c8c7-4f26-a780-5e2848197520"
     },
     {
       "id": "umwk71qu8",
@@ -143,7 +131,7 @@
       "id": "umwlgqbcv",
       "title": "vlm",
       "note": "",
-      "parent": "umwk71qu8"
+      "parent": "umwljzrh2"
     },
     {
       "id": "umwlgqbx7",
@@ -170,28 +158,22 @@
       "parent": "umwlgrszb"
     },
     {
-      "id": "umwlgt1md",
-      "title": "inference parameters",
-      "note": "",
-      "parent": "umwlgpkgm"
-    },
-    {
       "id": "umwlgt6rn",
       "title": "temperature",
       "note": "",
-      "parent": "umwlgt1md"
+      "parent": "umwlgrszb"
     },
     {
       "id": "umwlgtgm2",
       "title": "top-k",
       "note": "",
-      "parent": "umwlgt1md"
+      "parent": "umwlgrszb"
     },
     {
       "id": "umwlgticb",
       "title": "top-;",
       "note": "",
-      "parent": "umwlgt1md"
+      "parent": "umwlgrszb"
     },
     {
       "id": "umwlgy8ux",
@@ -203,7 +185,7 @@
       "id": "umwlh3050",
       "title": "cot monitoring",
       "note": "",
-      "parent": "umwk7yqze"
+      "parent": "u25f3217b-aaf6-4897-9b56-b509db61b9f5"
     },
     {
       "id": "umwlh6qe1",
@@ -239,61 +221,55 @@
       "id": "umwlhpunw",
       "title": "speculative decoding",
       "note": "",
-      "parent": "umwlgrszb"
+      "parent": "umwlhav29"
     },
     {
       "id": "umwljuysy",
       "title": "ViT",
       "note": "",
-      "parent": "umwk71qu8"
-    },
-    {
-      "id": "umwljzeo4",
-      "title": "terminology",
-      "note": "",
-      "parent": "umwixb2wh"
+      "parent": "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53"
     },
     {
       "id": "umwljzler",
       "title": "autoregressive",
       "note": "",
-      "parent": "umwljzeo4"
+      "parent": "umwlgqbx7"
     },
     {
       "id": "umwljzrh2",
       "title": "multimodal",
       "note": "",
-      "parent": "umwljzeo4"
+      "parent": "umwk71qu8"
     },
     {
       "id": "umwlk1ho5",
       "title": "token",
       "note": "",
-      "parent": "umwljzeo4"
+      "parent": "umwlgqbx7"
     },
     {
       "id": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
+      "title": "computer vision",
       "note": "Computer vision usually refers to using computers to ingest visual data and doing something with that. For example, we might want to:\n\n- Use our camera footage to track how many visitors are entering our store every day. \n- Analyse an X-ray for signs of cancer.\n- Improve the accuracy of Face ID. \n\nThese are all computer vision tasks.",
-      "parent": "umwixasws",
-      "title": "computer vision"
+      "parent": "root"
     },
     {
       "id": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
+      "title": "agents",
       "note": "Agents are LLMs with tools. The objective is to extend the functionalities of a basic LLM. Instead of a simply chatbot, agents are able to perform tasks end-to-end. For example, it could use a web-search tool to find you the cheapest flights to Hawaii and then use a browser tool to book it in your Chrome browser.",
-      "parent": "umwixb2wh",
-      "title": "agents"
+      "parent": "umwixb2wh"
     },
     {
       "id": "uff1a5bd3-4a0d-492c-aeb3-3631766b5514",
+      "title": "domains",
       "note": "Domains are different ways to represent the information within an image. Thinking of images as pixels is pretty intuitive. There are, however, many other ways to represent images too! \n\nMathematically, we can think of switching domains as a *change of basis*.",
-      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
-      "title": "domains"
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6"
     },
     {
       "id": "u55c96259-6644-4df5-a5fc-c89758a8e314",
+      "title": "Always-on Agents",
       "note": "Most agents are reactive. Always-on agents aim to be proactive instead, doing things before you ask for it. For example, it might scan your email and send you a reminder that someone is trying to reach you about your extended car warranty.\n\nBeyond basic scanning capabilities, today’s proactive agents can be incredibly intelligent. I once forgot about a piece of homework. Overnight (without being asked), it scanned my course website and told me I’ve got a deadline today that the instructors added later.\n\nExamples include Meta’s Muse, X’s Grokbot, or ChatGPT dots.",
-      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
-      "title": "Always-on Agents"
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
     },
     {
       "id": "u5c9911fc-ede3-4a78-b567-22ab83413c84",
@@ -340,19 +316,19 @@
     {
       "id": "u13b5da65-8459-415e-beea-178e119f317b",
       "note": "",
-      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
       "title": "activation functions"
     },
     {
       "id": "u05cc5125-c083-42d3-b7d3-a7ff4e6d6758",
       "note": "",
-      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
       "title": "Neural Networks"
     },
     {
       "id": "u6f62e386-263c-4e79-a720-212257296482",
       "note": "",
-      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
       "title": "residual connections"
     },
     {
@@ -382,31 +358,31 @@
     {
       "id": "ued1da260-09c7-4d53-aed7-778de1322f89",
       "note": "",
-      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "parent": "u338d4649-d385-405e-be55-88aa1c3cf9f9",
       "title": "backpropogation"
     },
     {
       "id": "ue6155016-3f43-4742-a848-acc962b9faef",
       "note": "",
-      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "parent": "u338d4649-d385-405e-be55-88aa1c3cf9f9",
       "title": "gradient descent"
     },
     {
       "id": "u442d17c3-ee44-4ec4-ac89-e46ab038855a",
       "note": "",
-      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "parent": "u338d4649-d385-405e-be55-88aa1c3cf9f9",
       "title": "optimizers"
     },
     {
       "id": "ue35b9b58-694d-4a79-9d46-959b925ac510",
       "note": "",
-      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "parent": "ucd5bb0f4-828b-4401-9d65-5f46c60f1ed9",
       "title": "Initialisation"
     },
     {
       "id": "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
       "note": "",
-      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "parent": "ucd5bb0f4-828b-4401-9d65-5f46c60f1ed9",
       "title": "Loss functions"
     },
     {
@@ -432,16 +408,366 @@
       "note": "",
       "parent": "ue35b9b58-694d-4a79-9d46-959b925ac510",
       "title": "Xavier Initialisation"
+    },
+    {
+      "id": "u76f44fb7-7a6a-4878-9a03-73e1a7d62b04",
+      "note": "",
+      "parent": "umwixasws",
+      "title": "learning theory"
+    },
+    {
+      "id": "u43773cf2-e035-436c-9dd8-7b32d388321c",
+      "note": "",
+      "parent": "u76f44fb7-7a6a-4878-9a03-73e1a7d62b04",
+      "title": "bias-variance tradeoff"
+    },
+    {
+      "id": "ubbbd3adb-7ad7-41d9-9d4f-a8790110c6c1",
+      "note": "",
+      "parent": "u76f44fb7-7a6a-4878-9a03-73e1a7d62b04",
+      "title": "overfitting"
+    },
+    {
+      "id": "uda944bb2-4e63-4cf8-b21a-d55190c4540a",
+      "note": "",
+      "parent": "u76f44fb7-7a6a-4878-9a03-73e1a7d62b04",
+      "title": "regularization"
+    },
+    {
+      "id": "uac6f8ecf-0ab8-4cf5-a54d-0b452faf9219",
+      "note": "",
+      "parent": "umwixasws",
+      "title": "models"
+    },
+    {
+      "id": "u7ab7c46f-9a88-4348-9da5-b9a13ad8a413",
+      "note": "",
+      "parent": "uac6f8ecf-0ab8-4cf5-a54d-0b452faf9219",
+      "title": "linear models"
+    },
+    {
+      "id": "ua516ee12-35b6-4501-b00d-3885d67f6511",
+      "note": "",
+      "parent": "u7ab7c46f-9a88-4348-9da5-b9a13ad8a413",
+      "title": "linear regression"
+    },
+    {
+      "id": "ue802e89d-314e-401d-a5d6-34779f72bf47",
+      "note": "",
+      "parent": "u7ab7c46f-9a88-4348-9da5-b9a13ad8a413",
+      "title": "logistic regression"
+    },
+    {
+      "id": "u94e8887d-b039-4387-bd2e-4af140a265d2",
+      "note": "",
+      "parent": "uac6f8ecf-0ab8-4cf5-a54d-0b452faf9219",
+      "title": "tree-based models"
+    },
+    {
+      "id": "ubb4a56cf-49e8-4cf2-96be-706bb8014f2b",
+      "note": "",
+      "parent": "u94e8887d-b039-4387-bd2e-4af140a265d2",
+      "title": "decision trees"
+    },
+    {
+      "id": "u78df7bc9-a3b7-4b1a-868a-38a84121aef3",
+      "note": "",
+      "parent": "u94e8887d-b039-4387-bd2e-4af140a265d2",
+      "title": "random forests"
+    },
+    {
+      "id": "u64919f52-d346-4df1-8fc7-7c1392cc1674",
+      "note": "",
+      "parent": "u94e8887d-b039-4387-bd2e-4af140a265d2",
+      "title": "XGBoost"
+    },
+    {
+      "id": "u66ac758d-1e61-4376-894f-9db75e505671",
+      "note": "",
+      "parent": "uac6f8ecf-0ab8-4cf5-a54d-0b452faf9219",
+      "title": "clustering"
+    },
+    {
+      "id": "udffddaea-d321-42c9-b7e6-beff1bad4d34",
+      "note": "",
+      "parent": "u66ac758d-1e61-4376-894f-9db75e505671",
+      "title": "k-means"
+    },
+    {
+      "id": "u93114398-de0d-4b62-b0c5-9e247fbd3a70",
+      "note": "",
+      "parent": "u66ac758d-1e61-4376-894f-9db75e505671",
+      "title": "DBSCAN"
+    },
+    {
+      "id": "ude9d93a8-3e55-446f-9eed-6c30a6297b0c",
+      "note": "",
+      "parent": "uac6f8ecf-0ab8-4cf5-a54d-0b452faf9219",
+      "title": "dimensionality reduction"
+    },
+    {
+      "id": "uc15b909a-23ba-495b-91e8-5d5e0e53bdce",
+      "note": "",
+      "parent": "ude9d93a8-3e55-446f-9eed-6c30a6297b0c",
+      "title": "PCA"
+    },
+    {
+      "id": "ub772fe56-7f4b-4626-9b72-64d6ae0cbb03",
+      "note": "",
+      "parent": "ude9d93a8-3e55-446f-9eed-6c30a6297b0c",
+      "title": "t-SNE"
+    },
+    {
+      "id": "u4156b00c-ce2f-4d01-b0ac-fc4d32b1b6f0",
+      "note": "",
+      "parent": "ude9d93a8-3e55-446f-9eed-6c30a6297b0c",
+      "title": "UMAP"
+    },
+    {
+      "id": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
+      "note": "",
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "architectures"
+    },
+    {
+      "id": "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
+      "note": "",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
+      "title": "Transformers"
+    },
+    {
+      "id": "ubc33a860-467e-4515-946e-71ecc9391fe5",
+      "note": "",
+      "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
+      "title": "attention"
+    },
+    {
+      "id": "ud106a3b3-c6c4-43cb-bf87-9cd411c8d58e",
+      "note": "",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
+      "title": "CNNs"
+    },
+    {
+      "id": "u53a5b122-f6bc-405c-a508-97e9cbd1bf62",
+      "note": "",
+      "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
+      "title": "normalization"
+    },
+    {
+      "id": "u993cf888-9b28-4de0-bb76-68c1e4efc7bf",
+      "note": "",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
+      "title": "diffusion"
+    },
+    {
+      "id": "u338d4649-d385-405e-be55-88aa1c3cf9f9",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "optimization"
+    },
+    {
+      "id": "ucd5bb0f4-828b-4401-9d65-5f46c60f1ed9",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "setup"
+    },
+    {
+      "id": "u55ebfabe-c8c7-4f26-a780-5e2848197520",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "generalization & dynamics"
+    },
+    {
+      "id": "ua59f74d2-584d-4b37-ad7e-5875e6e39712",
+      "note": "",
+      "parent": "u55ebfabe-c8c7-4f26-a780-5e2848197520",
+      "title": "scaling laws"
+    },
+    {
+      "id": "ub95a6bf8-d977-4fd7-a3ad-599c24bf1c2c",
+      "note": "",
+      "parent": "u55ebfabe-c8c7-4f26-a780-5e2848197520",
+      "title": "grokking"
+    },
+    {
+      "id": "ud627b595-e7bd-4298-ad87-356d5398a229",
+      "note": "",
+      "parent": "umwljzrh2",
+      "title": "audio models"
+    },
+    {
+      "id": "ua9ab3f51-acd9-4dbf-a2a1-23cf0b26774a",
+      "note": "",
+      "parent": "umwljzrh2",
+      "title": "video models"
+    },
+    {
+      "id": "u81b32b03-3aa0-427b-8ab2-562e060dd5d1",
+      "note": "",
+      "parent": "umwixb2wh",
+      "title": "training"
+    },
+    {
+      "id": "u9f28a4d9-ee29-4d69-b750-4c4910749086",
+      "note": "",
+      "parent": "u81b32b03-3aa0-427b-8ab2-562e060dd5d1",
+      "title": "pre-training"
+    },
+    {
+      "id": "u8471f673-188b-4322-a32b-adef56146700",
+      "note": "",
+      "parent": "u81b32b03-3aa0-427b-8ab2-562e060dd5d1",
+      "title": "mid-training"
+    },
+    {
+      "id": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34",
+      "note": "",
+      "parent": "umwizxpma",
+      "title": "preference optimization"
+    },
+    {
+      "id": "u3a26c72b-4855-48d9-b8e7-4dc5546edc76",
+      "note": "",
+      "parent": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34",
+      "title": "RLHF"
+    },
+    {
+      "id": "u346c52bf-e7df-4b00-a18a-31b259dd5b78",
+      "note": "",
+      "parent": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34",
+      "title": "KTO"
+    },
+    {
+      "id": "uef92a2c4-2c9f-44d6-8466-69a978410485",
+      "note": "",
+      "parent": "umwizyqff",
+      "title": "PPO"
+    },
+    {
+      "id": "u629658f3-7478-4cc3-9f3f-184db02cf242",
+      "note": "",
+      "parent": "umwizyqff",
+      "title": "verifiable rewards"
+    },
+    {
+      "id": "ud4b341ab-bc1b-4207-a416-c1ece3d001f0",
+      "note": "",
+      "parent": "umwlhav29",
+      "title": "quantization"
+    },
+    {
+      "id": "ude922d27-552d-4cfd-a13e-46e7e3a98e2f",
+      "note": "",
+      "parent": "umwlhav29",
+      "title": "continuous batching"
+    },
+    {
+      "id": "ud81d93ed-a185-4f78-9269-ff80165ab7db",
+      "note": "",
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
+      "title": "memory"
+    },
+    {
+      "id": "u1fced936-d67a-4949-abae-934cf28ca443",
+      "note": "",
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
+      "title": "planning"
+    },
+    {
+      "id": "u9f8605e9-8220-4981-926d-b06bc1252cda",
+      "note": "",
+      "parent": "u94d8d224-e822-40f8-be3c-469ed70fea29",
+      "title": "benchmarks"
+    },
+    {
+      "id": "u27cefd59-d26f-4410-ad30-451351ced78b",
+      "note": "",
+      "parent": "u94d8d224-e822-40f8-be3c-469ed70fea29",
+      "title": "LLM-as-a-judge"
+    },
+    {
+      "id": "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53",
+      "note": "",
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
+      "title": "vision architectures"
+    },
+    {
+      "id": "u23e5c2c5-9c6b-48d2-918b-76227aafeed9",
+      "note": "",
+      "parent": "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53",
+      "title": "segmentation"
+    },
+    {
+      "id": "u117fe6fa-d945-4f3e-ba10-ac2097735d8d",
+      "note": "",
+      "parent": "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53",
+      "title": "object detection"
+    },
+    {
+      "id": "u4eb222ea-4a0f-4a3a-b5dd-7b2ee92902fd",
+      "note": "",
+      "parent": "umwj20i3k",
+      "title": "world models"
+    },
+    {
+      "id": "u1cc37379-3032-4e6d-a080-839651b865ed",
+      "note": "",
+      "parent": "umwj20i3k",
+      "title": "sim-to-real"
+    },
+    {
+      "id": "ud54e07f7-c11f-4563-bdd5-af0961eb9b29",
+      "note": "",
+      "parent": "umwj20i3k",
+      "title": "kinematics"
+    },
+    {
+      "id": "u3c1d1a00-79f9-4bf6-b21a-06772d118c1a",
+      "note": "",
+      "parent": "umwj20i3k",
+      "title": "control"
+    },
+    {
+      "id": "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "note": "",
+      "parent": "umwixb2wh",
+      "title": "safety"
+    },
+    {
+      "id": "u25f3217b-aaf6-4897-9b56-b509db61b9f5",
+      "note": "",
+      "parent": "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "title": "oversight & monitoring"
+    },
+    {
+      "id": "u411b3025-686f-45a7-8716-743a1d1560cf",
+      "note": "",
+      "parent": "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "title": "alignment"
+    },
+    {
+      "id": "ueae8b27c-cafe-4fc1-b043-29079c8c84e6",
+      "note": "",
+      "parent": "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "title": "red-teaming"
+    },
+    {
+      "id": "ue7a3def7-6877-4007-aa80-50f25b6d22b7",
+      "note": "",
+      "parent": "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "title": "scheming"
+    },
+    {
+      "id": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
+      "note": "",
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "core concepts"
     }
   ],
   "edits": {
     "umwj20q3a": {
-      "title": "Visual-Language Action Models",
+      "title": "Vision-Language-Action Models",
       "note": "VLAs take in both:\n- natural language instructions e.g. \"move banana to the left\" \n- visual observations e.g. image of the banana on the table \nand output a sequence of actions for a robot to undertake. For example, they could output a sequence of numbers representing translations and rotations a robot arm must do.\n\nThey are essentially fine-tuned VLMs that are able to output sequences of robot actions instead of regular text."
-    },
-    "umwj2nr3p": {
-      "title": "phenomena",
-      "note": "Interesting things we've observed"
     },
     "umwj2ojaq": {
       "title": "Double Descent",
@@ -456,7 +782,7 @@
       "note": "The fascinating study of how neural networks work."
     },
     "umwizxpma": {
-      "title": "post training",
+      "title": "post-training",
       "note": "How do you make models even better?"
     },
     "umwk71qu8": {
@@ -475,10 +801,6 @@
       "title": "top-k",
       "note": "Keep the most probable k tokens."
     },
-    "umwlgt1md": {
-      "title": "inference parameters",
-      "note": "How do we alter the process of when a model generates a response?"
-    },
     "umwlgt6rn": {
       "title": "temperature",
       "note": "A value more than or equal to zero. Lower temperature (0-0.3) makes models deterministic, they output fixed, typically rigid-sounding responses. High temperature (past 1) can make models go crazy. Typically we elect around 0.7."
@@ -488,7 +810,7 @@
       "note": "You ensure the model outputs some kind of structured output. This is useful when you want the model to output a very specific format, e.g. valid JSON only. We do this by masking invalid tokens and setting them to negative infinity.\n\nThis guarantees a valid output but not a good one. If your model was going to violate the constraints anyway, the output is probably going to be bad."
     },
     "umwlh3050": {
-      "title": "cot monitoring",
+      "title": "CoT monitoring",
       "note": "Chain-of-Thought monitoring is essentially reading the model's reasoning and from there understanding its thoughts and intents. We would hope that if the model was cheating on a task, it would expose this through its CoT."
     },
     "umwlh6v7h": {
@@ -532,10 +854,54 @@
       "note": "Multimodal refers to different modalities: image, video, or audio. Non-multimodal models typically refer to models that can only process text."
     },
     "umwixasws": {
-      "note": "Machine Learning (in a traditional sense) is not the same as generative AI. Instead of trying to generate code for a website, we are usually trying to make a singular prediction.\n\nFor example, given the past 5 years of house purchase data (sale prices, location, number of rooms etc), can we predict how much some house today would sell for?"
+      "note": "Machine Learning (in a traditional sense) is not the same as generative AI. Instead of trying to generate code for a website, we are usually trying to make a singular prediction.\n\nFor example, given the past 5 years of house purchase data (sale prices, location, number of rooms etc), can we predict how much some house today would sell for?",
+      "title": "Classical Machine Learning"
     },
     "uded9722d-991d-4253-87eb-194b451248a1": {
       "note": "The frequency domain, in my opinion, is incredibly difficult to really understand, so this explanation will remain overly simplified. The idea is that in most images we've got two areas: high-frequency areas and low-frequency ones.\n\nHigh-frequency areas have lots of fine, rapidly-changing details, such as a photo of the many blades of waving grass on the ground, or a microscropic view of a cell. Low-frequency areas are smooth. Picture a blue sky or a plain and boring white wall.\n\nConsider a 1920x1080 black and white image. Instead of representing each pixel as a number between 0-255 signalling how bright that pixel is, we now have 1920x1080 complex numbers. Each complex number contains the magnitude and phase of a certain pattern - sorta like how present it is and where it started being present. The angle and period of the pattern are derived from the angle of that point from the centre of an image and and how far that coordinate is from the centre of an image. I recommend watching a video on this as you will likely remain confused if you only read blogs.\n\nIf I took an image of a brick wall, vertical and horizontal edges would be very present (since bricks are rectangular), but diagonal edges probably wouldn't be too present.\n\nFrequency domains are useful for image sharpening and blurring. If I wanted to blur an image, I could just delete all the high frequency parts."
+    },
+    "u062bec1a-3116-41b8-9f3d-eb5e548a12b4": {
+      "title": "loss functions"
+    },
+    "u80f7a2e0-6b85-42cd-bc24-2498fe8ae61b": {
+      "title": "SwiGLU"
+    },
+    "ue35b9b58-694d-4a79-9d46-959b925ac510": {
+      "title": "initialisation"
+    },
+    "ued1da260-09c7-4d53-aed7-778de1322f89": {
+      "title": "backpropagation"
+    },
+    "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6": {
+      "title": "Computer Vision"
+    },
+    "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4": {
+      "title": "Deep Learning"
+    },
+    "uff1a5bd3-4a0d-492c-aeb3-3631766b5514": {
+      "title": "image representations"
+    },
+    "umwixb2wh": {
+      "title": "Foundation Models & LLMs"
+    },
+    "umwj20i3k": {
+      "title": "Robotics"
+    },
+    "umwj021w0": {
+      "title": "GRPO"
+    },
+    "umwj022hi": {
+      "title": "DPO"
+    },
+    "umwlgrszb": {
+      "note": "How do we alter the process of when a model generates a response?",
+      "title": "decoding & sampling"
+    },
+    "umwlh6qe1": {
+      "title": "phases"
+    },
+    "umwlhav29": {
+      "title": "optimizations"
     }
   },
   "deleted": [],
@@ -563,6 +929,36 @@
     [
       "u5c9911fc-ede3-4a78-b567-22ab83413c84",
       "uac43448b-3ccf-4e40-97bb-0c88cf1e7f19",
+      "related"
+    ],
+    [
+      "umwj2ojaq",
+      "u43773cf2-e035-436c-9dd8-7b32d388321c",
+      "related"
+    ],
+    [
+      "umwljuysy",
+      "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
+      "related"
+    ],
+    [
+      "umwj20q3a",
+      "umwlgqbcv",
+      "related"
+    ],
+    [
+      "umwlh3050",
+      "umwlgqbx7",
+      "related"
+    ],
+    [
+      "umwiyr9o9",
+      "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "related"
+    ],
+    [
+      "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
+      "ubc33a860-467e-4515-946e-71ecc9391fe5",
       "related"
     ]
   ],
@@ -674,6 +1070,12 @@
       {
         "title": "Explainer video on frequencies",
         "url": "https://www.youtube.com/watch?v=OOu5KP3Gvx0"
+      }
+    ],
+    "udffddaea-d321-42c9-b7e6-beff1bad4d34": [
+      {
+        "title": "e-means (a faster k-means)",
+        "url": "https://e-means.github.io/"
       }
     ]
   }
