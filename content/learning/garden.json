@@ -1,5 +1,5 @@
 {
-  "saved": 1795813135295,
+  "saved": 1795931916354,
   "added": [
     {
       "id": "umwixasws",
@@ -326,28 +326,112 @@
       "title": "wavelet"
     },
     {
-      "id": "umwy426ax",
-      "note": "Agents are LLMs that can call tools and complete tasks end-to-end. They can be thought of as extensions of a regular LLM.",
+      "id": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "note": "",
+      "parent": "root",
+      "title": "deep learning"
+    },
+    {
+      "id": "u94d8d224-e822-40f8-be3c-469ed70fea29",
+      "note": "",
       "parent": "umwixb2wh",
-      "title": "agents"
+      "title": "evaluations"
     },
     {
-      "id": "umwy42cfv",
+      "id": "u13b5da65-8459-415e-beea-178e119f317b",
       "note": "",
-      "parent": "umwy426ax",
-      "title": "agent swarms"
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "activation functions"
     },
     {
-      "id": "umwy43675",
+      "id": "u05cc5125-c083-42d3-b7d3-a7ff4e6d6758",
       "note": "",
-      "parent": "umwy426ax",
-      "title": "tools"
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "Neural Networks"
     },
     {
-      "id": "umwy43a9p",
+      "id": "u6f62e386-263c-4e79-a720-212257296482",
       "note": "",
-      "parent": "umwy426ax",
-      "title": "harness"
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "residual connections"
+    },
+    {
+      "id": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "note": "How do we train neural networks?",
+      "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
+      "title": "training"
+    },
+    {
+      "id": "ucbd93cf6-1ed6-4971-99dd-36684774264e",
+      "note": "",
+      "parent": "u13b5da65-8459-415e-beea-178e119f317b",
+      "title": "ReLU"
+    },
+    {
+      "id": "u80f7a2e0-6b85-42cd-bc24-2498fe8ae61b",
+      "note": "",
+      "parent": "u13b5da65-8459-415e-beea-178e119f317b",
+      "title": "SwigLU"
+    },
+    {
+      "id": "u84aa9829-2ae3-40aa-96e0-1f674cef3f14",
+      "note": "",
+      "parent": "u13b5da65-8459-415e-beea-178e119f317b",
+      "title": "Sigmoid"
+    },
+    {
+      "id": "ued1da260-09c7-4d53-aed7-778de1322f89",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "backpropogation"
+    },
+    {
+      "id": "ue6155016-3f43-4742-a848-acc962b9faef",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "gradient descent"
+    },
+    {
+      "id": "u442d17c3-ee44-4ec4-ac89-e46ab038855a",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "optimizers"
+    },
+    {
+      "id": "ue35b9b58-694d-4a79-9d46-959b925ac510",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "Initialisation"
+    },
+    {
+      "id": "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "note": "",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5",
+      "title": "Loss functions"
+    },
+    {
+      "id": "u822ccc02-08f8-4194-b511-2970781b40f9",
+      "note": "",
+      "parent": "ue6155016-3f43-4742-a848-acc962b9faef",
+      "title": "stochastic gradient descent"
+    },
+    {
+      "id": "uf31351b7-b80a-41f1-9563-92aa4477b9ff",
+      "note": "",
+      "parent": "u442d17c3-ee44-4ec4-ac89-e46ab038855a",
+      "title": "AdamW"
+    },
+    {
+      "id": "u6c3bc78f-c4ad-49b7-b027-a775e9111e3a",
+      "note": "",
+      "parent": "u442d17c3-ee44-4ec4-ac89-e46ab038855a",
+      "title": "Muon"
+    },
+    {
+      "id": "u438ac811-7216-47be-a243-9a93e30e00bb",
+      "note": "",
+      "parent": "ue35b9b58-694d-4a79-9d46-959b925ac510",
+      "title": "Xavier Initialisation"
     }
   ],
   "edits": {
@@ -424,16 +508,16 @@
       "note": "This is a technique used to drastically speed up inference. Not to be confused with greedy decoding - they can actually be used together. We ask a smaller, faster model to generate k tokens (e.g. generate four tokens) and pass these into our larger model. The larger model treats verifying these as a prefill phase, instead of a decode phase, significantly improving latency. If the four tokens are good, keep them. Else, keep the longest acceptable run (first two tokens could be good, last two bad), generate the next token yourself, and continue speculating.\n\nThere is clever math that proves this technique is identical in distribution to having the big model generate the answer itself. \n\nAlmost all models being served today likely use some form of speculative decoding."
     },
     "umwlgqbx7": {
-      "title": "llm",
-      "note": "Large language models are predominantly based on the transformer architecture, introduced by researchers at Google in 2017. They surged in popularity after OpenAI launched ChatGPT in November 2022. The term originally referred to models that processed only text, but it now also covers multimodal models that accept images, audio or video alongside text.\n\nResearchers have also explored alternatives, such as the Mamba architecture and diffusion-based generation. Even so, the autoregressive transformer remains the center of attention."
+      "title": "Large Language Models",
+      "note": "Large language models (LLMs) are predominantly based on the transformer architecture, introduced by researchers at Google in 2017. They surged in popularity after OpenAI launched ChatGPT in November 2022. The term originally referred to models that processed only text, but it now also covers multimodal models that accept images, audio or video alongside text.\n\nResearchers have also explored alternatives, such as the Mamba architecture and diffusion-based generation. Even so, the autoregressive transformer remains the center of attention."
     },
     "umwlgqbcv": {
-      "title": "vlm",
+      "title": "Vision Language Models",
       "note": "Vision Language Models (VLM) take in both images and text. They are multimodal. The simple idea is to use a Vision Transformer to convert the image into a type of embedding the regular Language Model can accept. This lets images \"mix\" with text, enabling VLMs to answer questions containing both images and text."
     },
     "umwljuysy": {
-      "title": "ViT",
-      "note": "Vision Transformers apply the transformer architecture towards images. They process images in patches (e.g. a 14x14 square) and typically transform each patch into an embedding. Most VLMs consist of combining an LLM and a ViT together."
+      "title": "Vision Transformers",
+      "note": "Vision Transformers (ViTs) apply the transformer architecture towards images. They process images in patches (e.g. a 14x14 square) and typically transform each patch into an embedding. Most VLMs consist of combining an LLM and a ViT together."
     },
     "umwljzler": {
       "title": "autoregressive",
