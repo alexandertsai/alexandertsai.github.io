@@ -1,4 +1,4 @@
-import { botanicalModels } from "./garden-models.js";
+import { botanicalModels, specimenModels } from "./garden-models.js";
 
 // Garden engine. Plants grow from what they hold: every concept inside a plant is one leaf,
 // and when a branch is full the plant puts out a new one. A concept with nothing inside is a bud.
@@ -537,6 +537,9 @@ export function createGarden(KG) {
   };
   Object.assign(SPECIES, botanicalModels({ strand, petal, loop, quad, flat, add, mul, norm, sideOf, TAU, L }));
   const SPECIES_ORDER = Object.keys(SPECIES);
+  const SPECIMENS = specimenModels({ strand, petal, loop, quad, flat, add, mul, norm, sideOf, TAU, L });
+  const SPECIMEN_ORDER = Object.keys(SPECIMENS);
+  Object.assign(SPECIES, SPECIMENS);
   const established = {
     umwixasws: "meadow", umwixb2wh: "wireFern", umwj20i3k: "seedOrbits", umwj2nr3p: "oak",
     umwk7yqze: "pitcher", umwk7yqzf: "lichen", umwj01xjg: "coralFungus",
@@ -544,37 +547,116 @@ export function createGarden(KG) {
     umwlgrszb: "lotus", umwlhav29: "bonsai", umwljzeo4: "dandelion",
   };
 
-  /** Species for a concept: siblings take different species, and it never changes with the view. */
+  /** Maturity check: very fleshed-out concepts and deeply developed gardens earn intricate Specimen forms. */
+  function maturityStats(node) {
+    const ownNote = (node.note || "").trim().length;
+    const ownArt = KG.articleCount ? KG.articleCount(node.id) : (node.articles ? node.articles.length : 0);
+    let desc = 0, subNote = ownNote, subArt = ownArt;
+    for (const c of node.children || []) {
+      const s = maturityStats(c);
+      desc += 1 + s.desc;
+      subNote += s.subNote;
+      subArt += s.subArt;
+    }
+    return { ownNote, ownArt, desc, subNote, subArt };
+  }
+
+  function isSpecimen(node) {
+    if (!node || !node.parent) return false;
+    const { ownNote, ownArt, desc, subNote, subArt } = maturityStats(node);
+    if (ownNote >= 700 || (ownNote >= 500 && ownArt >= 1)) return true;
+    if (desc >= 5 && (subNote >= 1200 || subArt >= 3)) return true;
+    return false;
+  }
+
+  /** Species for a concept: siblings never share a species (until all species are exhausted), and mature nodes bloom into Specimens. */
   function speciesOf(node) {
     if (node.species && Object.hasOwn(SPECIES, node.species)) return node.species;
-    if (Object.hasOwn(established, node.id)) return established[node.id];
     if (!node.parent) return "lotus";
-    const sibs = KG.byId[node.parent].children, i = sibs.indexOf(node);
-    return SPECIES_ORDER[(hash(node.parent) + i) % SPECIES_ORDER.length];
+    const parent = KG.byId[node.parent];
+    const sibs = parent ? parent.children : [node];
+
+    if (isSpecimen(node)) {
+      const order = SPECIMEN_ORDER.slice();
+      const r = rng(hash(node.parent + "specimen"));
+      for (let j = order.length - 1; j > 0; j--) {
+        const k = Math.floor(r() * (j + 1));
+        [order[j], order[k]] = [order[k], order[j]];
+      }
+      const used = new Set();
+      let cursor = 0;
+      for (const s of sibs) {
+        if (!isSpecimen(s)) continue;
+        if (used.size >= order.length) used.clear();
+        while (used.has(order[cursor % order.length])) cursor++;
+        const pick = order[cursor % order.length];
+        cursor++;
+        used.add(pick);
+        if (s === node) return pick;
+      }
+      return order[0];
+    }
+
+    if (Object.hasOwn(established, node.id)) return established[node.id];
+    const used = new Set();
+    const fixed = new Map();
+    for (const s of sibs) {
+      if (isSpecimen(s)) continue;
+      const explicit = (s.species && Object.hasOwn(SPECIES, s.species)) ? s.species
+        : Object.hasOwn(established, s.id) ? established[s.id] : null;
+      if (explicit) {
+        fixed.set(s.id, explicit);
+        used.add(explicit);
+      }
+    }
+    const order = SPECIES_ORDER.slice();
+    const r = rng(hash(node.parent + "species"));
+    for (let j = order.length - 1; j > 0; j--) {
+      const k = Math.floor(r() * (j + 1));
+      [order[j], order[k]] = [order[k], order[j]];
+    }
+    let cursor = 0;
+    for (const s of sibs) {
+      if (isSpecimen(s) || fixed.has(s.id)) continue;
+      if (used.size >= order.length) used.clear();
+      while (used.has(order[cursor % order.length])) cursor++;
+      const pick = order[cursor % order.length];
+      cursor++;
+      used.add(pick);
+      if (s === node) return pick;
+    }
+    return order[0];
   }
 
   /** Strands for a concept: one organ per concept inside it. Base at y = 0. */
   function grow(node) {
-    const S = [], r = rng(hash(node.id + "grow")), A = new Map();
-    if (node.children.length) SPECIES[speciesOf(node)](S, node.children, r, A);
-    else if (hash(node.id) % 4 === 0) sprout(S, 0.2 + r() * 0.06, r);
+    const S = [], D = [], r = rng(hash(node.id + "grow")), A = new Map();
+    const sp = speciesOf(node);
+    if (node.children.length) SPECIES[sp](S, node.children, r, A, D);
     else {
-      const seedlings = ["wireFern", "meadow", "seedOrbits"];
-      SPECIES[seedlings[hash(node.id) % seedlings.length]](S, [node], r, A);
+      SPECIES[sp](S, [node], r, A, D);
       A.clear();
     }
-    return { S, anchorsOut: A };
+    return { S, D, anchorsOut: A };
   }
 
   const cache = new Map();
-  /** Float32Array of k*L*3 points, with .k (strand count), .h (height), .w (widest reach from the base), .top (index of the highest point). */
+  /** Float32Array of k*L*3 points, with .k (strand count), .h (height), .w (widest reach from the base), .top (index of the highest point), .dots (optional particle array). */
   function figure(node) {
     if (cache.has(node.id)) return cache.get(node.id);
-    const { S, anchorsOut } = grow(node);
+    const { S, D, anchorsOut } = grow(node);
     const a = new Float32Array(S.length * L * 3);
     let h = 0, top = 0, w = 0;
     S.forEach((s, k) => s.forEach((p, i) => { const j = (k * L + i) * 3; a[j] = p[0]; a[j + 1] = p[1]; a[j + 2] = p[2]; if (p[1] > h) { h = p[1]; top = k * L + i; } w = Math.max(w, Math.hypot(p[0], p[2])); }));
     a.k = S.length; a.h = h; a.top = top; a.w = w;
+    if (D.length) {
+      const dots = new Float32Array(D.length * 5);
+      for (let i = 0; i < D.length; i++) {
+        const d = D[i], j = i * 5;
+        dots[j] = d[0]; dots[j + 1] = d[1]; dots[j + 2] = d[2]; dots[j + 3] = d[3]; dots[j + 4] = d[4];
+      }
+      a.dots = dots;
+    }
     a.anchors = new Map([...anchorsOut].map(([id, [k, i]]) => [id, k * L + i]));
     cache.set(node.id, a);
     return a;
@@ -683,5 +765,5 @@ export function createGarden(KG) {
   /** Drop cached shapes and scenes after the knowledge changes (a concept added). */
   const forget = () => { cache.clear(); sceneCache.clear(); };
 
-  return { SPECIES_ORDER, forget, L, FLOOR, figure, anchors, scene, isGarden, createView, projector, hash };
+  return { SPECIES_ORDER, SPECIMEN_ORDER, speciesOf, isSpecimen, forget, L, FLOOR, figure, anchors, scene, isGarden, createView, projector, hash };
 }

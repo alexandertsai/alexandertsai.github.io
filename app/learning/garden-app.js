@@ -35,7 +35,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   const { byId, root, list } = KG;
   const { forget, L, FLOOR, figure, anchors, scene, isGarden, createView, projector, hash } = createGarden(KG);
   const cv = document.getElementById("plate"), ctx = cv.getContext("2d");
-  const wire = document.createElement("canvas"), wctx = wire.getContext("2d");
+  const wctx = ctx;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const darkMedia = matchMedia("(prefers-color-scheme: dark)");
   const forceDark = document.documentElement.dataset.theme === "dark";
@@ -115,11 +115,13 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   const ARTICLES = NS + "articles";
   let articles = {};
   try { articles = JSON.parse(localStorage.getItem(ARTICLES) || "{}"); } catch {}
+  KG.articleCount = (id) => (articles[id] || []).length;
   const saveArticles = () => { try { store.set(ARTICLES, JSON.stringify(articles)); } catch {} };
 
   function resize() {
     DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; small = W < 640;
-    for (const c of [cv, wire]) { c.width = W * DPR; c.height = H * DPR; }
+    cv.width = W * DPR; cv.height = H * DPR;
+    labelWidths.clear();
   }
 
   const view = createView({ dur: 1000, pitch: 0.56 });
@@ -686,36 +688,57 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     groundCache.set(node.id, g);
     return g;
   }
+  const tmp2 = [0, 0, 0];
   function floor(project, ly, alpha = 1) {
     const { ext, n } = ground(ly.node), th = pal();
-    const T = (x, y, z) => project(x * ly.scale + ly.off[0], y * ly.scale + ly.off[1], z * ly.scale + ly.off[2], [0, 0, 0]);
+    const ox = ly.off[0], oy = FLOOR * ly.scale + ly.off[1], oz = ly.off[2], sc = ly.scale;
     ctx.strokeStyle = `rgba(${th.floor},${th.floorK * ly.alpha * alpha})`; ctx.lineWidth = 1; ctx.setLineDash([7, 7]);
+    ctx.beginPath();
     for (let i = 0; i <= n; i++) {
       const v = -ext + (2 * ext * i) / n;
-      let a = T(v, FLOOR, -ext), b = T(v, FLOOR, ext);
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      a = T(-ext, FLOOR, v); b = T(ext, FLOOR, v);
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      project(v * sc + ox, oy, -ext * sc + oz, tmp);
+      project(v * sc + ox, oy, ext * sc + oz, tmp2);
+      ctx.moveTo(tmp[0], tmp[1]); ctx.lineTo(tmp2[0], tmp2[1]);
+      project(-ext * sc + ox, oy, v * sc + oz, tmp);
+      project(ext * sc + ox, oy, v * sc + oz, tmp2);
+      ctx.moveTo(tmp[0], tmp[1]); ctx.lineTo(tmp2[0], tmp2[1]);
     }
+    ctx.stroke();
     ctx.setLineDash([]);
   }
 
   // A nested garden’s dashed plot.
   function plot(project, ly, pl) {
     const r = (pl.r * ground(pl.node).ext) / 1.45, [x, y, z] = pl.pos, th = pal(), a = ly.alpha * (pl.nested ? 0.22 : 0.4) * th.plotK;
-    const P = (dx, dz) => project((x + dx) * ly.scale + ly.off[0], (y + 0.002) * ly.scale + ly.off[1], (z + dz) * ly.scale + ly.off[2], [0, 0, 0]);
-    const c = [P(-r, -r), P(r, -r), P(r, r), P(-r, r)];
+    const sc = ly.scale, ox = ly.off[0], oy = (y + 0.002) * sc + ly.off[1], oz = ly.off[2];
     ctx.strokeStyle = `rgba(${th.floor},${a})`; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
-    ctx.beginPath(); c.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke();
+    ctx.beginPath();
+    project((x - r) * sc + ox, oy, (z - r) * sc + oz, tmp); ctx.moveTo(tmp[0], tmp[1]);
+    project((x + r) * sc + ox, oy, (z - r) * sc + oz, tmp); ctx.lineTo(tmp[0], tmp[1]);
+    project((x + r) * sc + ox, oy, (z + r) * sc + oz, tmp); ctx.lineTo(tmp[0], tmp[1]);
+    project((x - r) * sc + ox, oy, (z + r) * sc + oz, tmp); ctx.lineTo(tmp[0], tmp[1]);
+    ctx.closePath(); ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  const labelFont = (big) => `${big ? 500 : 400} ${big ? (small ? 12 : 13.5) : (small ? 11 : 12)}px ${FONT}`;
+  const labelFont = (big) => `500 ${big ? (small ? 12 : 13.5) : (small ? 11 : 12)}px ${FONT}`;
+  const labelWidths = new Map();
+  function measureLabel(text, big) {
+    const key = (big ? "1:" : "0:") + text;
+    let w = labelWidths.get(key);
+    if (w == null) {
+      ctx.font = labelFont(big);
+      w = ctx.measureText(text).width;
+      if (labelWidths.size > 512) labelWidths.clear();
+      labelWidths.set(key, w);
+    }
+    return w;
+  }
   // Labels sit to the right of their cross; any that would collide are moved down, top to bottom, until clear.
   function placeLabels(items) {
     const placed = [];
     for (const it of [...items].sort((a, b) => a.y - b.y)) {
-      ctx.font = labelFont(it.big); it.w = ctx.measureText(lower(it.n.title)).width;
+      it.w = measureLabel(lower(it.n.title), it.big);
       // a label that would run off the right edge sits to the left of its cross instead
       // in the reading view, the text's left edge is the limit (left: 44% in garden.css)
       const edge = reading() && !small ? W * 0.44 - 16 : W - 8;
@@ -734,34 +757,63 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   function cross(x, y, label, hot, big, ly = y, flip = false) {
     const arm = hot ? 8 : 6, th = pal();
     ctx.strokeStyle = th.red; ctx.lineWidth = 1.45;
-    ctx.shadowColor = th.redGlow; ctx.shadowBlur = th.redBlur;
     ctx.beginPath(); ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y); ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm); ctx.stroke();
-    if (!label) { ctx.shadowBlur = 0; return; }
+    if (!label) return;
     if (Math.abs(ly - y) > 1) {
-      ctx.shadowBlur = 0; ctx.lineWidth = 0.8; ctx.strokeStyle = th.redLine;
+      ctx.lineWidth = 0.8; ctx.strokeStyle = th.redLine;
       const s = flip ? -1 : 1;
       ctx.beginPath(); ctx.moveTo(x + s * (arm + 1), y); ctx.lineTo(x + s * 9, ly); ctx.stroke();
     }
     ctx.font = labelFont(big); ctx.textAlign = flip ? "right" : "left"; ctx.textBaseline = "middle";
-    ctx.fillStyle = hot ? th.labelHot : th.label;
-    ctx.shadowColor = th.labelHalo; ctx.shadowBlur = 4;
     const tx = flip ? x - 12 : x + 12;
-    ctx.fillText(label, tx, ly); ctx.fillText(label, tx, ly);
+    ctx.save();
+    if (dark) {
+      ctx.shadowColor = "rgba(225,225,255,0.35)";
+      ctx.shadowBlur = 5 * DPR;
+    }
+    ctx.fillStyle = hot ? th.labelHot : (dark ? "#e4e4ee" : "#242c29");
+    ctx.fillText(label, tx, ly);
+    ctx.restore();
     ctx.textAlign = "left";
-    ctx.shadowBlur = 0;
-    return ctx.measureText(label).width;
+  }
+
+  let lastDraw = 0;
+  const WIRE_BUCKETS = 8;
+  const SEG_LEN = L / 4;
+  const SEG_FLOATS = (SEG_LEN + 1) * 2;
+  let bucketBufs = Array.from({ length: WIRE_BUCKETS }, () => new Float32Array(256 * SEG_FLOATS));
+  const bucketCounts = new Int32Array(WIRE_BUCKETS);
+  const segScratch = new Float32Array(SEG_FLOATS);
+  function pushBucket(b, len) {
+    const off = bucketCounts[b];
+    let buf = bucketBufs[b];
+    if (off + len + 1 > buf.length) {
+      const next = new Float32Array(Math.max(buf.length * 2, off + len + 1));
+      next.set(buf);
+      bucketBufs[b] = buf = next;
+    }
+    buf[off] = len;
+    buf.set(segScratch.subarray(0, len), off + 1);
+    bucketCounts[b] = off + len + 1;
   }
 
   function draw(now) {
+    const interactive = Boolean(drag || view.outer || view.fade || lay.moving || fauna.length);
+    if (!interactive && lastDraw && now - lastDraw < 32) {
+      raf = requestAnimationFrame(draw);
+      return;
+    }
+    const dtScale = lastDraw ? Math.min(3, (now - lastDraw) / 16.667) : 1;
+    lastDraw = now;
     view.step(now, reduce);
     const tg = layoutTarget(), k = lay.set ? 0.12 : 1;
     // a garden always turns; an open plant first settles at its best angle, then turns, holding still
     // while the pointer is on it, a creature is caught, or you are typing
     if (tg === fit && !drag && !fit.spin) {
-      view.yaw += reduce ? fit.yaw - view.yaw : (fit.yaw - view.yaw) * 0.1;
+      view.yaw += reduce ? fit.yaw - view.yaw : (fit.yaw - view.yaw) * Math.min(1, 0.1 * dtScale);
       if (!reduce && Math.abs(fit.yaw - view.yaw) < 0.01) fit.spin = true;
     }
-    if (!drag && !reduce && !caught && !creatureHeld && (!reading() ? !hover : tg === fit && fit.spin && !hover && !typing() && !view.dir)) view.yaw += 0.0012;
+    if (!drag && !reduce && !caught && !creatureHeld && (!reading() ? !hover : tg === fit && fit.spin && !hover && !typing() && !view.dir)) view.yaw += 0.0012 * dtScale;
     lay.moving = Math.abs(tg.cx - lay.cx) > 2 || Math.abs(tg.S - lay.S) > 0.01 * tg.S; lay.cx += (tg.cx - lay.cx) * k; lay.cy += (tg.cy - lay.cy) * k; lay.S += (tg.S - lay.S) * k; lay.set = true;
     const project = projector(view, lay.cx, lay.cy, lay.S);
     const layers = view.layers(now), settled = !view.outer && !view.fade;
@@ -781,8 +833,6 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
       if (small) ctx.fillRect(0, cut - 40, W, H - cut + 40); else ctx.fillRect(cut - 60, 0, W - cut + 60, H);
     }
 
-    wctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    wctx.clearRect(0, 0, W, H);
     wctx.lineJoin = "round"; wctx.lineCap = "round";
     const groups = new Map(); // bounding boxes of each top-level concept, for labels and taps
     for (const ly of layers) {
@@ -793,19 +843,69 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
         const lit = settled && hover === pl.top && !pl.crosses;
         const base = pl.nested ? 0.8 : 1;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        for (let k = 0; k < P.k; k++) for (let seg = 0; seg < 4; seg++) {
-          const i0 = k * L + seg * (L / 4), i1 = Math.min(k * L + L - 1, i0 + L / 4);
-          let zsum = 0; wctx.beginPath();
-          for (let i = i0; i <= i1; i++) {
-            project(P[i * 3] * s + ox, P[i * 3 + 1] * s + oy, P[i * 3 + 2] * s + oz, tmp);
-            if (i === i0) wctx.moveTo(tmp[0], tmp[1]); else wctx.lineTo(tmp[0], tmp[1]);
-            zsum += tmp[2];
-            if (tmp[0] < x0) x0 = tmp[0]; if (tmp[0] > x1) x1 = tmp[0]; if (tmp[1] < y0) y0 = tmp[1]; if (tmp[1] > y1) y1 = tmp[1];
+        wctx.lineWidth = lit ? 1.2 : pl.nested ? 0.75 : 0.9;
+        if (lit) {
+          wctx.beginPath();
+          for (let k = 0; k < P.k; k++) {
+            const baseIdx = k * L;
+            for (let i = 0; i < L; i++) {
+              const idx = (baseIdx + i) * 3;
+              project(P[idx] * s + ox, P[idx + 1] * s + oy, P[idx + 2] * s + oz, tmp);
+              if (i === 0) wctx.moveTo(tmp[0], tmp[1]); else wctx.lineTo(tmp[0], tmp[1]);
+              if (tmp[0] < x0) x0 = tmp[0]; if (tmp[0] > x1) x1 = tmp[0]; if (tmp[1] < y0) y0 = tmp[1]; if (tmp[1] > y1) y1 = tmp[1];
+            }
           }
-          const z = (zsum / (i1 - i0 + 1) - oz) / Math.max(0.2, s);
-          wctx.strokeStyle = `rgba(${th.wire},${ly.alpha * base * (lit ? th.wireLit : th.wireBase + th.wireDepth * Math.max(-1, Math.min(1, -z)))})`;
-          wctx.lineWidth = lit ? 1.2 : pl.nested ? 0.75 : 0.9;
+          wctx.strokeStyle = `rgba(${th.wire},${(ly.alpha * base * th.wireLit).toFixed(3)})`;
           wctx.stroke();
+        } else {
+          bucketCounts.fill(0);
+          const invScale = 1 / Math.max(0.2, s);
+          for (let k = 0; k < P.k; k++) for (let seg = 0; seg < 4; seg++) {
+            const i0 = k * L + seg * SEG_LEN, i1 = Math.min(k * L + L - 1, i0 + SEG_LEN);
+            let zsum = 0, sp = 0;
+            for (let i = i0; i <= i1; i++) {
+              project(P[i * 3] * s + ox, P[i * 3 + 1] * s + oy, P[i * 3 + 2] * s + oz, tmp);
+              segScratch[sp++] = tmp[0];
+              segScratch[sp++] = tmp[1];
+              zsum += tmp[2];
+              if (tmp[0] < x0) x0 = tmp[0]; if (tmp[0] > x1) x1 = tmp[0]; if (tmp[1] < y0) y0 = tmp[1]; if (tmp[1] > y1) y1 = tmp[1];
+            }
+            const z = (zsum / (i1 - i0 + 1) - oz) * invScale;
+            const normZ = Math.max(-1, Math.min(1, -z));
+            const bucket = Math.min(WIRE_BUCKETS - 1, Math.max(0, Math.floor(((normZ + 1) * 0.5) * WIRE_BUCKETS)));
+            pushBucket(bucket, sp);
+          }
+          for (let b = 0; b < WIRE_BUCKETS; b++) {
+            const count = bucketCounts[b];
+            if (!count) continue;
+            const buf = bucketBufs[b];
+            const midZ = -1 + ((b + 0.5) / WIRE_BUCKETS) * 2;
+            wctx.beginPath();
+            for (let pos = 0; pos < count;) {
+              const len = buf[pos++];
+              wctx.moveTo(buf[pos], buf[pos + 1]);
+              for (let p = 2; p < len; p += 2) wctx.lineTo(buf[pos + p], buf[pos + p + 1]);
+              pos += len;
+            }
+            wctx.strokeStyle = `rgba(${th.wire},${(ly.alpha * base * (th.wireBase + th.wireDepth * midZ)).toFixed(3)})`;
+            wctx.stroke();
+          }
+        }
+        if (P.dots && P.dots.length) {
+          const dots = P.dots;
+          const phase = reduce ? 0 : now * 0.0009;
+          const dotAlpha = ly.alpha * base * (lit ? th.wireLit : 0.78);
+          const scaleK = Math.max(0.45, Math.min(1.6, s * 0.85));
+          wctx.fillStyle = `rgba(${th.wire},${dotAlpha.toFixed(3)})`;
+          wctx.beginPath();
+          for (let di = 0; di < dots.length; di += 5) {
+            const drift = reduce ? 0 : Math.sin(phase + di * 0.37) * 0.012;
+            project(dots[di] * s + ox, (dots[di + 1] + drift) * s + oy, dots[di + 2] * s + oz, tmp);
+            const r = Math.max(0.75, dots[di + 3] * scaleK);
+            wctx.moveTo(tmp[0] + r, tmp[1]);
+            wctx.arc(tmp[0], tmp[1], r, 0, Math.PI * 2);
+          }
+          wctx.fill();
         }
         if (ly === layers[layers.length - 1] || layers.length === 1) {
           const g = groups.get(pl.top) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, pl: null, s, ox, oy, oz };
@@ -817,9 +917,6 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     }
     lastGroups = groups;
     drawFauna(now, layers[layers.length - 1], project, settled);
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(wire, 0, 0);
-    ctx.restore();
 
     // Red crosses: one per plant or plot in a garden; on a single plant, one per concept inside it.
     targets = [];
