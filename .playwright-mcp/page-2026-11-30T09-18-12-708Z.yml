@@ -1,0 +1,162 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - navigation "Main navigation" [ref=e4]:
+        - link "Home" [ref=e5] [cursor=pointer]:
+          - /url: /
+        - link "Learning" [ref=e6] [cursor=pointer]:
+          - /url: /learning/
+        - link "Writing" [ref=e7] [cursor=pointer]:
+          - /url: /blog/
+    - generic [ref=e9]:
+      - navigation "Posts menu" [ref=e10]:
+        - group [ref=e11]:
+          - generic "Articles4" [active] [ref=e12] [cursor=pointer]
+          - list [ref=e3961]:
+            - listitem [ref=e3962]:
+              - link "Agent Swarms" [ref=e3963] [cursor=pointer]:
+                - /url: /blog/agent-message-boards/
+            - listitem [ref=e3964]:
+              - 'link "Detecting AI Images: An Overview" [ref=e3965] [cursor=pointer]':
+                - /url: /blog/aigc-detection/
+            - listitem [ref=e3966]:
+              - link "A Brief Intro to Mechanistic Interpretability" [ref=e3967] [cursor=pointer]:
+                - /url: /blog/mech-interp-intro/
+            - listitem [ref=e3968]:
+              - link "What’s a neural network anyway?" [ref=e3969] [cursor=pointer]:
+                - /url: /blog/neural-networks/
+      - main [ref=e16]:
+        - article [ref=e17]:
+          - 'heading "Detecting AI Images: An Overview" [level=1] [ref=e18]'
+          - generic [ref=e19]:
+            - time [ref=e20]: 3 November, 2026
+            - text: ·
+            - generic [ref=e21]: Approx. 3 min read
+          - generic [ref=e22]:
+            - img [ref=e24]:
+              - generic [ref=e26]:
+                - generic [ref=e27]: Something I’ve been working on for a while is detecting AI-generated content (AIGC),
+                - generic [ref=e106]: especially images! It’s clear that AI-related fraud has seen a surge as generative AI has
+                - generic [ref=e188]: evolved. The truth is the field, as it is now, still isn’t that good at tackling it.
+                - generic [ref=e263]: As a quick overview, we currently have five primary methods of detecting AI-generated
+                - generic [ref=e343]: images.
+                - generic [ref=e358]:
+                  - generic [ref=e360]:
+                    - generic [ref=e361]: "1."
+                    - generic [ref=e369]:
+                      - generic [ref=e371]:
+                        - generic [ref=e372]: Training-free methods
+                        - generic [ref=e397]: ": attempt to reconstruct the images with some type of model. If"
+                      - generic [ref=e454]: there is a high reconstruction error, the image is likely real. Else, it is probably fake. Most of
+                      - generic [ref=e542]: these methods do not work that well in production.
+                  - generic [ref=e592]:
+                    - generic [ref=e593]: "2."
+                    - generic [ref=e601]:
+                      - generic [ref=e603]:
+                        - generic [ref=e604]: Foundation models
+                        - generic [ref=e625]: ": We pass the image into some type of foundation model (DINOv3) and"
+                      - generic [ref=e685]: utilize the embedding for classification purposes.
+                  - generic [ref=e738]:
+                    - generic [ref=e739]: "3."
+                    - generic [ref=e747]:
+                      - generic [ref=e749]:
+                        - generic [ref=e750]: VLMs
+                        - generic [ref=e759]: ": One popular (rather unsuccessful) attempt is to perform RL on QwenX-VL to reason"
+                      - generic [ref=e833]: about which image is real or fake.
+                  - generic [ref=e869]:
+                    - generic [ref=e870]: "4."
+                    - generic [ref=e878]:
+                      - generic [ref=e880]:
+                        - generic [ref=e881]: Spatial and Frequency Approaches
+                        - generic [ref=e915]: ": These approaches focus on more pixel-level"
+                      - generic [ref=e958]: statistics (e.g. upsampling patterns from latent-diffusion models) or perform some
+                      - generic [ref=e1038]: operation on the image in the frequency domain.
+                  - generic [ref=e1086]:
+                    - generic [ref=e1087]: "5."
+                    - generic [ref=e1095]:
+                      - generic [ref=e1097]:
+                        - generic [ref=e1098]: Watermarking
+                        - generic [ref=e1115]: ": A decently robust approach that more model providers have begun to"
+                      - generic [ref=e1177]: adopt.
+            - 'figure "Spatial: finding patterns in neighboring pixels. (Tan et al., CVPR 2024). Frequency: masking different frequencies in images and training models. (Karageorgiou et al., CVPR 2025)." [ref=e1191]':
+              - generic [ref=e1192]:
+                - generic [ref=e1193]:
+                  - paragraph [ref=e1194]: Spatial · neighboring pixels
+                  - generic [ref=e1195]:
+                    - img "A face photo overlaid with a fine pixel grid." [ref=e1196]
+                    - 'img "Its NPR map: a gray image where only edges of the face remain." [ref=e1199]'
+                    - generic [ref=e1200]: Image
+                    - generic [ref=e1201]: NPR map
+                    - img "Close-up of the eyes in the gridded face photo." [ref=e1203]
+                    - img "Close-up of the eyes in the NPR map, showing a blocky up-sampling pattern." [ref=e1206]
+                    - generic [ref=e1207]: Image, zoomed
+                    - generic [ref=e1208]: NPR map, zoomed
+                - generic [ref=e1209]:
+                  - paragraph [ref=e1210]: Frequency · spectral masking
+                  - generic [ref=e1211]:
+                    - 'img "Mask M: a blue square with a white circle in the center." [ref=e1212]'
+                    - 'img "High-pass version of a street scene with a person holding an umbrella: only fine edges remain." [ref=e1215]'
+                    - generic [ref=e1216]: Mask M
+                    - generic [ref=e1217]: High-pass
+                    - 'img "Mask 1 minus M: a light square with a blue circle in the center." [ref=e1219]'
+                    - 'img "Low-pass version of the same street scene: blurred, with no fine detail." [ref=e1222]'
+                    - generic [ref=e1223]: Mask 1 − M
+                    - generic [ref=e1224]: Low-pass
+            - img [ref=e1227]:
+              - generic [ref=e1229]:
+                - generic [ref=e1230]: What’s really interesting is that the focus of the field from 2024 to 2026 has shifted between
+                - generic [ref=e1315]: all of these approaches. As generative models evolved from GANs and Stable Diffusion to
+                - generic [ref=e1396]: autoregression, and now further towards more complex architectures, certain detection
+                - generic [ref=e1479]: methods have fallen out of favour.
+                - generic [ref=e1515]: The current consensus seems to be that detecting AI images is not impossible, but it is
+                - generic [ref=e1594]: extraordinarily difficult to make approaches that are robust and generalize well. I like to think of
+                - generic [ref=e1686]: "it as three parts:"
+                - generic [ref=e1709]:
+                  - generic [ref=e1710]: Generalization
+                  - generic [ref=e1729]: ": If I train my model on gpt-image-2 today, and OpenAI releases gpt-image-2.5"
+                - generic [ref=e1799]: tomorrow, will my model still work?
+                - generic [ref=e1837]:
+                  - generic [ref=e1838]: Robustness to post-processing
+                  - generic [ref=e1870]: ": Does my model still work after the image has been"
+                - generic [ref=e1916]: compressed or distorted heavily?
+                - generic [ref=e1953]:
+                  - generic [ref=e1954]: Interpretability
+                  - generic [ref=e1975]: ": Even if my model says this image is fake, how do I"
+                  - generic [ref=e2020]: really
+                  - generic [ref=e2031]: know that it’s fake?
+                - generic [ref=e2053]: Should I just trust it?
+                - generic [ref=e2079]: Using sparse autoencoders to detect skincare products with garbled label text.
+                - generic [ref=e2161]: If you read through many of the papers currently published on AIGC detection, they typically
+                - generic [ref=e2246]: do not deal well with generalization or robustness, and many do not focus on interpretability at
+                - generic [ref=e2334]: all. Part of this can be attributed to the flawed design of a few benchmarks in the first place. In
+                - generic [ref=e2422]:
+                  - generic [ref=e2423]: Fake or JPEG?
+                  - generic [ref=e2439]: ", they explain that most real images tend to be JPEG, while fake images are"
+                  - generic [ref=e2507] [cursor=pointer]
+                - generic [ref=e2509]: PNGs (generative models output PNGs by default). Since PNGs are lossless and are far more
+                - generic [ref=e2591]: detailed, models could learn shortcuts such as “more detailed” = “fake”, which isn’t
+                - generic [ref=e2670]: necessarily true.
+                - generic [ref=e2693]: Fortunately, the robustness problem can be somewhat solved pretty simply by practicing
+                - generic [ref=e2775]: good data hygiene (augmenting training data). Even so, recall often falls towards the lower side
+                - generic [ref=e2864]: under very high JPEG compression. Generalization is less simple. There haven’t really been
+                - generic [ref=e2949]: great solutions for this.
+                - generic [ref=e2978]: Another issue is that even with powerful watermarking technology, there are several ways to
+                - generic [ref=e3063]: remove watermarks. One way is to pass the image generated into an open-source model and
+                - generic [ref=e3143]: tell the model “Do not change anything about this image. Simply output it as it is.” You could
+                - generic [ref=e3227]: also tell it to make a very slight change, e.g. “make the window slightly brighter”. This removes
+                - generic [ref=e3315]: the watermark very effectively. As it turns out, most image editing models do not actually only
+                - generic [ref=e3402]: edit one particular part of the image, but rather regenerate the entire image!
+                - generic [ref=e3475]: When I think about the future of AI detection, it seems to me to be a field that will just never
+                - generic [ref=e3558]: really be solved. There will always need to be some level of compute dedicated to this issue,
+                - generic [ref=e3642]: continuously retraining on larger and more powerful models. This is something that I’ve been
+                - generic [ref=e3729]:
+                  - generic [ref=e3730]: working on for a while and that I really care about. Feel free to visit the
+                  - generic [ref=e3795]: home page
+                  - generic [ref=e3808]: of my
+                  - generic [ref=e3819] [cursor=pointer]
+                - generic [ref=e3821]: website and contact me if you’re interested in this too!
+                - generic [ref=e3875]: Me presenting my AIGC detection poster at the AIM Intelligence Safety Conference!
+    - contentinfo [ref=e3959]:
+      - link "Get in touch ↗" [ref=e3960] [cursor=pointer]:
+        - /url: mailto:alexyrtsai@gmail.com
+  - alert [ref=e3970]

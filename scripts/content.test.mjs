@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { prepareContent } from './content.mjs';
+import { createTypstRenderer } from './typst.mjs';
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'website-content-'));
@@ -80,4 +81,27 @@ test('reading time follows the prose as it changes, excluding HTML figure markup
   assert.equal((await prepareContent(root))[0].readingMinutes, 5);
   write('blog/posts/example/index.typ', 'A short post.');
   assert.equal((await prepareContent(root))[0].readingMinutes, 1);
+});
+
+test('native Typst handles prose, math, show rules, tables, and subsequent edits', async (t) => {
+  const { root } = await fixture(t);
+  const render = createTypstRenderer(root);
+  const source = '= Heading\n\n*Bold* and $alpha + beta$.\n\n#table(columns: 2, [A], [B], [1], [2])';
+  const first = render(source);
+  assert.match(first.html, /<svg/);
+  assert.match(first.html, /foreignObject/);
+  const edited = render(source + '\n\nAn edit.');
+  assert.notEqual(edited.html, first.html);
+  assert.throws(() => render('#unknowncommand()'), /Typst: unknown variable/);
+  assert.match(render(source).html, /<svg/);
+});
+
+test('archived blog content and its media are excluded from builds', async (t) => {
+  const { root } = await fixture(t);
+  const archive = path.join(root, 'archive/blog/old-post');
+  fs.mkdirSync(archive, { recursive: true });
+  fs.writeFileSync(path.join(archive, 'index.md'), '---\ntitle: Old\ndate: 2025-01-01\n---\nArchived');
+  fs.writeFileSync(path.join(archive, 'photo.png'), 'image');
+  assert.deepEqual(await prepareContent(root, { includeDrafts: true }), []);
+  assert.equal(fs.existsSync(path.join(root, 'public/_content/blog/posts/old-post/photo.png')), false);
 });

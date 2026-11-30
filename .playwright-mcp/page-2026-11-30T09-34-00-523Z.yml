@@ -1,0 +1,15 @@
+- main [ref=f2e2]:
+  - generic "Interactive architectural model. Drag to look around." [ref=f2e3]
+  - generic:
+    - generic:
+      - generic:
+        - text: Minden Rose
+        - generic: 45 Minden Road
+    - button "Floor plan" [ref=f2e4] [cursor=pointer]
+  - generic:
+    - text: Discovery
+    - heading "Scent Lab" [level=1]
+    - navigation "Walkthrough destinations" [ref=f2e5]:
+      - button "Retail Scent" [ref=f2e6] [cursor=pointer]
+      - button "Lumen Garden" [ref=f2e7] [cursor=pointer]
+  - generic [ref=f2e8]: Drag to look around

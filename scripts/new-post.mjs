@@ -27,7 +27,7 @@ const file = path.join(directory, section === 'blog' ? 'index.typ' : 'index.md')
 if (section === 'blog') {
   fs.writeFileSync(file, '');
   fs.writeFileSync(path.join(directory, 'post.json'), JSON.stringify({ title, date, preview: '', draft: true }, null, 2) + '\n');
-  console.log(`Created ${file}\n\nWrite native Typst in index.typ, or open the browser editor with npm run write. Set draft to false in post.json when ready.`);
+  console.log(`Created ${file}\n\nWrite native Typst in index.typ. Set draft to false in post.json when ready.`);
 } else {
   fs.writeFileSync(file, `---\ntitle: ${JSON.stringify(title)}\ndate: "${date}"\ndraft: true\n---\n\n`);
   console.log(`Created ${file}\n\nWrite Markdown in index.md. Keep images beside the post. Preview with npm run dev.`);

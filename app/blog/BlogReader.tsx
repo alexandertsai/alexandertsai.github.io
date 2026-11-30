@@ -14,7 +14,7 @@ export default async function BlogReader({ slug }: { slug: string }) {
       <nav className="blog-menu" aria-label="Posts menu">
         <details key={slug}>
           <summary>
-            <span className="blog-menu-label">Browse articles<span className="blog-menu-count">{posts.length}</span></span>
+            <span className="blog-menu-label">Articles<span className="blog-menu-count">{posts.length}</span></span>
             <svg className="blog-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </summary>
           <ul className="blog-menu-panel">

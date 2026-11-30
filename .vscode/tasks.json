@@ -14,17 +14,6 @@
       "problemMatcher": []
     },
     {
-      "label": "Write blog in browser",
-      "type": "process",
-      "command": "npm",
-      "args": [
-        "run",
-        "write"
-      ],
-      "isBackground": true,
-      "problemMatcher": []
-    },
-    {
       "label": "Preview website",
       "type": "process",
       "command": "npm",

@@ -19,7 +19,7 @@ function buildTree() {
   return { byId, root: byId.root, list: Object.values(byId) };
 }
 
-export function mountGarden(host, file, { editable = false, saveUrl = "", saveSnapshot = null, camera = null } = {}) {
+export function mountGarden(host, file, { editable = false, saveUrl = "" } = {}) {
   const controller = new AbortController(), { signal } = controller;
   const on = (target, type, fn, opts) => target.addEventListener(type, fn, { ...opts, signal });
   const timers = new Set();
@@ -80,17 +80,12 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     set(k, v) {
       memory[k] = v;
       if (!editable) return;
-      if (saveSnapshot) {
-        if (!store.t) { store.t = true; queueMicrotask(store.flush); }
-      } else {
-        clearTimeout(store.t); store.t = setTimeout(store.flush, 400);
-      }
+      clearTimeout(store.t); store.t = setTimeout(store.flush, 400);
     },
     flush() {
       if (!store.t) return;
-      if (!saveSnapshot) clearTimeout(store.t);
+      clearTimeout(store.t);
       store.t = null;
-      if (saveSnapshot) { saveSnapshot(store.snapshot()); return; }
       if (!saveUrl) return;
       fetch(saveUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: store.snapshot(), keepalive: true }).catch(() => {});
     },
@@ -126,7 +121,6 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
 
   const view = createView({ dur: 1000, pitch: 0.56 });
   view.set(root);
-  if (camera) view.yaw = camera.yaw;
   list.forEach((n, i) => (n.cat = String(i).padStart(3, "0")));
   const childrenByParent = new Map();
   for (const rec of added) {
@@ -188,6 +182,14 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   /* ---------------- annotations ---------------- */
   const $ = (id) => document.getElementById(id);
 
+  function updateReaderAccess() {
+    $("reader").inert = !host.matches(".reading, .notes");
+  }
+
+  function hideReading() {
+    host.classList.remove("reading");
+    updateReaderAccess();
+  }
 
   function annotate() {
     const n = view.node;
@@ -199,6 +201,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     if (reading()) shown = null;
     host.classList.toggle("reading", reading());
     host.classList.toggle("notes", !!shown);
+    updateReaderAccess();
     if (reading() || shown) renderReader();
     if (!reading() && !$("g-add").querySelector("#r-new")) renderGardenAdd();
   }
@@ -211,6 +214,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     if (!shown) return;
     shown = null;
     host.classList.remove("notes");
+    updateReaderAccess();
     host.classList.add("notes-out");
     clearTimeout(closeNotes.t);
     closeNotes.t = setTimeout(() => host.classList.remove("notes-out"), 320);
@@ -293,7 +297,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     if (!mine) deleted.push(n.id); // a concept you added simply leaves its own record
     saveAll(); refresh();
     if (ids.has(open.id)) {
-      host.classList.remove("reading");
+      hideReading();
       view.jump(p);
       setTimeout(annotate, 520);
       history.replaceState(history.state, "", p === root ? "#" : `#${p.id}`);
@@ -312,7 +316,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     saveAll(); refresh();
     const back = byId[u.at];
     if (back && back !== view.node) {
-      host.classList.remove("reading");
+      hideReading();
       view.jump(back);
       setTimeout(annotate, 520);
       history.replaceState(history.state, "", back === root ? "#" : `#${back.id}`);
@@ -517,7 +521,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     if (node.parent === cur.id) view.dive(node);
     else if (cur.parent === node.id) view.rise(node);
     else view.jump(node);
-    host.classList.remove("reading");
+    hideReading();
     hover = null; keyPick = null;
     if (shown && isGarden(node)) { clearTimeout(dwell.t); shown = node; renderReader(); } else closeNotes();
     $("crumbs").innerHTML = ""; $("g-add").innerHTML = "";
@@ -777,7 +781,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     ctx.textAlign = "left";
   }
 
-  let lastDraw = 0;
+  let paused = false, lastDraw = 0;
   const WIRE_BUCKETS = 8;
   const SEG_LEN = L / 4;
   const SEG_FLOATS = (SEG_LEN + 1) * 2;
@@ -798,6 +802,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   }
 
   function draw(now) {
+    if (paused) { raf = 0; return; }
     const interactive = Boolean(drag || view.outer || view.fade || lay.moving || fauna.length);
     if (!interactive && lastDraw && now - lastDraw < 32) {
       raf = requestAnimationFrame(draw);
@@ -1156,20 +1161,33 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
   });
 
   on(window, "resize", resize);
-  if (camera && byId[camera.id]) view.set(byId[camera.id]);
   resize(); annotate();
-  const start = !camera && byId[location.hash.slice(1)];
+  const start = byId[location.hash.slice(1)];
   if (start && start !== root) {
     const chain = []; for (let p = start; p && p !== root; p = byId[p.parent]) chain.unshift(p);
     chain.forEach((n, i) => setTimeout(() => go(n), 700 + i * 1300));
   }
-  raf = requestAnimationFrame(draw);
+  const setPaused = () => {
+    const want = document.hidden;
+    if (want === paused) return;
+    paused = want;
+    if (paused) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf && !signal.aborted) {
+      lastFrame = 0;
+      raf = requestAnimationFrame(draw);
+    }
+  };
+  on(document, "visibilitychange", setPaused);
+  if (!document.hidden) raf = requestAnimationFrame(draw);
 
   const stop = () => {
     store.flush();
     controller.abort();
     cancelAnimationFrame(raf);
+    raf = 0;
     for (const id of timers) clearTimeout(id);
   };
-  return Object.assign(stop, { camera: () => ({ id: view.node.id, yaw: view.yaw }), find: openFind });
+  return stop;
 }
