@@ -12,7 +12,7 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
   const renderText = (source, { width = 600 } = {}) => {
     if (typeof source !== 'string') throw new Error('Typst source must be text.');
     const pixels = Math.min(1200, Math.max(240, Math.round(Number(width) || 600)));
-    const preamble = `#set page(width: ${pixels * 0.75}pt, height: auto, margin: 0pt, fill: none)\n#set text(font: ("Personal Sans", "Inter", "Libertinus Serif"), size: 13.5pt, fill: rgb("#333333"), hyphenate: false)\n#set par(leading: 0.9em, spacing: 2em, justify: false)\n#show link: underline.with(stroke: 0.75pt + rgb("#245880"), offset: 3.5pt)\n#show figure.caption: set text(size: 10.5pt, fill: rgb("#666666"))\n#show quote.where(block: true): it => block(inset: (left: 12pt, y: 2pt), stroke: (left: 1.5pt + rgb("#999999")), text(style: "italic", fill: rgb("#666666"), it.body))\n`;
+    const preamble = `#set page(width: ${pixels * 0.75}pt, height: auto, margin: 0pt, fill: none)\n#set text(font: ("Personal Sans", "Inter", "Libertinus Serif"), size: 13.5pt, fill: rgb("#333333"), hyphenate: false)\n#set par(leading: 0.9em, spacing: 2em, justify: false)\n#show heading.where(level: 2): set block(below: 18pt)\n#show link: underline.with(stroke: 0.75pt + rgb("#245880"), offset: 3.5pt)\n#show figure.caption: set text(size: 10.5pt, fill: rgb("#666666"))\n#show quote.where(block: true): it => block(inset: (left: 12pt, y: 2pt), stroke: (left: 1.5pt + rgb("#999999")), text(style: "italic", fill: rgb("#666666"), it.body))\n`;
     compiler.mapShadow(main, Buffer.from(preamble + source));
     const started = performance.now();
     try {
