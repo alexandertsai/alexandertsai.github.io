@@ -25,11 +25,7 @@
 .newsletter-signup-form button[aria-disabled="true"] { cursor: wait; color: var(--site-muted); }
 .newsletter-signup-response { position: absolute; top: calc(50% + 32px); right: calc(100% + 12px); width: var(--signup-width); line-height: 1.6; }
 .newsletter-signup-response p { margin: 0; }
-.newsletter-signup-response button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.newsletter-signup-response button:hover { color: var(--site-accent); }
-.newsletter-signup-response iframe:not([hidden]) { display: block; width: 100%; height: 300px; margin-top: 8px; border: 0; }
 @media (max-width: 540px) {
-  .professional-blog .site-footer:has(.newsletter-signup-response button) { padding-bottom: 108px; }
   .newsletter-signup { position: static; }
   .newsletter-signup-reveal { top: 58px; right: 0; transform: none; }
   .newsletter-signup[data-open="true"] .newsletter-signup-reveal { width: var(--signup-width); }

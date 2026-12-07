@@ -7,7 +7,6 @@ export default function NewsletterSignup({ username }: { username: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [submission, setSubmission] = useState<"idle" | "sending" | "responded">("idle");
-  const [showDetails, setShowDetails] = useState(false);
   const account = encodeURIComponent(username);
 
   useEffect(() => {
@@ -17,7 +16,6 @@ export default function NewsletterSignup({ username }: { username: string }) {
   function closeSignup() {
     setOpen(false);
     setSubmission("idle");
-    setShowDetails(false);
     trigger.current?.focus({ preventScroll: true });
   }
 
@@ -49,7 +47,6 @@ export default function NewsletterSignup({ username }: { username: string }) {
             event.preventDefault();
             return;
           }
-          setShowDetails(false);
           setSubmission("sending");
         }}>
           <label className="sr-only" htmlFor="newsletter-email">Email address</label>
@@ -64,12 +61,7 @@ export default function NewsletterSignup({ username }: { username: string }) {
             {submission === "sending" && "Submitting…"}
             {submission === "responded" && "Check your inbox to confirm."}
           </p>
-          {submission === "responded" && (
-            <button type="button" aria-expanded={showDetails} aria-controls="newsletter-response" onClick={() => setShowDetails(!showDetails)}>
-              {showDetails ? "Hide signup details" : "No email? View signup details"}
-            </button>
-          )}
-          <iframe id="newsletter-response" name="newsletter-response" title="Signup details from Buttondown" hidden={!showDetails} onLoad={event => responseLoaded(event.currentTarget)} />
+          <iframe name="newsletter-response" title="Signup response" hidden onLoad={event => responseLoaded(event.currentTarget)} />
         </div>
       )}
     </div>
