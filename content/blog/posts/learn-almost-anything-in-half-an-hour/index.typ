@@ -10,26 +10,23 @@ A neural network trains by making a prediction on something and using its error 
 1. Read through the paper/material once. You *must read the abstract* carefully. Read every heading and one or two sentences below those headings.
 2. Give your half-baked understanding to an LLM. Process its response. For whichever part that doesn't make sense, read through the relevant sections in the paper thoroughly.
 3. Repeat step 2 till understanding is achieved. As you progress, also attempt to explain more than before. Besides just correcting your earlier explanation, also expand upon it. For example, besides how the method worked, what were the datasets we evaluated this method on?
-
+#linebreak()
 == GELU Case Study
-Note that before starting I knew nothing about GeLU besides the fact that it was an activation function and it had some sort of gated mechanism. I also adjusted my initial prompt, finding it far more helpful for Neon to simply cite section numbers rather than using cmd + f.
+Note that before starting I knew nothing about GeLU besides the fact that it was an activation function and it had some sort of gated mechanism.
 
 *— Time start —*
 
 I read through the GELU paper. I read the abstract carefully and read every heading + one or two sentences below it. I then give Neon my understanding.
-
 #html("gelu-first-explanation.html")
 
 *— 7m 19s —*
 
 I read through Neon's response and find the relevant sections in the paper. I don't quite understand some of what Neon is saying, so I read through section 2 carefully. I Google the term "zoneout". Then, I give it my new understanding.
-
 #html("gelu-cumulative-probability.html")
 
 *— 13m 55s —*
 
 I read through Gemini Neon's response and realised I should probably look at the graphs of how GELU varies from $x = -inf$ to $x=inf$. I observed its curvy structure and gave my updated understanding to Neon. 
-
 #html("gelu-mask-and-expectation.html")
 
 *— 18m 51s —*
@@ -47,25 +44,21 @@ Half of my screen is the paper's PDF. The other half is the Gemini app. I've tol
 *— 3m 54s —*
 
 I give Neon my current understanding of the paper, asking if I'm right. It corrects me. I *spend time* to understand its response. Some terms in its response don't make much sense. I command + F and search through those terms in the paper to see where they pop up. I read 3-4 sentences from those sections to grasp the general meaning.
-
 #html("gepa-first-explanation.html")
 
 *— 8m 34s —*
 
 I give Neon my new understanding. It corrects me again. It mentions the Pareto technique, but I don't quite understand that. So I search for the Pareto section in the paper and read the first two paragraphs. Once I feel like I understand it, I go back and reread Gemini's response.
-
 #html("gepa-pareto-selection.html")
 
 *— 14m 53s —*
 
 I copy and paste my previous answer. I edit certain parts and give Neon my new understanding again. It corrects me again. I search through the paper again for parts I don't understand, reading until I feel somewhat comfortable.
-
 #html("gepa-merging-candidates.html")
 
 *— 20m 54s —*
 
 Repeat.
-
 #html("gepa-benchmark-results.html")
 
 *— 25m 36s —*
