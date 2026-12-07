@@ -10,7 +10,28 @@
   font-size: var(--site-text-prose);
   line-height: 1.7;
 }
-.professional-blog .site-footer { font-family: var(--site-mono); }
+.professional-blog .site-footer { flex-wrap: wrap; gap: 8px 24px; font-family: var(--site-mono); }
+.newsletter-signup { --signup-width: min(240px, calc(100vw - 48px)); position: relative; }
+.newsletter-signup-reveal { position: absolute; top: 50%; right: 100%; width: 0; overflow: hidden; opacity: 0; transform: translateY(-50%); transition: width 220ms ease, opacity 160ms ease; }
+.newsletter-signup[data-open="true"] .newsletter-signup-reveal { width: calc(var(--signup-width) + 12px); opacity: 1; }
+.newsletter-signup-form { display: flex; width: var(--signup-width); align-items: center; gap: 8px; border-bottom: 1px solid color-mix(in srgb, var(--site-muted) 60%, transparent); }
+.newsletter-signup-form:focus-within { border-color: var(--site-accent); }
+.newsletter-signup-form input[type="email"], .newsletter-signup-form button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--site-ink); font: inherit; }
+.newsletter-signup-form input[type="email"] { flex: 1; min-width: 0; outline: none; }
+.newsletter-signup-form input::placeholder { color: var(--site-muted); opacity: 1; }
+.newsletter-signup-form button { flex: none; padding-inline: 6px; cursor: pointer; }
+.newsletter-signup-form button:hover { color: var(--site-accent); }
+.newsletter-signup-form button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -2px; }
+.newsletter-signup iframe:not([hidden]) { position: absolute; top: calc(50% + 32px); right: calc(100% + 12px); z-index: 1; width: var(--signup-width); height: 220px; border: 0; background: var(--site-bg); }
+@media (max-width: 540px) {
+  .newsletter-signup { position: static; }
+  .newsletter-signup-reveal { top: 58px; right: 0; transform: none; }
+  .newsletter-signup[data-open="true"] .newsletter-signup-reveal { width: var(--signup-width); }
+  .newsletter-signup iframe:not([hidden]) { top: 111px; right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-signup-reveal { transition: none; }
+}
 .professional-blog .blog-reader { display: grid; grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr); gap: 40px; width: min(100% - 64px, 1160px); margin: 0 auto 100px; padding-top: 56px; align-items: start; }
 .professional-blog .blog-sidebar { grid-column: 1; align-self: start; position: sticky; top: 40px; padding-top: 8px; }
 .blog-sidebar-label { margin-bottom: 20px; font-family: var(--site-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--site-muted); }
@@ -22,16 +43,6 @@
 .professional-blog .blog-article > article > h1 { margin: 0 0 20px; font-family: inherit; font-size: 42px; line-height: 1.15; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; }
 .professional-blog .blog-post-meta { margin-bottom: 36px; color: var(--site-muted); font-family: var(--site-mono); font-size: 11px; line-height: 1.6; }
 .professional-blog .blog-content { min-width: 0; min-height: 60vh; }
-.blog-subscribe { width: min(100%, 310px); margin: 36px auto 0; }
-.blog-subscribe > p { margin: 0 0 4px; color: var(--reading-muted, var(--site-muted)); font-size: 14px; line-height: 1.5; text-align: center; }
-.blog-subscribe form { display: flex; min-width: 0; align-items: center; gap: 8px; border-bottom: 1px solid color-mix(in srgb, var(--reading-muted, var(--site-muted)) 60%, transparent); }
-.blog-subscribe form:focus-within { border-color: var(--site-accent); }
-.blog-subscribe :is(input[type="email"], button) { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
-.blog-subscribe input[type="email"] { flex: 1; min-width: 0; font-size: 16px; outline: none; }
-.blog-subscribe input::placeholder { color: var(--reading-muted, var(--site-muted)); opacity: 1; }
-.blog-subscribe button[type="submit"] { flex: none; padding-inline: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.blog-subscribe button:hover { color: var(--site-accent); }
-.blog-subscribe button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 2px; }
 @media (min-width: 568px) { .professional-blog [data-inline-layout] { display: none; } }
 .typst-document > svg { display: block; width: 100%; height: auto; }
 .professional-blog .typst-document [fill="#333"] { fill: var(--site-ink); }

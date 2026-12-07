@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteHeader from "../components/SiteHeader";
+import NewsletterSignup from "./NewsletterSignup";
 import "./blog.css";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
+  const newsletter = process.env.BUTTONDOWN_USERNAME?.trim();
   return (
     <div className="professional-blog">
       {process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT_URL && (
@@ -29,7 +31,10 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
       )}
       <SiteHeader />
       {children}
-      <footer className="site-footer site-width" data-pond-text><a href="mailto:alexyrtsai@gmail.com">Get in touch ↗</a></footer>
+      <footer id="writing-footer" className="site-footer site-width" data-pond-text>
+        {newsletter && <NewsletterSignup username={newsletter} />}
+        <a href="mailto:alexyrtsai@gmail.com">Get in touch ↗</a>
+      </footer>
     </div>
   );
 }
