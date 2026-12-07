@@ -1,0 +1,25 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · What the probability means</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <p>My new understanding is that GELU takes in an input x, and returns x P(X &lt;= x). This probability is our input being greater than the normal distribution of X following N(0,1)? Unsure here. It seems that for large, large inputs (like x =10), this should be near 1. It seems that for negative inputs, like -0.2, there could still be some slim chance X &lt;= x, but when the negative inputs increase greatly in magnitude (e.g. x = -10), this chance really decreases to basically zero.</p>
+    <p>What is interesting is the behaviour between -1 &lt;= x &lt;= 1. It seems that here instead of doing ReLU linear style, we are indeed creating some strange, smooth, continuously differentiable distribution</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>Your probabilistic reading is essentially right, with one calibration on magnitude and one terminological refinement.</p>
+    <ul>
+    <li><strong>What <span class="conversation-math">P(X ≤ x)</span> represents (Section 2, GELU Formulation):</strong> You are asking for the probability that a random draw <span class="conversation-math">X ∼ 𝒩(0, 1)</span> falls at or below your input <span class="conversation-math">x</span>. Hendrycks and Gimpel select the standard normal distribution specifically because neuron pre-activations empirically tend to follow a Gaussian distribution, particularly when Batch Normalization is applied.</li>
+    <li><strong>Calibrating small negatives (Section 2):</strong> Your extremes (<span class="conversation-math">x = 10</span> giving <span class="conversation-math">Φ(10) ≈ 1</span> and <span class="conversation-math">x = −10</span> giving <span class="conversation-math">Φ(−10) ≈ 0</span>) are spot on. However, for a small negative like <span class="conversation-math">x = −0.2</span>, the probability is not slim: <span class="conversation-math">Φ(−0.2) ≈ 0.42</span>. Because nearly half the standard normal mass lies below <span class="conversation-math">−0.2</span>, GELU preserves a substantial fraction of that negative signal (<span class="conversation-math">GELU(−0.2) ≈ −0.084</span>).</li>
+    </ul>
+    <figure>
+      <img src="relu-and-gelu.svg" alt="Plot comparing ReLU and GELU activation functions from -2.5 to 2.5, showing GELU dipping smoothly below zero on the negative side">
+      <figcaption>GELU vs. ReLU nonlinearity curve. <a href="https://commons.wikimedia.org/wiki/File:ReLU_and_GELU.svg">Plot by Ringdongdang</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+    </figure>
+    <ul>
+    <li><strong>The <span class="conversation-math">[−1, 1]</span> region (Section 2, Figure 1; Section 4, Discussion):</strong> One precision fix: GELU is a smooth, continuously differentiable <em>nonlinearity</em> (or activation function), rather than a probability distribution itself. What makes this central region geometrically unusual is that—unlike ReLU or ELU—GELU is <strong>non-convex</strong> and <strong>non-monotonic</strong> on the negative domain (<strong>Section 4</strong>). As the curve above shows, it dips smoothly below zero, reaching a global minimum around <span class="conversation-math">x ≈ −0.75</span> (where <span class="conversation-math">GELU(x) ≈ −0.17</span>), before curving back up asymptotically toward <span class="conversation-math">0</span> as <span class="conversation-math">x → −∞</span>. This curvature allows it to approximate more intricate functions than a piecewise-linear ReLU.</li>
+    </ul>
+    <p>Does the geometry of that negative dip make sense? If so, the natural next step is examining <em>why</em> this formula wasn't just guessed—specifically, how it emerges as the deterministic expectation of a stochastic regularizer combining dropout and zoneout (<strong>Section 2</strong>).</p>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/1606.08415#page=2">GELU §2 and Figure 1</a></p>
+</details>

@@ -1,0 +1,40 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · Pareto selection</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <p>Here’s another attempt:</p>
+    <ol>
+      <li>GEPA is a framework to improve full AI systems - an entire agent harness and all the prompts within it for example.</li>
+      <li>The model generates a response to the base prompt. This interaction is based into the reflection model and it looks at where the model went wrong and right, and modifies the seed prompt from there.</li>
+      <li>After a while, we’ve got a couple good prompts. We alternate between them here and there, adopting something like an epsilon-greedy algorithm.</li>
+    </ol>
+    <p>Have I got this right?</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>You are much closer on points 1 and 2, with two minor precision adjustments—and point 3 is where your mental model diverges from how GEPA actually works.</p>
+    <ul>
+    <li><strong>Point 1 (Mostly right):</strong> GEPA optimizes a compound AI system—such as a multi-step agent with multiple prompts—but it only mutates the <strong>textual parameters</strong> (module prompts and instructions). The underlying model weights and the control-flow harness itself remain frozen.</li>
+    <li><strong>Point 2 (Close, two refinements):</strong> Rather than reacting to a single output, GEPA evaluates a candidate on a <strong>minibatch</strong> of training examples, captures the full execution traces plus textual feedback, and typically mutates <strong>one targeted module</strong> per iteration. The revised candidate is only promoted to the validation pool if its minibatch score improves.</li>
+    <li><strong>Point 3 (Not epsilon-greedy):</strong> GEPA does not alternate between prompts via an epsilon-greedy policy. Instead, it uses <strong>instance-level Pareto selection</strong>.</li>
+    </ul>
+    <hr>
+    <h4>Why Instance-Level Pareto Selection Beats Epsilon-Greedy</h4>
+    <p>Before contrasting the two, two terms need precise definitions:</p>
+    <ul>
+    <li><strong>Strictly dominated candidate:</strong> A prompt <span class="conversation-math">A</span> is strictly dominated by prompt <span class="conversation-math">B</span> if <span class="conversation-math">B</span> scores at least as well as <span class="conversation-math">A</span> on <em>every</em> validation example and strictly better on at least one.</li>
+    <li><strong>Instance-level Pareto frontier:</strong> The subset of candidates in the pool that achieve the highest score on at least one individual validation instance (meaning no other candidate beats them everywhere). For example, if Prompt A solves multi-hop retrieval queries well but fails formatting constraints, and Prompt B does the opposite, <em>both</em> survive on the frontier—even if Prompt A has a higher overall average.</li>
+    </ul>
+    <p>In an epsilon-greedy scheme, you exploit the single candidate with the highest <em>aggregate</em> average score and occasionally sample others uniformly at random. That wastes rollouts on strictly inferior prompts while prematurely discarding specialists whose aggregate score looks mediocre.</p>
+    <p>GEPA's selection stage is structured literally as follows:</p>
+    <ol>
+    <li><strong>Input:</strong> A candidate pool of size <span class="conversation-math">K</span> and a validation score matrix of shape <span class="conversation-math">(K × V)</span>, where <span class="conversation-math">V</span> is the number of validation instances.</li>
+    <li><strong>Filter:</strong> For each validation instance <span class="conversation-math">v ∈ {1, …, V}</span>, identify which candidate(s) achieved the maximum score. Discard every candidate that is strictly dominated across all <span class="conversation-math">V</span> instances.</li>
+    <li><strong>Output:</strong> Sample one candidate from the remaining Pareto frontier, with selection probability <strong>proportional to how many validation instances that candidate leads on</strong>.</li>
+    </ol>
+    <p><strong>Why this matters in practice:</strong> In the paper's selector ablation on Qwen3 8B across four benchmarks—holding the entire reflective mutation loop fixed—instance-level Pareto selection achieved a <strong>+12.44 point</strong> aggregate gain over baseline. Swapping only the selector to greedily pick the best global candidate cut the gain in half to <strong>+6.05 points</strong>, and beam search dropped it further to <strong>+5.11 points</strong>. Preserving complementary specialists is what keeps the search from collapsing into a single local optimum.</p>
+    <p>Does the distinction between epsilon-greedy and instance-level Pareto selection click? Once this part is solid, the natural next step is <strong>system-aware merge</strong>—how GEPA actually combines two specialists from that frontier into a single superior system.</p>
+    <p>If you want a visual walkthrough of how the Pareto frontier filtering and reflective loop fit together, <a href="https://www.youtube.com/watch?v=czy7hvXIImE">GEPA Explained</a> breaks down the candidate selection mechanics alongside the full algorithm.</p>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/2507.19457#page=6">GEPA Figure 4</a>, <a href="https://arxiv.org/pdf/2507.19457#page=7">§3.1</a></p>
+</details>

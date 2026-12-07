@@ -1,0 +1,25 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · Does GELU suppress large inputs?</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <p>My current understanding is that GeLU is an activation function that does not care about what sign you are, but instead cares about how big your values are. The idea is that if your input magnitude is too big, that’s unlikely, and so your inputs should follow some gaussian distribution and GELU is somehow pushing those down. Is that correct?</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>That intuition has two core inversions: it conflates the <strong>signed value</strong> <span class="conversation-math">x</span> with its <strong>magnitude</strong> <span class="conversation-math">|x|</span>, and it treats the Gaussian component as a bell-curve density rather than a cumulative distribution.</p>
+    <ul>
+    <li>
+    <p><strong>It uses the CDF, not the PDF (Section 2, GELU Formulation):</strong> GELU is defined as <span class="conversation-math">GELU(x) = xΦ(x)</span>, where <span class="conversation-math">Φ(x) = P(X ≤ x)</span> for <span class="conversation-math">X ∼ 𝒩(0, 1)</span> is the <strong>cumulative distribution function (CDF)</strong> of the standard normal distribution. If GELU used the probability density function (PDF), extreme values on <em>both</em> ends would be treated as unlikely and suppressed. Because it uses the CDF, <span class="conversation-math">Φ(x)</span> is monotonically increasing from <span class="conversation-math">0</span> to <span class="conversation-math">1</span>:</p>
+    <ul>
+    <li>As <span class="conversation-math">x</span> becomes <strong>large and positive</strong>, <span class="conversation-math">Φ(x) → 1</span>. Large positive inputs are not pushed down; they pass through almost untouched (<span class="conversation-math">GELU(x) ≈ x</span>).</li>
+    <li>As <span class="conversation-math">x</span> becomes <strong>large and negative</strong>, <span class="conversation-math">Φ(x) → 0</span>. Negative inputs are progressively attenuated toward zero.</li>
+    </ul>
+    </li>
+    <li>
+    <p><strong>What "rather than gates by their sign" actually means (Abstract; Section 2):</strong> The <strong>Abstract</strong> notes that GELU "weights inputs by their value, rather than gates inputs by their sign as in ReLUs (<span class="conversation-math">x𝟙<sub>x>0</sub></span>)." This does not mean GELU is sign-agnostic. Rather, ReLU executes a hard binary cutoff strictly at <span class="conversation-math">x = 0</span>, whereas GELU scales <span class="conversation-math">x</span> continuously by its percentile rank—loosely, how much greater <span class="conversation-math">x</span> is than other inputs (<strong>Section 2</strong>).</p>
+    </li>
+    </ul>
+    <p>Before we move on to <em>why</em> Hendrycks and Gimpel chose this exact formulation—specifically, how it emerges from a stochastic regularizer akin to dropout (<strong>Section 2</strong>)—does this distinction between suppressing extreme magnitudes versus gating by the Gaussian CDF clear up the mechanics?</p>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/1606.08415#page=2">GELU §2</a></p>
+</details>

@@ -1,0 +1,25 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · First explanation of GEPA</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <ol>
+      <li>My understanding is that GEPA is a framework.</li>
+      <li>GEPA takes in a prompt, looks at the model’s output, checks it against some verifier, and then sees if the output is right or wrong. We feed this whole thing into another instance of the same model and ask it to adjust the prompt.</li>
+      <li>Repeat step 2.</li>
+    </ol>
+    <p>Is that right?</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>You have the right intuition for the core loop, but your mental model describes a <strong>linear hill-climber</strong> rather than GEPA. If you only ran steps 2 and 3 in a straight line, the optimizer would quickly get trapped in local optima.</p>
+    <p>Your summary is accurate on the high-level premise—GEPA is an automated prompt optimization algorithm (and framework) that uses an LLM to iteratively rewrite prompts based on performance. However, three structural details separate GEPA from a naive "verify-and-rewrite" loop:</p>
+    <ol>
+    <li><strong>The target is a compound AI system, not just a single prompt.</strong> GEPA optimizes multi-module workflows—such as a retrieval-augmented agent with separate prompts for query generation, reasoning, and synthesis—while keeping the underlying model weights frozen.</li>
+    <li><strong>The learning signal is much richer than "right or wrong."</strong> Instead of a bare binary or scalar score, the reflection model inspects full <strong>execution traces</strong> (intermediate reasoning, tool calls, and tool outputs) paired with <strong>domain-specific textual feedback</strong> (such as compiler errors or specific failed constraints).</li>
+    <li><strong>The search is evolutionary and Pareto-guided, not linear.</strong> Rather than repeatedly mutating a single best prompt, GEPA maintains a pool of candidates and uses <strong>Pareto-based selection</strong> to preserve specialized prompts that excel on different subsets of the data, occasionally merging complementary ones.</li>
+    </ol>
+    <p>To build a rigorous understanding of why this beats reinforcement learning like GRPO in sample efficiency, we should unpack these one at a time in order: starting with <strong>how GEPA formalizes a compound AI system and extracts textual feedback</strong>, before moving to the <strong>reflective mutation pipeline</strong> and finally <strong>Pareto-based candidate selection</strong>.</p>
+    <p>Does that sequence work for you, or would you prefer to jump straight into one of those three?</p>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/2507.19457#page=4">GEPA §§2–3</a></p>
+</details>

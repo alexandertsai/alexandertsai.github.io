@@ -1,0 +1,51 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · Merging candidates</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <p>Here’s another attempt:</p>
+    <ol>
+      <li>GEPA is a framework to improve full AI systems - an entire agent harness and all the prompts within it for example. We improve module by module, or prompt by prompt.</li>
+      <li>The model generates a response to the base prompt. A miqibatch of interactions (all on the same task) are given to the reflection model and it looks at where the model went wrong and right, and modifies the seed prompt from there.</li>
+      <li>After a while, we’ve got a couple good prompts across a couple tasks. We discard prompts that are strictly worst than other prompts in every instance, and keep those that perform the best on at least one task.</li>
+      <li>New prompts are chosen either through reflecting on the prompt and altering it, or merging different prompts within optimal rollouts, and testing what combination works best.</li>
+    </ol>
+    <p>Have I got this right?</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>You have the core loop down. Points 1 through 3 are essentially right, with two small precision tweaks:</p>
+    <ul>
+    <li><strong>Point 2:</strong> Only iteration 1 mutates the seed prompt. After that, the reflection model mutates whichever <strong>parent candidate</strong> was sampled from the Pareto frontier, so improvements compound across generations.</li>
+    <li><strong>Point 3:</strong> The Pareto frontier is tracked over individual <strong>validation instances</strong> (specific examples within a benchmark), not just separate tasks.</li>
+    </ul>
+    <p>Point 4 is where the mechanism is more specific than "merging prompts within optimal rollouts." GEPA does not blend raw text from rollouts; it performs a <strong>system-aware merge</strong> across the evolutionary tree.</p>
+    <hr>
+    <h4>How System-Aware Merge Works</h4>
+    <p>Two terms anchor this mechanism:</p>
+    <ul>
+    <li><strong>Lineage tree (phylogeny):</strong> Because every candidate is created by mutating one module of a parent, the candidate pool forms a directed ancestry tree rooted at the seed system.</li>
+    <li><strong>Module-level crossover:</strong> Instead of asking an LLM to paraphrase two full prompts together, GEPA splices <em>whole module prompts</em> from two complementary parents that diverged from a common ancestor. For example, if a two-stage RAG system has a <code>QueryGenerator</code> and a <code>Synthesizer</code>, and Parent A evolved a stronger <code>QueryGenerator</code> while Parent B evolved a stronger <code>Synthesizer</code>, crossover assembles a child containing A's <code>QueryGenerator</code> and B's <code>Synthesizer</code>.</li>
+    </ul>
+    <p>Literally, the merge pipeline runs in four stages:</p>
+    <ol>
+    <li><strong>Input:</strong> Two distinct candidates <span class="conversation-math">(P<sub>i</sub>, P<sub>j</sub>)</span> sampled from the Pareto frontier, plus the ancestry tree.</li>
+    <li><strong>Ancestor lookup:</strong> Find a <strong>lowest common ancestor</strong> <span class="conversation-math">P<sub>a</sub></span> shared by <span class="conversation-math">P<sub>i</sub></span> and <span class="conversation-math">P<sub>j</sub></span> in the lineage tree. (If no valid ancestor with complementary module mutations exists, the merge is skipped.)</li>
+    <li><strong>Module-wise splice:</strong> Iterate over each module <span class="conversation-math">m ∈ {1, …, |M|}</span> in the compound system:
+    <ul>
+    <li>If only <span class="conversation-math">P<sub>i</sub></span> mutated module <span class="conversation-math">m</span> relative to <span class="conversation-math">P<sub>a</sub></span>, inherit <span class="conversation-math">P<sub>i</sub></span>'s version.</li>
+    <li>If only <span class="conversation-math">P<sub>j</sub></span> mutated module <span class="conversation-math">m</span> relative to <span class="conversation-math">P<sub>a</sub></span>, inherit <span class="conversation-math">P<sub>j</sub></span>'s version.</li>
+    <li>If both mutated <span class="conversation-math">m</span>, resolve the conflict (in the original paper, by selecting the higher-scoring parent's module).</li>
+    </ul>
+    </li>
+    <li><strong>Output:</strong> A single recombined candidate <span class="conversation-math">P<sub>child</sub></span> of the same module structure <span class="conversation-math">|M|</span>, which is evaluated on a validation subsample and admitted to the pool only if it outperforms both parents.</li>
+    </ol>
+    <h4>The Catch: When Merge Actually Hurts</h4>
+    <p>System-aware merge is one of the most interesting edge cases in the paper because <strong>it does not uniformly help</strong>. In the original GEPA experiments, enabling merge improved <code>gpt-4.1-mini</code>'s six-task average by <strong>+1.14 percentage points</strong>, yet <em>degraded</em> <code>Qwen3-8B</code>'s average by <strong>-2.45 percentage points</strong>.</p>
+    <ul>
+    <li><strong>Current hypothesis:</strong> A follow-up mechanistic diagnostic (October 2026) found that merge is not inherently broken, but rather highly sensitive to <strong>timing and prompt bloat</strong>. Merging too early—before parent lineages have matured—or allowing combined instructions to grow overly long destabilizes smaller models. Its primary value appears to be indirect: reshaping the search trajectory so later reflective mutations can explore new regions.</li>
+    <li><strong>What remains uncertain:</strong> There is still no universal merge policy. Optimal timing and conflict-resolution rules vary significantly across model scales, rollout budgets, and even random seeds, and adaptive gating based on model size remains an open problem.</li>
+    </ul>
+    <p>With that, you now have the full four-part architecture of GEPA (compound system, reflective mutation, instance-level Pareto selection, and system-aware merge). Does the module-level crossover distinction make sense? If so, the most valuable next step is examining <strong>why GEPA achieves up to 35x greater sample efficiency than GRPO</strong>—which comes down to how textual feedback changes the credit-assignment problem.</p>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/2507.19457#page=6">GEPA Figure 4</a>, <a href="https://arxiv.org/pdf/2507.19457#page=23">Appendix D.1</a></p>
+</details>

@@ -1,0 +1,51 @@
+<details class="conversation-excerpt">
+  <summary>Conversation excerpt · Where GEPA beat GRPO</summary>
+  <p class="conversation-speaker">Me</p>
+  <blockquote>
+    <p>After a while, we’ve got a couple good prompts across a couple tasks. We discard prompts that are strictly worst than other prompts in every instance, and keep those that perform the best on at least one task. We create a Pareto frontier of the best combination of prompts within specific tasks in a benchmark.</p>
+    <p>New prompts are chosen either through reflecting on the prompt and altering it, or system aware merge. The merge takes two prompts with a shared ancestor and iterates over each module from both, depending on who mutated that module.</p>
+    <p>Generally, GEPA is far more compute efficient than GRPO yet outperforms it. It’s been evaluated on several on several benchmarks (Math - AIME2025, HotpotQA - reasoning over multiple documents, IFBench - instruction following etc.). It improves over the current SoTA prompt optimiser.</p>
+    <p>Have I got this right?</p>
+  </blockquote>
+  <p class="conversation-speaker">Neon</p>
+  <blockquote>
+    <p>You have the core architecture right—especially points 1 and 4. Three subtle inaccuracies remain in your summary; fixing them will lock in the exact mechanics of the paper.</p>
+    <ol>
+    <li>
+    <p><strong>Parent candidates are not limited to original seed prompts (Point 2).</strong></p>
+    <ul>
+    <li><strong>The error:</strong> You described subsequent iterations as sampling from "parent candidates (original seed prompts)."</li>
+    <li><strong>The fix:</strong> Only the very first iteration mutates the seed. Every subsequent iteration samples a <em>previously evolved</em> candidate from the Pareto frontier as its parent, so successful textual mutations compound across generations rather than branching endlessly from the original seed.</li>
+    </ul>
+    </li>
+    <li>
+    <p><strong>The Pareto frontier operates over <em>instances</em>, not <em>tasks</em> (Point 3).</strong></p>
+    <ul>
+    <li><strong>The error:</strong> You described keeping prompts that perform best on "at least one task" across "a couple tasks."</li>
+    <li><strong>The fix:</strong> GEPA optimizes one benchmark task at a time (for example, HotpotQA alone). The Pareto frontier is built across individual <strong>validation instances</strong>—specific questions or problems <em>inside</em> that single benchmark. A candidate survives if it achieves the top score on at least one validation question, which preserves distinct problem-solving heuristics for different edge cases within the same task.</li>
+    </ul>
+    </li>
+    <li>
+    <p><strong>GEPA does not universally beat GRPO—and AIME-2025 is the exact exception (Summary).</strong></p>
+    <ul>
+    <li><strong>The error:</strong> Claiming GEPA uniformly outperforms GRPO across the evaluated benchmarks you listed.</li>
+    <li><strong>The fix:</strong> Across all six benchmarks (HotpotQA, IFBench, HoVer, PUPA, AIME-2025, and LiveBench-Math), GEPA beats GRPO by <strong>6 percentage points on average</strong> (up to <strong>+19pp</strong>) while using up to <strong>35x fewer rollouts</strong>. However, on <strong>AIME-2025</strong> with Qwen3 8B, <strong>GRPO outperformed GEPA (38.00% vs. 32.00%)</strong>.</li>
+    <li>By contrast, GEPA outperformed the prior state-of-the-art prompt optimizer, <strong>MIPROv2</strong>, by over <strong>10 percentage points</strong> on average (including <strong>+12pp on AIME-2025</strong>) while producing prompts up to <strong>9.2x shorter</strong>.</li>
+    </ul>
+    </li>
+    </ol>
+    <h4>Why That AIME-2025 Exception Matters</h4>
+    <p>That single outlier is actually the best lens for understanding GEPA's boundaries. On IFBench (out-of-distribution instruction constraints), GEPA hit <strong>38.61%</strong> in just <strong>678 rollouts</strong>, beating GRPO's <strong>35.88%</strong> after <strong>24,000 rollouts</strong>. Yet on competition math (AIME-2025), weight-space RL still pulled ahead.</p>
+    <ul>
+    <li><strong>Current hypothesis:</strong> Prompt evolution excels when failures stem from <em>coordination, constraint adherence, or strategic framing</em> that can be diagnosed from execution traces and codified as explicit natural-language rules. When a task bottlenecks on raw internal reasoning capacity—like multi-step olympiad mathematics on an 8B model—modifying prompts cannot manufacture latent capabilities that weight updates can.</li>
+    <li><strong>What remains uncertain:</strong> Where the exact crossover sits as base models scale up, and whether hybrid pipelines (GEPA warm-start followed by targeted RL) strictly dominate either approach alone.</li>
+    </ul>
+    <p>With those three corrections, your mental model of GEPA is complete. I recommend examining <strong>why natural-language reflection solves the credit-assignment problem so much faster than GRPO's scalar rewards</strong> next, as it explains the 35x sample-efficiency gap.</p>
+    <p>Now that you have the full GEPA loop down:</p>
+    <ul>
+    <li>Compare credit assignment in GEPA vs. GRPO</li>
+    <li>Contrast GEPA with MIPROv2's optimization approach</li>
+    </ul>
+  </blockquote>
+  <p class="conversation-references"><a href="https://arxiv.org/pdf/2507.19457#page=7">GEPA §3.1</a>, <a href="https://arxiv.org/pdf/2507.19457#page=8">§4 and Table 1</a></p>
+</details>
