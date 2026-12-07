@@ -22,6 +22,16 @@
 .professional-blog .blog-article > article > h1 { margin: 0 0 20px; font-family: inherit; font-size: 42px; line-height: 1.15; font-weight: 400; letter-spacing: -.035em; text-wrap: balance; }
 .professional-blog .blog-post-meta { margin-bottom: 36px; color: var(--site-muted); font-family: var(--site-mono); font-size: 11px; line-height: 1.6; }
 .professional-blog .blog-content { min-width: 0; min-height: 60vh; }
+.blog-subscribe { width: min(100%, 310px); margin: 36px auto 0; }
+.blog-subscribe > p { margin: 0 0 4px; color: var(--reading-muted, var(--site-muted)); font-size: 14px; line-height: 1.5; text-align: center; }
+.blog-subscribe form { display: flex; min-width: 0; align-items: center; gap: 8px; border-bottom: 1px solid color-mix(in srgb, var(--reading-muted, var(--site-muted)) 60%, transparent); }
+.blog-subscribe form:focus-within { border-color: var(--site-accent); }
+.blog-subscribe :is(input[type="email"], button) { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.blog-subscribe input[type="email"] { flex: 1; min-width: 0; font-size: 16px; outline: none; }
+.blog-subscribe input::placeholder { color: var(--reading-muted, var(--site-muted)); opacity: 1; }
+.blog-subscribe button[type="submit"] { flex: none; padding-inline: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.blog-subscribe button:hover { color: var(--site-accent); }
+.blog-subscribe button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 2px; }
 @media (min-width: 568px) { .professional-blog [data-inline-layout] { display: none; } }
 .typst-document > svg { display: block; width: 100%; height: auto; }
 .professional-blog .typst-document [fill="#333"] { fill: var(--site-ink); }

@@ -32,6 +32,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          BUTTONDOWN_USERNAME: ${{ vars.BUTTONDOWN_USERNAME }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

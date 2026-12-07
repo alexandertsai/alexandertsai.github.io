@@ -7,6 +7,7 @@ import { LAYOUT_QUERIES, type Layouts } from "./layouts";
 export default async function BlogReader({ slug }: { slug: string }) {
   const posts = getBlogPosts();
   const post = await getBlogPost(slug);
+  const newsletter = process.env.BUTTONDOWN_USERNAME?.trim();
   if (!post) notFound();
 
   return (
@@ -44,16 +45,29 @@ export default async function BlogReader({ slug }: { slug: string }) {
           ))}
         </ul>
       </nav>
-      <main className="blog-article" data-pond-text><article>
-        <h1>{post.title}</h1>
-        <div className="blog-post-meta">
-          <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
-          <span aria-hidden="true"> · </span>
-          <span>Approx. {post.readingMinutes} min read</span>
-        </div>
-        {LAYOUT_QUERIES.map(([name, query]) => <link key={name} rel="preload" as="fetch" href={(post.layouts as Layouts)[name]} media={query} crossOrigin="anonymous" fetchPriority="high" />)}
-        <BlogContent layouts={post.layouts as Layouts} others={posts.filter((entry) => entry.slug !== slug).map((entry) => entry.layouts as Layouts)} />
-      </article></main>
+      <main className="blog-article" data-pond-text>
+        <article>
+          <h1>{post.title}</h1>
+          <div className="blog-post-meta">
+            <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+            <span aria-hidden="true"> · </span>
+            <span>Approx. {post.readingMinutes} min read</span>
+          </div>
+          {LAYOUT_QUERIES.map(([name, query]) => <link key={name} rel="preload" as="fetch" href={(post.layouts as Layouts)[name]} media={query} crossOrigin="anonymous" fetchPriority="high" />)}
+          <BlogContent layouts={post.layouts as Layouts} others={posts.filter((entry) => entry.slug !== slug).map((entry) => entry.layouts as Layouts)} />
+        </article>
+        {newsletter && (
+          <section className="blog-subscribe" aria-labelledby="blog-subscribe-caption">
+            <p id="blog-subscribe-caption">Get updated when I post!</p>
+            <form action={`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(newsletter)}`} method="post">
+              <label className="sr-only" htmlFor="blog-subscribe-email">Email address</label>
+              <input id="blog-subscribe-email" type="email" name="email" placeholder="Email address" autoComplete="email" required />
+              <input type="hidden" name="embed" value="1" />
+              <button type="submit">Subscribe</button>
+            </form>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
