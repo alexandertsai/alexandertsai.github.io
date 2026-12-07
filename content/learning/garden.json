@@ -1,5 +1,5 @@
 {
-  "saved": 1795942638626,
+  "saved": 1796611253237,
   "added": [
     {
       "id": "umwixasws",
@@ -775,7 +775,7 @@
     },
     "umwizyqff": {
       "title": "reinforcement learning",
-      "note": ""
+      "note": "Minimising variance…"
     },
     "umwiyr9o9": {
       "title": "mechanistic interpretability",
@@ -902,6 +902,9 @@
     },
     "umwlhav29": {
       "title": "optimizations"
+    },
+    "umwj0iacw": {
+      "note": "The"
     }
   },
   "deleted": [],
@@ -1064,6 +1067,10 @@
       {
         "title": "OpenAI's harness: Codex",
         "url": "https://github.com/openai/codex"
+      },
+      {
+        "title": "What exactly is a harness?",
+        "url": "https://www.youtube.com/watch?v=qGDtyR4ZSKE"
       }
     ],
     "uded9722d-991d-4253-87eb-194b451248a1": [
@@ -1076,6 +1083,18 @@
       {
         "title": "e-means (a faster k-means)",
         "url": "https://e-means.github.io/"
+      }
+    ],
+    "u25f3217b-aaf6-4897-9b56-b509db61b9f5": [
+      {
+        "title": "Eric Ho (Goodfire) on frontier monitoring",
+        "url": "https://open.spotify.com/episode/7CYHMUTbTU6ZyGQgOiuQRC?si=aab332f1ad1b477f"
+      }
+    ],
+    "umwizyqff": [
+      {
+        "title": "Nathan Lambert on important RL directions today",
+        "url": "https://youtu.be/Ud4sQz-5TOk?si=lYZjqWMDg5Di_OKB"
       }
     ]
   }
