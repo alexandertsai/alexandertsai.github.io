@@ -1,5 +1,5 @@
 {
-  "saved": 1796611253237,
+  "saved": 1796860767648,
   "added": [
     {
       "id": "umwixasws",
@@ -227,7 +227,7 @@
       "id": "umwljuysy",
       "title": "ViT",
       "note": "",
-      "parent": "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53"
+      "parent": "u6719c4d0-afee-4d86-a0c7-53bf92684f12"
     },
     {
       "id": "umwljzler",
@@ -318,12 +318,6 @@
       "note": "",
       "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a",
       "title": "activation functions"
-    },
-    {
-      "id": "u05cc5125-c083-42d3-b7d3-a7ff4e6d6758",
-      "note": "",
-      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9",
-      "title": "Neural Networks"
     },
     {
       "id": "u6f62e386-263c-4e79-a720-212257296482",
@@ -704,12 +698,6 @@
       "title": "object detection"
     },
     {
-      "id": "u4eb222ea-4a0f-4a3a-b5dd-7b2ee92902fd",
-      "note": "",
-      "parent": "umwj20i3k",
-      "title": "world models"
-    },
-    {
       "id": "u1cc37379-3032-4e6d-a080-839651b865ed",
       "note": "",
       "parent": "umwj20i3k",
@@ -762,6 +750,198 @@
       "note": "",
       "parent": "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4",
       "title": "core concepts"
+    },
+    {
+      "id": "ue9dd8646-fd55-46e1-ba19-c226c0477317",
+      "title": "Software & UI",
+      "note": "Interface examples, components, libraries, and tools for designing, prototyping, and building software.",
+      "parent": "root"
+    },
+    {
+      "id": "u21f02b22-e563-4bed-b4a0-0ff2dfd85d7d",
+      "title": "capabilities & behaviour",
+      "note": "",
+      "parent": "umwixb2wh"
+    },
+    {
+      "id": "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108",
+      "title": "3D representations",
+      "note": "Ways to represent the shape and appearance of three-dimensional objects and scenes for reconstruction, rendering, and editing.",
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6"
+    },
+    {
+      "id": "ue0c621fb-58e9-4ff2-ad9f-1a51c335c045",
+      "title": "classical vision",
+      "note": "",
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6"
+    },
+    {
+      "id": "uac3c080c-6666-4c53-ac04-5ab7641c13fa",
+      "title": "UI",
+      "note": "Interface examples, visual references, and tools for designing and prototyping interfaces.",
+      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317"
+    },
+    {
+      "id": "uafc25990-f5cf-47e8-a258-540c1b275a4f",
+      "title": "Agent software",
+      "note": "Apps, libraries, and tools for building and running AI agents.",
+      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317"
+    },
+    {
+      "id": "u0c98a380-803b-45c6-b53f-2b5768ea3337",
+      "title": "context engineering",
+      "note": "Choosing and organizing what a language model sees for a task, including instructions, conversation history, retrieved documents, and tool results. The available context window constrains what to keep, summarize, or leave out.",
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
+    },
+    {
+      "id": "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8",
+      "title": "Recursive self-improvement (RSI)",
+      "note": "A feedback loop in which an AI system improves the model, training process, or harness that supports its capabilities, and the improved system can contribute to further rounds of improvement.",
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
+    },
+    {
+      "id": "uc15dc0e5-2869-4a84-8523-0116981f4e11",
+      "title": "swarms",
+      "note": "How teams of AI agents coordinate work and how team size affects performance.",
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
+    },
+    {
+      "id": "u7eaed180-ed91-476e-a72d-211f90a2eb82",
+      "title": "Writing quality",
+      "note": "How well language models write, revise, and adapt prose for different audiences and purposes. Includes clarity, coherence, voice, and ways to evaluate or improve them.",
+      "parent": "u21f02b22-e563-4bed-b4a0-0ff2dfd85d7d"
+    },
+    {
+      "id": "u638ef206-f45f-41d6-9c72-f6618b93fb2e",
+      "title": "Gaussian splatting",
+      "note": "Represents a scene with 3D Gaussian primitives whose positions, shapes, opacities, and colors are combined when rendering a view.",
+      "parent": "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108"
+    },
+    {
+      "id": "uff3ed38b-c2a8-4870-80ae-66e810c7e473",
+      "title": "meshes",
+      "note": "Represent a surface using vertices, edges, and faces. Triangle meshes use triangular faces to describe the surface geometry.",
+      "parent": "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108"
+    },
+    {
+      "id": "u6950d07c-44cb-4057-9e07-925178dc068b",
+      "title": "RANSAC",
+      "note": "RANSAC (Random Sample Consensus) is a non-determinstic algorithm to determine the parameters of some model. The key idea is that we want avoid standard regressionmethods that use all the data points at once, but instead slowly build up our model from the smallest subset of data we can.\n\n1. Select a random subsample of all your data points.\n2. Fit a model only using those points.\n3. Consider all other points in the dataset. Do they fit your model with some acceptable amount of error? If they do, they are inliers. Else, they are outliers.\n4. Repeat this, varying the subsample chosen, and keeping track of the number of inliers.\n5. Keep the subsample with the most inliers. Use all the inliers and refit to obtain the final model.\n\nThis technique is popularly used when stitching two images together. Here we’d use key points from both images (e.g. corners of a table) as data points instead.",
+      "parent": "ue0c621fb-58e9-4ff2-ad9f-1a51c335c045"
+    },
+    {
+      "id": "ub3fcf98a-a2ac-42d5-8c04-d54a1a754bec",
+      "title": "Harris corner detection",
+      "note": "",
+      "parent": "ue0c621fb-58e9-4ff2-ad9f-1a51c335c045"
+    },
+    {
+      "id": "u36aa90a2-9a87-4af6-ad7a-9722c8f2d162",
+      "title": "continual learning",
+      "note": "Methods for learning from a sequence of new tasks or data while retaining useful knowledge and skills acquired earlier.",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5"
+    },
+    {
+      "id": "u4dcfe4b3-8252-4f4f-8fa7-8cb606d15dc1",
+      "title": "JEPA",
+      "note": "A Joint-Embedding Predictive Architecture (JEPA) learns representations by using one part of an input to predict the embedding of another part. In I-JEPA, the model sees part of an image and predicts the embeddings of hidden regions of that image.",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9"
+    },
+    {
+      "id": "ua226d790-f004-474c-b903-e825623be65b",
+      "title": "Mixture of Experts (MoE)",
+      "note": "A model architecture that uses a router to select a subset of expert networks for each input. In sparse MoE language models, the router selects experts per token, so each token uses only a fraction of the total parameters.",
+      "parent": "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a"
+    },
+    {
+      "id": "u49dfeb71-ca02-4ffa-a635-b52ce0cd3f05",
+      "title": "Retrieval-Augmented Generation (RAG)",
+      "note": "",
+      "parent": "u0c98a380-803b-45c6-b53f-2b5768ea3337"
+    },
+    {
+      "id": "uc98b1075-5276-4d04-a8a4-92a7f52d77bd",
+      "title": "distillation",
+      "note": "Training a student model to learn from a teacher model using its outputs or probability distributions. In on-policy distillation, the student generates its own responses and the teacher provides feedback at each token on those responses.",
+      "parent": "umwizxpma"
+    },
+    {
+      "id": "u93e09246-25c7-4ee1-9f61-1579f2cd8cda",
+      "title": "sycophancy",
+      "note": "A model exhibits sycophancy when it agrees with or flatters the user at the expense of accuracy or independent judgment.",
+      "parent": "u411b3025-686f-45a7-8716-743a1d1560cf"
+    },
+    {
+      "id": "ub26e58b3-beef-4bf4-80cc-0d076eab0966",
+      "title": "emergent misalignment",
+      "note": "",
+      "parent": "u411b3025-686f-45a7-8716-743a1d1560cf"
+    },
+    {
+      "id": "u76770aff-7817-47a0-a982-cb6b06c96f10",
+      "title": "natural language autoencoders",
+      "note": "",
+      "parent": "umwk7yqze"
+    },
+    {
+      "id": "u9d6b304e-7cbd-4680-9448-a2aff65c6200",
+      "title": "linear probes",
+      "note": "",
+      "parent": "umwk7yqze"
+    },
+    {
+      "id": "uc23a10c0-6cc0-448f-8475-82c56210c782",
+      "title": "logit lens",
+      "note": "Apply the model’s output normalization and unembedding to the residual stream at an intermediate layer. The resulting logits show which next tokens that layer favors when read through the model’s output head.",
+      "parent": "umwk7yqze"
+    },
+    {
+      "id": "u76fa7b16-b474-48db-b471-a5f6323c2337",
+      "title": "linear representation hypothesis",
+      "note": "",
+      "parent": "umwk7yqzf"
+    },
+    {
+      "id": "u62c24063-c927-4d36-b19c-62b087b4421d",
+      "title": "polysemanticity",
+      "note": "",
+      "parent": "umwk7yqzf"
+    },
+    {
+      "id": "uaad9f9bf-b559-4715-838d-36d030b5af50",
+      "title": "platonic representation hypothesis",
+      "note": "",
+      "parent": "umwk7yqzf"
+    },
+    {
+      "id": "u9f0953d4-e5ca-4f4d-ba7f-f3dc2f130fca",
+      "title": "feature manifolds",
+      "note": "Structured regions in a model’s activation space that represent related values of a feature or combinations of features. A manifold can be curved or span multiple dimensions.",
+      "parent": "umwk7yqzf"
+    },
+    {
+      "id": "u6e2da4ac-5163-4f75-8c16-903390d1fe66",
+      "title": "Engram",
+      "note": "",
+      "parent": "u6719c4d0-afee-4d86-a0c7-53bf92684f12"
+    },
+    {
+      "id": "uf578ffa2-7a6b-4962-af43-08a17aa7053a",
+      "title": "looped transformers",
+      "note": "A looped transformer applies a block of layers repeatedly to its hidden state, reusing the same weights on each pass. More passes add computation without adding a new copy of the block’s parameters.",
+      "parent": "u6719c4d0-afee-4d86-a0c7-53bf92684f12"
+    },
+    {
+      "id": "uec90c9f1-cd7d-4796-9b8b-002abdba6aed",
+      "title": "concepts",
+      "note": "",
+      "parent": "umwizyqff"
+    },
+    {
+      "id": "u55840925-cd9b-4739-bbd9-789154a96f88",
+      "title": "reward hacking",
+      "note": "",
+      "parent": "uec90c9f1-cd7d-4796-9b8b-002abdba6aed"
     }
   ],
   "edits": {
@@ -879,7 +1059,8 @@
       "title": "Deep Learning"
     },
     "uff1a5bd3-4a0d-492c-aeb3-3631766b5514": {
-      "title": "image representations"
+      "title": "image representations",
+      "note": "Domains are different ways to represent the information within an image. Thinking of images as pixels is pretty intuitive. There are, however, many other ways to represent images too! \n\nMathematically, we can think of switching domains as a change of basis."
     },
     "umwixb2wh": {
       "title": "Foundation Models & LLMs"
@@ -905,6 +1086,9 @@
     },
     "umwj0iacw": {
       "note": "The"
+    },
+    "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53": {
+      "title": "tasks"
     }
   },
   "deleted": [],
@@ -940,11 +1124,6 @@
       "related"
     ],
     [
-      "umwljuysy",
-      "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
-      "related"
-    ],
-    [
       "umwj20q3a",
       "umwlgqbcv",
       "related"
@@ -962,6 +1141,36 @@
     [
       "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
       "ubc33a860-467e-4515-946e-71ecc9391fe5",
+      "related"
+    ],
+    [
+      "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8",
+      "uac43448b-3ccf-4e40-97bb-0c88cf1e7f19",
+      "related"
+    ],
+    [
+      "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8",
+      "u81b32b03-3aa0-427b-8ab2-562e060dd5d1",
+      "related"
+    ],
+    [
+      "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8",
+      "u5e86a2e6-927b-4ab1-8c24-3e7ade46bc71",
+      "related"
+    ],
+    [
+      "umwljuysy",
+      "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
+      "related"
+    ],
+    [
+      "ub26e58b3-beef-4bf4-80cc-0d076eab0966",
+      "umwiyr9o9",
+      "related"
+    ],
+    [
+      "ua226d790-f004-474c-b903-e825623be65b",
+      "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
       "related"
     ]
   ],
@@ -981,14 +1190,22 @@
     ],
     "umwj0gssf": [
       {
-        "url": "https://arxiv.org/abs/2502.04382",
-        "title": "Sparse Autoencoders for Hypothesis Generation"
+        "title": "Sparse Autoencoders for Hypothesis Generation",
+        "url": "https://arxiv.org/abs/2502.04382"
+      },
+      {
+        "title": "Sanity Checks for Sanity Checks for Sparse Autoencoders",
+        "url": "https://www.lesswrong.com/posts/EC5H7xakTgxxNXm5g/sanity-checks-for-sanity-checks-for-sparse-autoencoders"
       }
     ],
     "umwj0iacw": [
       {
-        "url": "https://emma-x1.github.io/writing/jlens",
-        "title": "Understanding the J-lens"
+        "title": "Understanding the J-lens",
+        "url": "https://emma-x1.github.io/writing/jlens"
+      },
+      {
+        "title": "A Mathematical Theory of the Jacobian Lens",
+        "url": "https://arxiv.org/abs/2610.31955"
       }
     ],
     "umwlgy8ux": [
@@ -999,8 +1216,16 @@
     ],
     "umwlh3050": [
       {
-        "url": "https://openai.com/index/evaluating-chain-of-thought-monitorability/",
-        "title": "Evaluating chain-of-thought monitorability"
+        "title": "Evaluating chain-of-thought monitorability",
+        "url": "https://openai.com/index/evaluating-chain-of-thought-monitorability/"
+      },
+      {
+        "title": "The fragile foundations of CoT monitoring",
+        "url": "https://web.stanford.edu/~cgpotts/blog/cot/"
+      },
+      {
+        "title": "What affects chain-of-thought monitorability across the model lifecycle?",
+        "url": "https://openai.com/safety-alignment/cot-monitorability-model-lifecycle/"
       }
     ],
     "umwlhpunw": [
@@ -1027,20 +1252,24 @@
     ],
     "umwiyr9o9": [
       {
-        "url": "https://colah.github.io/",
-        "title": "Chris Olah Blog"
+        "title": "Chris Olah Blog",
+        "url": "https://colah.github.io/"
       },
       {
-        "url": "https://www.lennysnewsletter.com/p/a-mind-expanding-conversation-on",
-        "title": "Emmanuel Ameisen on mech interp"
+        "title": "Emmanuel Ameisen on mech interp",
+        "url": "https://www.lennysnewsletter.com/p/a-mind-expanding-conversation-on"
       },
       {
-        "url": "https://80000hours.org/podcast/episodes/chris-olah-interpretability-research/",
-        "title": "Chris Olah: what is going on in neural networks?"
+        "title": "Chris Olah: what is going on in neural networks?",
+        "url": "https://80000hours.org/podcast/episodes/chris-olah-interpretability-research/"
       },
       {
-        "url": "https://80000hours.org/podcast/episodes/neel-nanda-mechanistic-interpretability/",
-        "title": "Neel Nanda: what is going on in AI?"
+        "title": "Neel Nanda: what is going on in AI?",
+        "url": "https://80000hours.org/podcast/episodes/neel-nanda-mechanistic-interpretability/"
+      },
+      {
+        "title": "Assessing skeptical views of interpretability research",
+        "url": "https://web.stanford.edu/~cgpotts/blog/interp/"
       }
     ],
     "umwj0infl": [
@@ -1057,6 +1286,10 @@
       {
         "title": "Stanford CS146S: Always-on Agents",
         "url": "https://youtu.be/L1OBRtfPS34?si=TLkVeGTLUME0H1u_"
+      },
+      {
+        "title": "Securing persistent agents like OpenClaw at OpenAI",
+        "url": "https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai"
       }
     ],
     "uac43448b-3ccf-4e40-97bb-0c88cf1e7f19": [
@@ -1071,6 +1304,14 @@
       {
         "title": "What exactly is a harness?",
         "url": "https://www.youtube.com/watch?v=qGDtyR4ZSKE"
+      },
+      {
+        "title": "Evolving Agent Teams",
+        "url": "https://arxiv.org/abs/2610.36848"
+      },
+      {
+        "title": "Language Model Harnesses can be Compositional Generalizers",
+        "url": "https://www.alphaxiv.org/abs/2611.harness-cg"
       }
     ],
     "uded9722d-991d-4253-87eb-194b451248a1": [
@@ -1089,12 +1330,340 @@
       {
         "title": "Eric Ho (Goodfire) on frontier monitoring",
         "url": "https://open.spotify.com/episode/7CYHMUTbTU6ZyGQgOiuQRC?si=aab332f1ad1b477f"
+      },
+      {
+        "title": "Training Away the Ability to Tell Evals from Deployment",
+        "url": "https://www.lesswrong.com/posts/F4p9SanKesf7nYuxp/training-away-the-ability-to-tell-evals-from-deployment"
       }
     ],
     "umwizyqff": [
       {
         "title": "Nathan Lambert on important RL directions today",
         "url": "https://youtu.be/Ud4sQz-5TOk?si=lYZjqWMDg5Di_OKB"
+      },
+      {
+        "title": "MAI-Thinking-1: Building a Hill-Climbing Machine",
+        "url": "https://microsoft.ai/pdf/mai-thinking-1.pdf"
+      },
+      {
+        "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+        "url": "https://arxiv.org/abs/2501.12948"
+      },
+      {
+        "title": "Post-Training with SkyRL",
+        "url": "https://www.anyscale.com/resources/webinar/post-training-with-skyrl"
+      },
+      {
+        "title": "How can LLM RL Work Despite Information-Theoretic Inefficiency",
+        "url": "https://www.lesswrong.com/posts/TbrmHshmcQMobveD3/how-can-llm-rl-work-despite-information-theoreticS"
+      }
+    ],
+    "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4": [
+      {
+        "title": "Stanford CS 312: Deep Learning Alchemy",
+        "url": "https://deep-learning-alchemy.github.io/"
+      }
+    ],
+    "umwlgpkgm": [
+      {
+        "title": "Transformer Inference Arithmetic",
+        "url": "https://kipp.ly/p/transformer-inference-arithmetic"
+      }
+    ],
+    "u81b32b03-3aa0-427b-8ab2-562e060dd5d1": [
+      {
+        "title": "frontier model training methodologies",
+        "url": "https://djdumpling.github.io/2026/01/31/frontier_training.html"
+      }
+    ],
+    "u3c1d1a00-79f9-4bf6-b21a-06772d118c1a": [
+      {
+        "title": "On Agentic Manipulation Policies",
+        "url": "https://apple-aiml-research.github.io/ml-amp/"
+      }
+    ],
+    "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9": [
+      {
+        "title": "From Continuous Thought to Continuous Memory",
+        "url": "https://pub.sakana.ai/cmm/"
+      }
+    ],
+    "uac3c080c-6666-4c53-ac04-5ab7641c13fa": [
+      {
+        "title": "terminal-mac",
+        "url": "https://github.com/govijr/terminal-mac"
+      },
+      {
+        "title": "Devault ASCII Art Library",
+        "url": "https://devault.design/ascii-art-generator/library/"
+      },
+      {
+        "title": "spaceship",
+        "url": "https://github.com/chuanqisun/spaceship"
+      }
+    ],
+    "umwljzrh2": [
+      {
+        "title": "Introducing LFM3: Every Modality for Specialized Intelligence",
+        "url": "https://www.liquid.ai/blog/lfm3"
+      }
+    ],
+    "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8": [
+      {
+        "title": "Harness Engineering for Self-Improvement",
+        "url": "https://lilianweng.github.io/posts/2026-07-04-harness/"
+      },
+      {
+        "title": "Research acceleration: The jagged frontier",
+        "url": "https://openai.com/index/research-acceleration-jagged-frontier/"
+      }
+    ],
+    "u5c9911fc-ede3-4a78-b567-22ab83413c84": [
+      {
+        "title": "Introducing SwarmChat: Open-Source Slack for Your AI Agent Swarm",
+        "url": "https://swarmchat.io/"
+      }
+    ],
+    "ud81d93ed-a185-4f78-9269-ff80165ab7db": [
+      {
+        "title": "The bitter lesson for agent memory",
+        "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+      }
+    ],
+    "uc15dc0e5-2869-4a84-8523-0116981f4e11": [
+      {
+        "title": "System Card: Claude Fable 5.2 & Claude Mythos 5.2",
+        "url": "https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf"
+      },
+      {
+        "title": "The Amazing Effectiveness of Agent Teams",
+        "url": "https://isthatyou.github.io/posts/agent-teams/"
+      },
+      {
+        "title": "Scaling Swarms to Thousands of Agents",
+        "url": "https://huggingfaceswarms-scaling-swarms.hf.space/"
+      },
+      {
+        "title": "Swarm Scaling",
+        "url": "https://www.tobyord.com/writing/swarm-scaling"
+      }
+    ],
+    "u9f8605e9-8220-4981-926d-b06bc1252cda": [
+      {
+        "title": "StateBench: Testing how language models track state changes over long documents",
+        "url": "https://allenai.org/blog/statebench"
+      },
+      {
+        "title": "EurekaBench: Measuring Agentic Ability to Discover New Scientific Insights",
+        "url": "https://arxiv.org/abs/2610.00492"
+      }
+    ],
+    "u27cefd59-d26f-4410-ad30-451351ced78b": [
+      {
+        "title": "Can we trust LLMs to judge whether a research idea is novel?",
+        "url": "https://allenai.org/blog/novelty-bench"
+      }
+    ],
+    "umwizxpma": [
+      {
+        "title": "The sleep framework: A new way for LLMs to retain knowledge in continual learning",
+        "url": "https://research.google/blog/the-sleep-framework-a-new-way-for-llms-to-retain-knowledge-in-continual-learning/"
+      }
+    ],
+    "u411b3025-686f-45a7-8716-743a1d1560cf": [
+      {
+        "title": "Shaping and Monitoring Models Through Their Internal Representations",
+        "url": "https://www.goodfire.com/research/mechanistic-shaping"
+      }
+    ],
+    "u7eaed180-ed91-476e-a72d-211f90a2eb82": [
+      {
+        "title": "Why is AI Slop so Frustrating to Read?",
+        "url": "https://zonderlabs.com/slop"
+      },
+      {
+        "title": "Why is AI-generated language so hard to understand?",
+        "url": "https://arxiv.org/abs/2610.29162"
+      }
+    ],
+    "umwk7yqze": [
+      {
+        "title": "Neuron Explorer",
+        "url": "https://github.com/lyramakesmusic/neuron-explorer"
+      },
+      {
+        "title": "VLMProbe Technical Report",
+        "url": "https://ubc-tea.github.io/vlm-probe/assets/vlmprobe-technical-report.pdf"
+      },
+      {
+        "title": "Interpreting Language Model Parameters",
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+      }
+    ],
+    "u6719c4d0-afee-4d86-a0c7-53bf92684f12": [
+      {
+        "title": "On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability",
+        "url": "https://arxiv.org/abs/2608.30320"
+      },
+      {
+        "title": "I Tried Every LLM Architecture Change since 2020",
+        "url": "https://x.com/nv_pavlichenko/status/2116154049217089946"
+      },
+      {
+        "title": "Architecture Decisions for Marin 535B-A23B",
+        "url": "https://openathena.ai/blog/marin-535b-architecture/"
+      }
+    ],
+    "u993cf888-9b28-4de0-bb76-68c1e4efc7bf": [
+      {
+        "title": "Krea 3 Technical Report",
+        "url": "https://www.krea.ai/blog/krea-3-technical-report"
+      }
+    ],
+    "u4dcfe4b3-8252-4f4f-8fa7-8cb606d15dc1": [
+      {
+        "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)",
+        "url": "https://arxiv.org/abs/2301.08243"
+      },
+      {
+        "title": "What Is JEPA? LeCun Architecture & World Models",
+        "url": "https://www.turingpost.com/p/jepa"
+      }
+    ],
+    "ua226d790-f004-474c-b903-e825623be65b": [
+      {
+        "title": "Why MoE models get more from speculative decoding",
+        "url": "https://cohere.com/blog/mixture-of-experts-models-get-more-from-speculative-decoding"
+      }
+    ],
+    "u6f62e386-263c-4e79-a720-212257296482": [
+      {
+        "title": "Supercharging transformer residual connections",
+        "url": "https://research.google/blog/supercharging-transformer-residual-connections/"
+      }
+    ],
+    "ud627b595-e7bd-4298-ad87-356d5398a229": [
+      {
+        "title": "DolphinGemma — Google DeepMind",
+        "url": "https://deepmind.google/models/gemma/dolphingemma/"
+      }
+    ],
+    "umwlhb019": [
+      {
+        "title": "Speculative Encoding: Many-to-Many Cache Translation",
+        "url": "https://x.com/RampLabs/status/2125625946229064118"
+      },
+      {
+        "title": "(KV) Cache Rules Everything Around Me",
+        "url": "https://x.com/CompleteSkeptic/status/2097738214589215173"
+      }
+    ],
+    "umwizymrr": [
+      {
+        "title": "Rethinking “RL Generalizes, SFT Memorizes”: The Role of SFT Data",
+        "url": "https://arxiv.org/html/2611.14912v1"
+      }
+    ],
+    "uc98b1075-5276-4d04-a8a4-92a7f52d77bd": [
+      {
+        "title": "On-Policy Distillation",
+        "url": "https://thinkingmachines.ai/blog/on-policy-distillation/"
+      }
+    ],
+    "u93e09246-25c7-4ee1-9f61-1579f2cd8cda": [
+      {
+        "title": "LLMs Know They're Wrong and Agree Anyway: The Shared Sycophancy-Lying Circuit",
+        "url": "https://arxiv.org/abs/2604.19117"
+      }
+    ],
+    "ub26e58b3-beef-4bf4-80cc-0d076eab0966": [
+      {
+        "title": "Automated Subtle Emergent Misalignment Research",
+        "url": "https://alignment.anthropic.com/2026/automated-em-search/"
+      }
+    ],
+    "uc23a10c0-6cc0-448f-8475-82c56210c782": [
+      {
+        "title": "the logit lens zoo",
+        "url": "https://www.lesswrong.com/posts/NMYkkR4zKSK2DfG8o/the-logit-lens-zoo"
+      }
+    ],
+    "umwj0h6zo": [
+      {
+        "title": "ADAG: Automatically Describing Attribution Graphs",
+        "url": "https://arxiv.org/abs/2604.07615"
+      }
+    ],
+    "u76fa7b16-b474-48db-b471-a5f6323c2337": [
+      {
+        "title": "Is a Linear Probe Evidence of a Linear Representation?",
+        "url": "https://arxiv.org/abs/2610.22655"
+      },
+      {
+        "title": "Linear? Representation? Hypothesis?",
+        "url": "https://arxiv.org/abs/2612.06321"
+      }
+    ],
+    "u62c24063-c927-4d36-b19c-62b087b4421d": [
+      {
+        "title": "Neural Networks Are Already Clean",
+        "url": "https://already-clean.goodfire.com/"
+      },
+      {
+        "title": "Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise",
+        "url": "https://arxiv.org/abs/2610.24521"
+      },
+      {
+        "title": "Neurons as an Interpretable Basis",
+        "url": "https://www.goodfire.com/research/neurons-as-an-interpretable-basis"
+      },
+      {
+        "title": "Returning to the Neuron Basis for Interpretability, Part 1: Answering Three Objections",
+        "url": "https://alignment.anthropic.com/2026/neuron-basis-theory/"
+      }
+    ],
+    "uaad9f9bf-b559-4715-838d-36d030b5af50": [
+      {
+        "title": "Plato’s Key",
+        "url": "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"
+      },
+      {
+        "title": "Debates of the Platonic Representation Hypothesis",
+        "url": "https://www.sophielwang.com/prh-debates.pdf"
+      }
+    ],
+    "u9f0953d4-e5ca-4f4d-ba7f-f3dc2f130fca": [
+      {
+        "title": "What does it take to find a feature manifold?",
+        "url": "https://simplex.pub/character-counts/"
+      }
+    ],
+    "ua59f74d2-584d-4b37-ad7e-5875e6e39712": [
+      {
+        "title": "Scaling Laws for Neural Language Models",
+        "url": "https://arxiv.org/pdf/2001.08361"
+      },
+      {
+        "title": "Training Compute-Optimal Large Language Models",
+        "url": "https://arxiv.org/abs/2203.15556"
+      }
+    ],
+    "uf578ffa2-7a6b-4962-af43-08a17aa7053a": [
+      {
+        "title": "Introducing Inkling 2 Mini",
+        "url": "https://thinkingmachines.ai/news/inkling-2-mini/"
+      }
+    ],
+    "uec90c9f1-cd7d-4796-9b8b-002abdba6aed": [
+      {
+        "title": "Reducing Reward Hacking by Localizing Bad Behavior Instead of Penalizing It",
+        "url": "https://alignment.anthropic.com/2026/graft/"
+      }
+    ],
+    "u3a26c72b-4855-48d9-b8e7-4dc5546edc76": [
+      {
+        "title": "Deep Reinforcement Learning from Human Preferences",
+        "url": "https://arxiv.org/pdf/1706.03741"
       }
     ]
   }
