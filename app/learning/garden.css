@@ -164,12 +164,13 @@
 .learning .reader .articles li:hover .unlink, .learning .reader .articles .unlink:focus { opacity: 1; }
 .learning .reader .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .learning.notes .reader, .learning.notes-out .reader {
-  left: auto; right: calc(var(--edge) + 48px); top: 50%; transform: translateY(-50%); width: 400px;
+  left: auto; right: calc(var(--edge) + 48px); top: 50%; transform: translateY(-50%); width: min(400px, 36vw);
   max-width: calc(100vw - 2 * var(--edge) - 16px); max-height: calc(100vh - 2 * var(--edge) - 120px); gap: 18px;
   transition: opacity 0.3s ease;
 }
 .learning.notes .reader { opacity: 1; pointer-events: auto; }
-.learning.notes-out .reader { opacity: 0; pointer-events: none; }
+.learning.notes-out .reader { opacity: 0; pointer-events: none; transition-duration: 0.16s; }
+@media (prefers-reduced-motion: reduce) { .learning.notes-out .reader { transition: none; } }
 .learning.notes .reader .path, .learning.notes-out .reader .path { font-size: 10.5px; }
 .learning:is(.notes, .notes-out) .reader :is(.head, .scroll) { gap: 18px; }
 .learning.notes .reader .path:empty, .learning.notes-out .reader .path:empty { display: none; }
@@ -181,10 +182,16 @@
   .learning .reader h2 { font-size: 22px; }
   .learning .reader .body { font-size: 14px; line-height: 1.85; }
   .learning .reader .cols { grid-template-columns: 1fr; gap: 16px; }
-  .learning.notes .reader, .learning.notes-out .reader { top: 44%; bottom: calc(var(--edge) + 14px); left: calc(var(--edge) + 8px); right: calc(var(--edge) + 8px); width: auto; max-height: none; transform: none; }
+  .learning.notes .reader, .learning.notes-out .reader { top: 48%; bottom: calc(var(--edge) + 14px); left: calc(var(--edge) + 8px); right: calc(var(--edge) + 8px); width: auto; max-height: none; transform: none; }
   .learning .tl { right: calc(var(--edge) + 8px); line-height: 1.4; }
   .learning.notes .bl, .learning:is(.reading, .notes) .br { display: none; }
 }
+.learning.stacked-reader .reader {
+  left: calc(var(--edge) + 8px); right: calc(var(--edge) + 8px); top: 42%; bottom: calc(var(--edge) + 30px);
+  width: auto; max-width: none; max-height: none; transform: none;
+}
+.learning.stacked-reader:is(.notes, .notes-out) .reader { top: 48%; }
+.learning.stacked-reader.notes .bl { display: none; }
 .learning .site-header { --site-ink: var(--ink); --site-muted: var(--dim); --site-accent: var(--red); --site-line: transparent; z-index: 10; pointer-events: none; font-size: 11px; line-height: 1.7; }
 .learning .site-header nav { pointer-events: auto; }
 .learning > canvas { animation: learning-float-up 1150ms cubic-bezier(.16, 1, .3, 1) backwards; will-change: transform, opacity; }
