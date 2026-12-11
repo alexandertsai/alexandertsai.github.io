@@ -67,6 +67,15 @@ export function createWaterSchools(width: number, height: number, small = false)
   });
   return {
     fish,
+    scatter() {
+      for (const f of fish) {
+        const dx = f.x - width / 2, dy = f.y - height / 2;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        f.vx = dx / distance * 115;
+        f.vy = dy / distance * 115;
+        f.alarm = 1;
+      }
+    },
     splash(x: number, y: number) {
       for (const f of fish) {
         const dx = f.x - x, dy = f.y - y, distance = Math.hypot(dx, dy);
