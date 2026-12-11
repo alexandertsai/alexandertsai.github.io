@@ -62,7 +62,7 @@ Repeat.
 
 #align(center, block(above: 13pt, below: 13pt)[*— 25m 36s —*])
 
-I give one last explanation to the LLM and round off my learning. Importantly, I note down which parts still feel slightly muddy but also which parts I think I understand decently enough. I read through the last LLM response and stop here.
+I give one last explanation to the LLM and round off my learning. Importantly, I note down which parts still feel slightly muddy but also which parts I think I understand decently enough. I read through the last LLM response.
 
 #align(center, block(above: 13pt, below: 13pt)[*— 31m 22s —*])
 
