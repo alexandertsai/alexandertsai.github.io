@@ -6374,6 +6374,12 @@ export function createGarden(KG) {
     landmark: "landmark"
   };
   const established = {
+    umwixasws: "grove-moss-curtain",
+    umwixb2wh: "crownImperial",
+    umwj20i3k: "bamboo",
+    "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6": "sporeFountain",
+    "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4": "palm",
+    "ue9dd8646-fd55-46e1-ba19-c226c0477317": "creature-kettle-crab",
     umwlgt1md: "horsetail",
     umwlh6qe1: "redwood",
     umwljzeo4: "dandelion"
@@ -6628,10 +6634,12 @@ export function createGarden(KG) {
         const P0 = [ Math.cos(a) * d, FLOOR, Math.sin(a) * d ];
         if (isGarden(c)) {
           const T = nestedT(P0, PLOT_K), sub = scene(c);
+          // Inside a garden, a concept's own plants stay small beside it; they grow to full size once it is opened.
+          const tallest = Math.min(.25, .35 * figure(c).h * plotScale(c));
           for (const p of sub.plants) if (!p.representative) out.plants.push({
             node: p.node,
             pos: T(p.pos),
-            s: p.s * PLOT_K,
+            s: Math.min(p.s * PLOT_K, tallest / Math.max(.05, figure(p.node).h)),
             crosses: false,
             top: c,
             nested: true
