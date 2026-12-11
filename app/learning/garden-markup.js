@@ -28,7 +28,7 @@ export function gardenMarkup(editable = false) {
         ${editable ? "<dt>dd</dt><dd>delete the selected or open concept</dd><dt>u</dt><dd>undo delete</dd>" : ""}
         <dt>?</dt><dd>show or hide keys</dd>
       </dl>
-      <button type="button" id="creature" aria-label="Inspect flying connection" hidden></button>
+      <button type="button" id="creature" aria-label="Inspect connection" hidden></button>
       <div id="bloom" aria-live="polite"></div>
       <article class="reader glow" id="reader" aria-live="polite">
         <header class="head">

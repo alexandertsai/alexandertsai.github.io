@@ -1,6 +1,6 @@
 // The knowledge garden: concepts drawn as wireframe plants. Mounted into the Learning page;
 // mountGarden returns a function that stops it and removes every listener it added.
-import { createGarden } from "./garden-engine.js";
+import { createGarden, CONNECTORS, drawConnector, connectorTiming } from "./garden-engine.js";
 
 // The starting tree: an empty root. Tree = "contains"; links = cross-references.
 function buildTree() {
@@ -37,6 +37,32 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   const cv = document.getElementById("plate"), ctx = cv.getContext("2d");
   const wctx = ctx;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Landmarks move: their points are recomputed once per frame from the plant's motion.
+  const motionOut = [0, 0, 0, 1, 0];
+  function live(P, now) {
+    if (!P.motion || reduce) return P;
+    if (P.liveAt === now) return P.live;
+    const t = now / 1000, V = P.live || (P.live = Object.assign(new Float32Array(P.length), { k: P.k, h: P.h, top: P.top, w: P.w, anchors: P.anchors }));
+    for (let k = 0; k < P.k; k++) {
+      const group = P.groups ? P.groups[k] : undefined;
+      for (let i = 0; i < L; i++) {
+        const j = (k * L + i) * 3;
+        P.motion(P[j], P[j + 1], P[j + 2], t, motionOut, undefined, group);
+        V[j] = motionOut[0]; V[j + 1] = motionOut[1]; V[j + 2] = motionOut[2];
+      }
+    }
+    if (P.dots) {
+      const src = P.dots, dots = V.dots || (V.dots = new Float32Array(src.length)), glow = V.glow || (V.glow = new Float32Array(src.length / 5));
+      for (let i = 0; i < src.length; i += 5) {
+        motionOut[3] = 1; motionOut[4] = 0;
+        P.motion(src[i], src[i + 1], src[i + 2], t, motionOut, src[i + 4]);
+        dots[i] = motionOut[0]; dots[i + 1] = motionOut[1]; dots[i + 2] = motionOut[2];
+        dots[i + 3] = src[i + 3] * motionOut[3]; dots[i + 4] = src[i + 4]; glow[i / 5] = motionOut[4];
+      }
+    }
+    P.liveAt = now;
+    return V;
+  }
   const darkMedia = matchMedia("(prefers-color-scheme: dark)");
   const forceDark = document.documentElement.dataset.theme === "dark";
   let dark = forceDark || darkMedia.matches;
@@ -899,7 +925,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     for (const ly of layers) {
       if (ly.alpha < 0.01) continue;
       for (const pl of scene(ly.node).plants) {
-        const P = figure(pl.node), s = pl.s * ly.scale;
+        const P = live(figure(pl.node), now), s = pl.s * ly.scale;
         const ox = pl.pos[0] * ly.scale + ly.off[0], oy = pl.pos[1] * ly.scale + ly.off[1], oz = pl.pos[2] * ly.scale + ly.off[2];
         const lit = settled && hover === pl.top && !pl.crosses;
         const base = pl.nested ? 0.8 : 1;
@@ -957,16 +983,26 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
           const phase = reduce ? 0 : now * 0.0009;
           const dotAlpha = ly.alpha * base * (lit ? th.wireLit : 0.78);
           const scaleK = Math.max(0.45, Math.min(1.6, s * 0.85));
+          const glows = [];
           wctx.fillStyle = `rgba(${th.wire},${dotAlpha.toFixed(3)})`;
           wctx.beginPath();
           for (let di = 0; di < dots.length; di += 5) {
-            const drift = reduce ? 0 : Math.sin(phase + di * 0.37) * 0.012;
+            if (P.glow && dots[di + 3] <= 0.03) continue;
+            const drift = reduce || P.glow ? 0 : Math.sin(phase + di * 0.37) * 0.012;
             project(dots[di] * s + ox, (dots[di + 1] + drift) * s + oy, dots[di + 2] * s + oz, tmp);
-            const r = Math.max(0.75, dots[di + 3] * scaleK);
+            const r = Math.max(P.glow ? 0.3 : 0.75, dots[di + 3] * scaleK);
+            if (P.glow && P.glow[di / 5] > 0.02) glows.push(tmp[0], tmp[1], r, P.glow[di / 5]);
             wctx.moveTo(tmp[0] + r, tmp[1]);
             wctx.arc(tmp[0], tmp[1], r, 0, Math.PI * 2);
           }
           wctx.fill();
+          for (let gi = 0; gi < glows.length; gi += 4) {
+            const [gx, gy, r, k] = glows.slice(gi, gi + 4), halo = r * 5 + 3, g = wctx.createRadialGradient(gx, gy, 0, gx, gy, halo);
+            g.addColorStop(0, `rgba(${th.wire},${(0.4 * k * ly.alpha).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${th.wire},0)`);
+            wctx.fillStyle = g;
+            wctx.fillRect(gx - halo, gy - halo, 2 * halo, 2 * halo);
+          }
         }
         if (ly === layers[layers.length - 1] || layers.length === 1) {
           const g = groups.get(pl.top) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, pl: null, s, ox, oy, oz };
@@ -1014,9 +1050,9 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     raf = requestAnimationFrame(draw);
   }
 
-  /* ---------------- fauna: small creatures carry each connection between related concepts ---------------- */
-  // Each connection has its own creature, the same every time: a bird, butterfly, bee, moth, dragonfly or firefly.
-  const KINDS = ["bird", "butterfly", "dragonfly", "bee", "moth", "firefly"];
+  /* ---------------- fauna: creatures and connectors carry each connection between related concepts ---------------- */
+  // Each connection has its own carrier, the same every time: a bird, butterfly, dragonfly, bee, moth, firefly or a connector.
+  const KINDS = ["bird", CONNECTORS[0], "butterfly", CONNECTORS[1], "dragonfly", CONNECTORS[2], "bee", CONNECTORS[3], "moth", "firefly"], CONNECTOR_SCALE = 1.8;
   let fauna = [], faunaNode = null, nextSpawn = 0, nextPair = 0;
 
   // Where a concept is on screen in the settled garden: its plant's crown, its leaf on a plant, or its plot.
@@ -1062,7 +1098,9 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     if (!pairs.length) return;
     const [from, to, type, a, b] = pairs[nextPair++ % pairs.length];
     const linkIndex = myLinks.findIndex(([source, target]) => source === a && target === b);
-    fauna.push({ from, to, type, ends: [a, b], kind: KINDS[(linkIndex < 0 ? hash([a, b].sort().join("|")) : linkIndex) % KINDS.length], t0: now, dur: 4200 + Math.random() * 2600, seed: Math.random() * 1000, side: Math.random() < 0.5 ? -1 : 1 });
+    const kind = KINDS[(linkIndex < 0 ? hash([a, b].sort().join("|")) : linkIndex) % KINDS.length];
+    const dur = CONNECTORS.includes(kind) ? connectorTiming(kind, [0, 0], [1, 0], 0).seconds * 1000 : 4200 + Math.random() * 2600;
+    fauna.push({ from, to, type, ends: [a, b], kind, t0: now, dur, seed: Math.random() * 1000, side: Math.random() < 0.5 ? -1 : 1 });
   }
 
   let caught = null, lastFrame = 0, activeCreature = null;
@@ -1086,6 +1124,26 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     for (const c of fauna) {
       const A = c.from(ly, project), B = c.to(ly, project);
       if (!A || !B) continue;
+      if (CONNECTORS.includes(c.kind)) {
+        const time = reduce ? c.dur * 0.0006 : (now - c.t0) / 1000, thf = pal();
+        const env = c === caught ? 1 : Math.max(0, Math.min(1, (now - c.t0) / 400, (c.t0 + c.dur - now) / 400));
+        const k = CONNECTOR_SCALE, a = [A[0] / k, A[1] / k], b = [B[0] / k, B[1] / k];
+        wctx.save(); wctx.globalAlpha = env; wctx.scale(k, k);
+        drawConnector(wctx, c.kind, a, b, time, { fauna: thf.fauna, wake: thf.wake });
+        wctx.restore();
+        const at = connectorTiming(c.kind, a, b, time).at, x = at[0] * k, y = at[1] * k;
+        c.x = x; c.y = y;
+        if (c === caught) {
+          const [bx, by] = bloomPosition(x, y);
+          $("bloom").style.transform = `translate(${bx}px, ${by}px)`;
+        }
+        if (env > 0.25 && x > 10 && x < W - 10 && y > 10 && y < H - 10) {
+          activeCreature = c;
+          creatureButton.dataset.kind = c.kind;
+          creatureButton.style.transform = `translate(${x}px, ${y}px)`;
+        }
+        continue;
+      }
       const u = reduce ? 0.5 : (now - c.t0) / c.dur;
       let e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
       if (c.kind === "dragonfly") { const k = Math.min(3, Math.floor(u * 4)), f = u * 4 - k; e = (k + (f < 0.45 ? 0 : 1 - Math.pow(1 - (f - 0.45) / 0.55, 3))) / 4; } // hovers, then darts
