@@ -44,8 +44,8 @@ function classicHalfWidth(s: number) {
 }
 
 const WHALE_OUTLINE: [number, number][] = [
-  [0, 0.074], [0.025, 0.1], [0.06, 0.115], [0.12, 0.125], [0.22, 0.128], [0.35, 0.118],
-  [0.5, 0.096], [0.62, 0.074], [0.74, 0.05], [0.82, 0.032], [0.88, 0.024], [1, 0.012],
+  [0, 0], [0.03, 0.05], [0.08, 0.085], [0.15, 0.105], [0.25, 0.112], [0.38, 0.1],
+  [0.52, 0.078], [0.64, 0.056], [0.75, 0.036], [0.84, 0.021], [0.9, 0.018], [1, 0.012],
 ];
 function whaleHalfWidth(s: number) {
   for (let i = 1; i < WHALE_OUTLINE.length; i++) {
@@ -142,23 +142,18 @@ const SHAPES: Record<SharkKind, SharkShape> = {
   },
   whale: {
     halfWidth: whaleHalfWidth,
-    flatHead: true,
-    mouth: 0.024,
-    pectoral: [0.17, 0.36, 0.52, 0.3],
-    falcate: false,
-    pelvic: [0.6, 0.68, 0.74, 0.07],
+    pectoral: [0.16, 0.38, 0.52, 0.27],
+    falcate: true,
+    pelvic: [0.6, 0.68, 0.73, 0.07],
     caudal: 0,
     lobes: {
-      upper: { tipS: 0.99, tipR: 0.27, lead: 0.85, trail: 0.965 },
-      lower: { tipS: 0.985, tipR: 0.17, lead: 0.865, trail: 0.96 },
+      upper: { tipS: 0.995, tipR: 0.26, lead: 0.86, trail: 0.97 },
+      lower: { tipS: 0.985, tipR: 0.16, lead: 0.87, trail: 0.96 },
     },
-    dorsal: [0.47, 0.57],
-    dorsalAcross: 0.16,
-    secondDorsal: [0.74, 0.77],
-    eye: [0.035, 0.062],
-    eyeAcross: 0.8,
-    gills: [0.11, 0.2],
-    ridges: true,
+    dorsal: [0.34, 0.48],
+    secondDorsal: [0.72, 0.76],
+    eye: [0.07, 0.1],
+    gills: [0.15, 0.25],
     spots: true,
     colors: [[48, 69, 69], [165, 183, 175]],
   },

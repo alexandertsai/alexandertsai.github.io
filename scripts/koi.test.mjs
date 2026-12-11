@@ -11,7 +11,7 @@ const waterCompiled = ts.transpileModule(waterSource, { compilerOptions: { modul
 const { waterCurrent } = await import(`data:text/javascript;base64,${Buffer.from(waterCompiled.outputText).toString('base64')}`);
 const sharkSource = await readFile(new URL('../app/(about)/pond-shark.ts', import.meta.url), 'utf8');
 const sharkCompiled = ts.transpileModule(sharkSource, { compilerOptions: { module: ts.ModuleKind.ESNext } });
-const { createSharkPass, SHARK_CROSSING } = await import(`data:text/javascript;base64,${Buffer.from(sharkCompiled.outputText).toString('base64')}`);
+const { createSharkPass } = await import(`data:text/javascript;base64,${Buffer.from(sharkCompiled.outputText).toString('base64')}`);
 
 for (const [width, height] of [[1440, 900], [864, 960], [390, 844]]) {
   test(`fish leave and re-enter the pond smoothly at ${width} × ${height}`, () => {
@@ -195,21 +195,39 @@ test('the koi leave ahead of the shark and swim back in from the edges', () => {
 
 test('the hammerhead, whale shark and tiger shark share the viewport during each pass', () => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
-    const sample = createSharkPass(width, height);
-    const heads = (age, direction) => sample(age, direction).map(({ kind, nodes: [x, y] }) => ({ kind, x, y }));
-    for (const t of [5, 7, 9]) {
-      const forward = heads(t, 1), reverse = heads(t, -1);
-      assert.deepEqual(forward.map(shark => shark.kind).sort(), ['greathammer', 'tiger', 'whale']);
-      assert.ok(forward.every(({ x, y }) => x > 0 && x < width && y > 0 && y < height));
-      for (const [index, shark] of forward.entries()) {
-        assert.equal(reverse[index].kind, shark.kind);
-        assert.equal(reverse[index].y, shark.y);
-        assert.ok(Math.abs(reverse[index].x + shark.x - width) < .001);
+    for (let seed = 1; seed <= 40; seed++) {
+      let state = seed * 7919;
+      const random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+      const sample = createSharkPass(width, height, random);
+      const heads = (age, direction) => sample(age, direction).map(({ kind, nodes: [x, y] }) => ({ kind, x, y }));
+      const inView = ({ x, y }) => x > 0 && x < width && y > 0 && y < height;
+      let together = 0;
+      for (let t = 0; t < sample.crossing; t += .5) {
+        const forward = heads(t, 1), reverse = heads(t, -1);
+        if (forward.length === 3 && forward.every(inView)) together += .5;
+        for (const [index, shark] of forward.entries()) {
+          assert.equal(reverse[index].kind, shark.kind);
+          assert.equal(reverse[index].y, shark.y);
+          assert.ok(Math.abs(reverse[index].x + shark.x - width) < .001);
+        }
       }
+      assert.ok(together >= 6, `all three sharks should share the pond for a while (seed ${seed})`);
+      for (const shark of sample(0.01, 1)) assert.ok(!inView({ x: shark.nodes[0], y: shark.nodes[1] }), 'sharks should swim in from off screen');
+      assert.ok(sample.crossing > 22, 'a pass should last longer than it used to');
+      assert.deepEqual(heads(sample.crossing + .001, 1), []);
     }
-    assert.ok(heads(0, 1).every(({ x }) => x < 0));
-    assert.deepEqual(heads(SHARK_CROSSING, 1), []);
   }
+});
+
+test('shark passes take different routes', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    let state = seed * 104729;
+    const random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+    const sample = createSharkPass(1440, 900, random);
+    seen.add(sample(8, 1).map(({ nodes: [x, y] }) => `${Math.round(x / 80)},${Math.round(y / 80)}`).join(' '));
+  }
+  assert.ok(seen.size >= 8, 'routes should vary from one pass to the next');
 });
 
 test('a koi inside the hero text area swims out on desktop and mobile', () => {
