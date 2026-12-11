@@ -89,24 +89,32 @@ export function createSchool(small = false) {
   }));
   let seed = 7301;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const closestKoi = (x: number, y: number, width: number, height: number) => {
+    let closest: Swimmer | undefined;
+    let nearest = 1;
+    for (const swimmer of fish) {
+      if (swimmer.retreatAngle !== undefined) continue;
+      const size = Math.max(.7, Math.min(width / 1250, 1.15)) * swimmer.size;
+      for (const [distance, radius] of KOI_HIT_PROFILE) {
+        const point = sampleSpine(swimmer, distance * size, width, height);
+        const bend = koiBend(Math.max(-165, 108 - distance), swimmer.phase, swimmer.alarm, swimmer.panic) * size;
+        const centerX = point.x - Math.sin(point.angle) * bend;
+        const centerY = point.y + Math.cos(point.angle) * bend;
+        const proximity = Math.hypot(x - centerX, y - centerY) / (16 + size * radius);
+        if (proximity < nearest) { closest = swimmer; nearest = proximity; }
+      }
+    }
+    return closest ? { swimmer: closest, nearest } : undefined;
+  };
   return {
     fish,
+    hit(x: number, y: number, width: number, height: number) {
+      return closestKoi(x, y, width, height) !== undefined;
+    },
     disturb(x: number, y: number, width: number, height: number, time: number) {
-      let closest: Swimmer | undefined;
-      let nearest = 1;
-      for (const swimmer of fish) {
-        if (swimmer.retreatAngle !== undefined) continue;
-        const size = Math.max(.7, Math.min(width / 1250, 1.15)) * swimmer.size;
-        for (const [distance, radius] of KOI_HIT_PROFILE) {
-          const point = sampleSpine(swimmer, distance * size, width, height);
-          const bend = koiBend(Math.max(-165, 108 - distance), swimmer.phase, swimmer.alarm, swimmer.panic) * size;
-          const centerX = point.x - Math.sin(point.angle) * bend;
-          const centerY = point.y + Math.cos(point.angle) * bend;
-          const proximity = Math.hypot(x - centerX, y - centerY) / (16 + size * radius);
-          if (proximity < nearest) { closest = swimmer; nearest = proximity; }
-        }
-      }
-      if (!closest) return;
+      const found = closestKoi(x, y, width, height);
+      if (!found) return;
+      const { swimmer: closest, nearest } = found;
       closest.alarm = Math.min(1, closest.alarm + .35 + .25 * (1 - nearest));
       closest.threatX = x; closest.threatY = y;
       const continued = time - (closest.lastDisturbedAt ?? -Infinity) <= RAPID_CLICK_WINDOW;

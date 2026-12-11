@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createSchool, koiBend, sampleSpine } from "./koi-motion";
-import { createSharkPass, SHARK_CROSSING, SHARK_LEAD_IN } from "./pond-shark";
+import { createSharkPass, SHARK_LEAD_IN } from "./pond-shark";
 import { AsciiSharkRenderer } from "./pond-shark-renderer";
 import { drawPondCell, liftPondColor, POND_CELL_HEIGHT, POND_CELL_WIDTH, POND_FONT } from "./pond-ascii";
 import { createWakeField, createWaterSchools, rippleCurrent, rippleRadius, RIPPLE_DURATION, waterCurrent, type Ripple, type WaterPointer } from "./pond-water";
@@ -206,9 +206,15 @@ export default function KoiPond({ small = false, background = true }: { small?: 
       school.resetTrails(width, height);
       sharkRenderer.resize(width, height);
       sharkPass = createSharkPass(width, height);
+      if (shark) shark.leavesAt = shark.entersAt + sharkPass.crossing;
       minnows = createWaterSchools(width, height, small);
       wake = createWakeField(buffer.width, buffer.height);
       invalidateMask();
+    };
+    const interactive = (event: MouseEvent) => (event.target as Element).closest("a, button, input, textarea, [contenteditable], .blog-article");
+    // Rapid clicks on a koi would otherwise select the text beneath it, which blocks the clicks that follow.
+    const holdSelection = (event: MouseEvent) => {
+      if (event.detail > 1 && event.button === 0 && !motion.matches && !interactive(event) && school.hit(event.clientX, event.clientY, width, height)) event.preventDefault();
     };
     const pointer = (event: MouseEvent) => {
       if (motion.matches || event.button !== 0 || hasSelection() || (event.target as Element).closest("a, button, input, textarea, [contenteditable], .blog-article")) return;
@@ -251,7 +257,8 @@ export default function KoiPond({ small = false, background = true }: { small?: 
           time += step;
           if (time >= nextSharkAt) {
             const entersAt = time + SHARK_LEAD_IN;
-            shark = { entersAt, leavesAt: entersAt + SHARK_CROSSING, direction: Math.random() < .5 ? 1 : -1 };
+            sharkPass = createSharkPass(width, height);
+            shark = { entersAt, leavesAt: entersAt + sharkPass.crossing, direction: Math.random() < .5 ? 1 : -1 };
             nextSharkAt = time + sharkInterval();
             school.scatter(width, height);
             minnows.scatter();
@@ -375,10 +382,10 @@ export default function KoiPond({ small = false, background = true }: { small?: 
     window.addEventListener("blur", leavePointer);
     document.documentElement.addEventListener("pointerleave", leavePointer);
     document.addEventListener("selectionchange", selectionChanged);
-    window.addEventListener("resize", resize); window.addEventListener("click", pointer);
+    window.addEventListener("resize", resize); window.addEventListener("click", pointer); window.addEventListener("mousedown", holdSelection);
     window.addEventListener(DEPART_EVENT, flee);
     raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", movePointer); window.removeEventListener("blur", leavePointer); document.removeEventListener("selectionchange", selectionChanged); document.documentElement.removeEventListener("pointerleave", leavePointer); window.removeEventListener("scroll", invalidateMask); window.removeEventListener("resize", resize); window.removeEventListener("click", pointer); window.removeEventListener(DEPART_EVENT, flee); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", movePointer); window.removeEventListener("blur", leavePointer); document.removeEventListener("selectionchange", selectionChanged); document.documentElement.removeEventListener("pointerleave", leavePointer); window.removeEventListener("scroll", invalidateMask); window.removeEventListener("resize", resize); window.removeEventListener("click", pointer); window.removeEventListener("mousedown", holdSelection); window.removeEventListener(DEPART_EVENT, flee); };
   }, [small, background]);
 
   return <>
