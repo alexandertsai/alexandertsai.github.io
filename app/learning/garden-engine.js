@@ -4,7 +4,7 @@ export const PLANT_PICKS = {
   forms: [ "alder-catkins", "bristlecone-snag", "creature-bell-jelly", "creature-button-snail", "creature-kettle-crab", "creature-reef-loom", "creature-tide-ray", "filter-fungus", "forest-birch", "grove-ginkgo-fall", "grove-lebanon-terraces", "grove-moss-curtain", "mono-tufa-spring" ]
 };
 
-export const CONNECTORS = [ "ebb-channel", "process-braided-meltwater", "shore-chiton", "quartz-seam" ];
+export const CONNECTORS = [ "ebb-channel", "process-braided-meltwater", "quartz-seam" ];
 
 var ApprovedGallery = (() => {
   var __defProp = Object.defineProperty;
@@ -3714,10 +3714,6 @@ var ApprovedGallery = (() => {
     ctx.restore();
   }
   var natureConnectors = {
-    "shore-chiton": carrier("Chiton", "Eight overlapping plates flex in sequence as the shell curls over the end of the edge.", "carrier", {
-      duration: 8,
-      lift: .035
-    }),
     "ebb-channel": carrier("Ebb channel", "Tidal channels divide around a bare sandbar and meet again downstream.", "edge", {
       duration: 6.3,
       lift: .09
@@ -3735,27 +3731,10 @@ var ApprovedGallery = (() => {
   var bell2 = (u, a, b) => sin9(PI9 * span(u, a, b));
   var lerp4 = (a, b, t) => a + (b - a) * t;
   var mix7 = (p2, q, t) => [ lerp4(p2[0], q[0], t), lerp4(p2[1], q[1], t) ];
-  var add3 = (p2, q) => [ p2[0] + q[0], p2[1] + q[1] ];
-  var mul2 = (p2, k) => [ p2[0] * k, p2[1] * k ];
   var frac = x => x - floor2(x);
-  var hump = (t, k = .7) => pow2(max3(0, sin9(PI9 * t)), k);
   var travel = (a, b, curve2 = smooth) => u => u <= a ? 0 : u >= b ? 1 : curve2((u - a) / (b - a));
   var advance = (rest, shape) => (u, {reduced: reduced = false} = {}) => clamp(shape(clamp(reduced ? rest : u)));
   var pinned = f => (A, B, t, form3) => t <= 0 ? A.slice(0, 2) : t >= 1 ? B.slice(0, 2) : f(A, B, t, form3);
-  function carrierClock({phase: phase, progress: progress = 0, reduced: reduced = false, distance: distance = 150, angle: angle2 = 0, facing: facing = (cos9(angle2) < 0 ? -1 : 1)}, rest, duration) {
-    const u = reduced ? rest : clamp(phase ?? progress);
-    const scale3 = max3(.68, min2(1.5, distance / 150));
-    return {
-      u: u,
-      p: progress,
-      reduced: reduced,
-      angle: angle2,
-      facing: facing,
-      seconds: u * duration,
-      reach: p2 => p2 * distance / scale3,
-      up: -facing
-    };
-  }
   function strip({at: at, phase: phase, progress: progress = 0, reduced: reduced = false}, rest, duration) {
     const u = reduced ? rest : clamp(phase ?? progress);
     const A = at(0), B = at(1);
@@ -3776,7 +3755,7 @@ var ApprovedGallery = (() => {
       C: (x, s = 0) => [ A[0] + ex * x + nx * s, A[1] + ey * x + ny * s ]
     };
   }
-  var chitonCreep = travel(.12, .8, t => t - .7 * sin9(TAU5 * 5 * t) / (TAU5 * 5));
+  travel(.12, .8, t => t - .7 * sin9(TAU5 * 5 * t) / (TAU5 * 5));
   var ebbFront = travel(.16, .66);
   travel(0, .84, t => t * (1.3 - .3 * t));
   travel(.28, .7, t => 1 - pow2(1 - t, 1.45));
@@ -3808,46 +3787,6 @@ var ApprovedGallery = (() => {
     return [ A[0] + dx * t, A[1] + dy * t + min2(46, d * .16) * sin9(PI9 * pow2(t, 1.35)) ];
   });
   var motionPass = {
-    "shore-chiton": {
-      draw: function chiton(args) {
-        const {g: g} = args, c = carrierClock(args, .45, 8), {u: u, seconds: seconds} = c;
-        const loosen = ease2(u, 0, .12), curl = ease2(u, .8, .97);
-        const creeping = ease2(u, .08, .14) * (1 - ease2(u, .78, .84));
-        const length = 26 + 4 * loosen - 5 * curl, theta = curl * 1.7 * PI9;
-        const pedal = c.reach(c.p) / 7 + (c.reduced ? .3 : 0);
-        const spine = s => {
-          const a = theta * (s - .5);
-          const p2 = theta < .001 ? [ length * (s - .5), 0 ] : [ length * sin9(a) / theta, -length * (1 - cos9(a)) / theta ];
-          p2[1] += .7 * sin9(TAU5 * (pedal + 1.3 * s)) * creeping;
-          return p2;
-        };
-        const frame3 = s => {
-          const p2 = spine(s), q = spine(min2(1, s + .01)), r = spine(max3(0, s - .01));
-          const tx = q[0] - r[0], ty = q[1] - r[1], m = hypot(tx, ty) || 1;
-          return [ p2, [ tx / m, ty / m ], [ -ty / m, tx / m ] ];
-        };
-        const width = s => 6 * hump(s, .6) * (1 - .2 * curl);
-        const lifting = bell2(u, 0, .16);
-        for (const side2 of [ -1, 1 ]) {
-          g.curve(s => {
-            const [p2, , n] = frame3(s), w = side2 * (width(s) + 1.3 + .8 * lifting * sin9(14 * s - seconds * 9));
-            return [ p2[0] + n[0] * w, p2[1] + n[1] * w ];
-          }, .7, 32);
-          g.curve(s => {
-            const [p2, , n] = frame3(s), w = side2 * width(s);
-            return [ p2[0] + n[0] * w, p2[1] + n[1] * w ];
-          }, 1, 32);
-        }
-        for (let i = 0; i < 8; i++) {
-          const s = .1 + .8 * i / 7;
-          const flex = creeping * max3(0, sin9(TAU5 * (pedal + 1.3 * s)));
-          const [p0, t, n] = frame3(s), w = width(s) * .92, bow = 1.4 + 1.8 * flex + 1.2 * curl * (i % 2 ? 1.3 : .7);
-          const p2 = add3(p0, mul2(t, .5 * flex));
-          g.curve(v => [ p2[0] + n[0] * w * (2 * v - 1) + t[0] * bow * sin9(PI9 * v), p2[1] + n[1] * w * (2 * v - 1) + t[1] * bow * sin9(PI9 * v) ], .55 + .45 * flex, 14);
-        }
-      },
-      advance: advance(.45, chitonCreep)
-    },
     "ebb-channel": {
       draw: function ebbChannel(args) {
         const {g: g, at: at, mark: mark2} = args, S = strip(args, .62, 6.3), {u: u, seconds: seconds} = S, p2 = args.progress ?? ebbFront(u);
@@ -4617,7 +4556,7 @@ var ApprovedGallery = (() => {
       ink: "rgb(" + palette2.fauna + ")"
     });
   }
-  var approvedForms = [ "filter-fungus", "forest-birch", "bristlecone-snag", "shore-chiton", "ebb-channel", "process-braided-meltwater", "creature-button-snail", "grove-moss-curtain", "grove-lebanon-terraces", "grove-ginkgo-fall", "creature-tide-ray", "creature-kettle-crab", "creature-bell-jelly", "mono-tufa-spring", "quartz-seam", "creature-reef-loom", "alder-catkins" ].map(id => {
+  var approvedForms = [ "filter-fungus", "forest-birch", "bristlecone-snag", "ebb-channel", "process-braided-meltwater", "creature-button-snail", "grove-moss-curtain", "grove-lebanon-terraces", "grove-ginkgo-fall", "creature-tide-ray", "creature-kettle-crab", "creature-bell-jelly", "mono-tufa-spring", "quartz-seam", "creature-reef-loom", "alder-catkins" ].map(id => {
     const form3 = forms.get(id);
     if (!form3) throw new Error("Missing approved form " + id);
     return form3;
@@ -6392,9 +6331,12 @@ export function createGarden(KG) {
       desc += 1 + s.desc;
       subNote += s.subNote;
     }
-    return { ownNote, desc, subNote };
+    return {
+      ownNote: ownNote,
+      desc: desc,
+      subNote: subNote
+    };
   }
-  // Only concepts with a few concepts inside, and substantial notes, become Specimens or Landmarks.
   function isSpecimen(node) {
     if (!node || !node.parent) return false;
     const {ownNote: ownNote, desc: desc, subNote: subNote} = maturityStats(node);
@@ -6623,7 +6565,6 @@ export function createGarden(KG) {
         const P0 = [ Math.cos(a) * d, FLOOR, Math.sin(a) * d ];
         if (isGarden(c)) {
           const T = nestedT(P0, PLOT_K), sub = scene(c);
-          // Inside a garden, a concept's own plants stay small beside it; they grow to full size once it is opened.
           const tallest = Math.min(.25, .35 * figure(c).h * plotScale(c));
           for (const p of sub.plants) if (!p.representative) out.plants.push({
             node: p.node,

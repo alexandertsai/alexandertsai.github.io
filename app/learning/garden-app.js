@@ -1064,7 +1064,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       return true;
     },
   });
-  const KINDS = ["bird", CONNECTORS[0], "butterfly", CONNECTORS[1], "dragonfly", CONNECTORS[2], "bee", CONNECTORS[3], "moth", "firefly"], CONNECTOR_SCALE = 1.8;
+  const KINDS = ["bird", "butterfly", "dragonfly", "bee", "moth", "firefly"].flatMap((kind, i) => CONNECTORS[i] ? [kind, CONNECTORS[i]] : [kind]), CONNECTOR_SCALE = 1.8;
   let fauna = [], faunaNode = null, nextSpawn = 0, nextPair = 0;
 
   // Where a concept is on screen in the settled garden: its plant's crown, its leaf on a plant, or its plot.
