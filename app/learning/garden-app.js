@@ -1052,6 +1052,18 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
 
   /* ---------------- fauna: creatures and connectors carry each connection between related concepts ---------------- */
   // Each connection has its own carrier, the same every time: a bird, butterfly, dragonfly, bee, moth, firefly or a connector.
+  // Connectors draw every mark in the garden's wire colour, keeping each mark's own transparency.
+  const inked = (ctx, rgb) => new Proxy(ctx, {
+    get: (target, key) => { const value = target[key]; return typeof value === "function" ? value.bind(target) : value; },
+    set: (target, key, value) => {
+      if (key === "strokeStyle" || key === "fillStyle") {
+        const text = String(value), parts = text.match(/[\d.]+/g) || [];
+        value = `rgba(${rgb},${!text.startsWith("#") && parts.length > 3 ? parts[3] : 1})`;
+      }
+      target[key] = value;
+      return true;
+    },
+  });
   const KINDS = ["bird", CONNECTORS[0], "butterfly", CONNECTORS[1], "dragonfly", CONNECTORS[2], "bee", CONNECTORS[3], "moth", "firefly"], CONNECTOR_SCALE = 1.8;
   let fauna = [], faunaNode = null, nextSpawn = 0, nextPair = 0;
 
@@ -1129,7 +1141,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
         const env = c === caught ? 1 : Math.max(0, Math.min(1, (now - c.t0) / 400, (c.t0 + c.dur - now) / 400));
         const k = CONNECTOR_SCALE, a = [A[0] / k, A[1] / k], b = [B[0] / k, B[1] / k];
         wctx.save(); wctx.globalAlpha = env; wctx.scale(k, k);
-        drawConnector(wctx, c.kind, a, b, time, { fauna: thf.fauna, wake: thf.wake });
+        drawConnector(inked(wctx, thf.wire), c.kind, a, b, time, { fauna: thf.wire, wake: thf.wire });
         wctx.restore();
         const at = connectorTiming(c.kind, a, b, time).at, x = at[0] * k, y = at[1] * k;
         c.x = x; c.y = y;
@@ -1156,8 +1168,10 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       };
       const env = c === caught ? 1 : Math.min(1, u / 0.12, (1 - u) / 0.12), thf = pal();
       // the connection it carries: a faint dotted wake behind it
-      wctx.fillStyle = `rgba(${thf.wake},${thf.wakeK * env})`;
-      for (let k = 0; k <= 40; k++) { const t = (k / 40) * e; const [x, y] = at(t); wctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2); }
+      wctx.fillStyle = `rgba(${thf.wire},${0.53 * env})`;
+      wctx.beginPath();
+      for (let k = 0; k <= 23; k++) { const [x, y] = at((k / 23) * e); wctx.moveTo(x + 0.65, y); wctx.arc(x, y, 0.65, 0, Math.PI * 2); }
+      wctx.fill();
       const t = reduce ? 1 : now / 1000 + c.seed, hover = c.kind === "dragonfly" ? 1.5 * Math.sin(t * 9) : 0;
       let [x, y] = at(e); y += hover;
       const [x2, y2] = at(Math.min(1, e + 0.01)), th = Math.atan2(y2 + hover - y, x2 - x);
@@ -1174,9 +1188,22 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       wctx.save(); wctx.translate(x, y); wctx.rotate(th); wctx.scale(1.6, 1.6);
       wctx.strokeStyle = `rgba(${thf.fauna},${thf.faunaK * env})`; wctx.lineWidth = 0.7;
       wctx.beginPath();
-      if (c.kind === "bird") {
-        const f = Math.sin(t * 11), tip = 7 + 2 * f;
-        for (const sd of [-1, 1]) { wctx.moveTo(2.5, 0); wctx.quadraticCurveTo(-0.5, sd * (3 - 2 * f), -3.5, sd * tip); }
+      if (c.kind === "bird" || c.kind === "butterfly" || c.kind === "moth") {
+        // the same bird and butterflies as the iPhone garden
+        wctx.scale(0.8, 0.8); wctx.lineWidth = 0.9 / 1.28; wctx.strokeStyle = `rgba(${thf.wire},${env})`;
+        const flutter = 0.44 + 0.56 * Math.abs(Math.sin(t * (c.kind === "bird" ? 17 : 24)));
+        wctx.moveTo(-5.5, 0); wctx.lineTo(4.5, 0);
+        for (const sd of [-1, 1]) {
+          if (c.kind === "bird") {
+            wctx.moveTo(2.8, 0);
+            wctx.quadraticCurveTo(3, sd * 5 * flutter, -4.8, sd * 10 * flutter);
+            wctx.quadraticCurveTo(-5, sd * 5 * flutter, -2, sd * 1.6);
+          } else for (const [bx, radius] of [[2, 5.5], [-2.5, 4.1]]) {
+            wctx.moveTo(bx, 0);
+            wctx.quadraticCurveTo(bx + 5.8, sd * radius * flutter, bx - 2.4, sd * radius * flutter * 1.7);
+            wctx.quadraticCurveTo(bx - 6, sd * radius * flutter, bx, 0);
+          }
+        }
       } else if (c.kind === "dragonfly") {
         // a long thin tail, and two pairs of narrow wings that blur as they beat
         wctx.moveTo(-9, 0); wctx.lineTo(2, 0);

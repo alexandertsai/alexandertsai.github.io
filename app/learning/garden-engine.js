@@ -6386,35 +6386,24 @@ export function createGarden(KG) {
   };
   function maturityStats(node) {
     const ownNote = (node.note || "").trim().length;
-    const ownArt = KG.articleCount ? KG.articleCount(node.id) : node.articles ? node.articles.length : 0;
-    let desc = 0, subNote = ownNote, subArt = ownArt;
+    let desc = 0, subNote = ownNote;
     for (const c of node.children || []) {
       const s = maturityStats(c);
       desc += 1 + s.desc;
       subNote += s.subNote;
-      subArt += s.subArt;
     }
-    return {
-      ownNote: ownNote,
-      ownArt: ownArt,
-      desc: desc,
-      subNote: subNote,
-      subArt: subArt
-    };
+    return { ownNote, desc, subNote };
   }
+  // Only concepts with a few concepts inside, and substantial notes, become Specimens or Landmarks.
   function isSpecimen(node) {
     if (!node || !node.parent) return false;
-    const {ownNote: ownNote, ownArt: ownArt, desc: desc, subNote: subNote, subArt: subArt} = maturityStats(node);
-    if (ownNote >= 700 || ownNote >= 500 && ownArt >= 1) return true;
-    if (desc >= 5 && (subNote >= 1200 || subArt >= 3)) return true;
-    return false;
+    const {ownNote: ownNote, desc: desc, subNote: subNote} = maturityStats(node);
+    return desc >= 3 && (ownNote >= 1e3 || subNote >= 2500);
   }
   function isLandmark(node) {
     if (!node || !node.parent) return false;
-    const {ownNote: ownNote, ownArt: ownArt, desc: desc, subNote: subNote, subArt: subArt} = maturityStats(node);
-    if (ownNote >= 2e3 || ownNote >= 1400 && ownArt >= 2) return true;
-    if (desc >= 12 && (subNote >= 5e3 || subArt >= 8)) return true;
-    return false;
+    const {ownNote: ownNote, desc: desc, subNote: subNote} = maturityStats(node);
+    return desc >= 8 && (ownNote >= 2500 || subNote >= 8e3);
   }
   function stageOf(node) {
     if (node.reviewStage) return {
