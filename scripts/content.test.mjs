@@ -105,3 +105,61 @@ test('archived blog content and its media are excluded from builds', async (t) =
   assert.deepEqual(await prepareContent(root, { includeDrafts: true }), []);
   assert.equal(fs.existsSync(path.join(root, 'public/_content/blog/posts/old-post/photo.png')), false);
 });
+
+test('HTML figures preserve Typst scope and consecutive figures in document order', (t) => {
+  const { root, write } = fixture(t);
+  write('blog/posts/example/first.html', '<figure>First</figure>');
+  write('blog/posts/example/second.html', '<figure>Second</figure>');
+  const render = createTypstRenderer(path.join(root, 'content/blog/posts/example'));
+  const source = [
+    '#let sentence = [After the figures.]',
+    '#set heading(numbering: "1.")',
+    '= Before',
+    '#html("first.html")',
+    '#html("second.html")',
+    '= After',
+    '#sentence',
+  ].join('\n\n');
+  for (const width of [360, 520, 680]) {
+    const { html } = render(source, { width });
+    assert.deepEqual([...html.matchAll(/class="typst-(document|html)"/g)].map((match) => match[1]),
+      ['document', 'html', 'html', 'document']);
+    const [before, after] = html.split('<figure>First</figure>');
+    assert.match(before, /Before/);
+    assert.match(after, /<figure>Second<\/figure>[\s\S]*After[\s\S]*figures/);
+    for (const tag of html.matchAll(/<svg [^>]+>/g)) {
+      assert.ok(tag[0].includes('data-width="' + width * 0.75 + '"'));
+    }
+  }
+  const fragments = render('#html("second.html")\n#html("first.html")').html;
+  assert.doesNotMatch(fragments, /<svg/);
+  assert.match(fragments, /Second[\s\S]*First/);
+});
+
+test('HTML examples inside raw blocks and comments stay literal and do not read files', (t) => {
+  const { root, write } = fixture(t);
+  write('blog/posts/example/real.html', '<figure>Active</figure>');
+  const render = createTypstRenderer(path.join(root, 'content/blog/posts/example'));
+  const literal = '#html("missing.html")';
+  for (const example of [
+    ['```typ', literal, '```'],
+    ['````', '```', literal, '```', '````'],
+    ['/* outer', '/* nested */', literal, '*/'],
+  ]) {
+    const source = example.join('\n');
+    assert.doesNotMatch(render(source).html, /class="typst-html"/);
+    const { html } = render(source + '\n\n#html("real.html")');
+    assert.equal(html.match(/class="typst-html"/g)?.length, 1);
+    assert.match(html, /<figure>Active<\/figure>/);
+  }
+  assert.throws(() => render(literal), /missing\.html/);
+});
+
+test('macOS script fallbacks keep Hangul and Devanagari glyphs distinct', { skip: process.platform !== 'darwin' }, (t) => {
+  const { root } = fixture(t);
+  const render = createTypstRenderer(root);
+  for (const source of ['= 한글 제목', '= हिन्दी']) {
+    const glyphs = [...render(source).html.matchAll(/<use [^>]*href="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(new Set(glyphs).size >= 3, source);
+  }
+});
