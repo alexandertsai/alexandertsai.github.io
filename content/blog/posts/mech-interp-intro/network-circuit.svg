@@ -80,7 +80,7 @@
 <circle cx="584" cy="95" r="12" fill="#000" stroke="#90989e" stroke-width="1.5"/>
 <circle cx="584" cy="150" r="12" fill="#143a53" stroke="#79c6ff" stroke-width="2"/>
 <circle cx="584" cy="205" r="12" fill="#000" stroke="#90989e" stroke-width="1.5"/>
-<text x="56" y="274" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ddd">Input</text>
-<text x="320" y="274" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ddd">Hidden layers</text>
-<text x="584" y="274" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ddd">Output</text>
+<text x="56" y="274" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" fill="#ddd">Input</text>
+<text x="320" y="274" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" fill="#ddd">Hidden layers</text>
+<text x="584" y="274" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" fill="#ddd">Output</text>
 </svg>

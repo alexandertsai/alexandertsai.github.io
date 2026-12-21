@@ -101,9 +101,9 @@
 <circle cx="560" cy="180" r="36" fill="#191919" stroke="#ddd" stroke-width="2"/>
 <g transform="translate(-5,2)"><path d="M547 188 L547 172 L541 153 L554 159 Q565 154 576 159 L589 153 L583 172 L583 188 Q565 204 547 188Z" fill="none" stroke="#ddd" stroke-width="2" stroke-linejoin="round"/><circle cx="555" cy="174" r="2" fill="#ddd"/><circle cx="575" cy="174" r="2" fill="#ddd"/><path d="M561 184 L569 184 L565 188Z" fill="#ddd"/></g>
 <circle cx="560" cy="300" r="8" fill="black" stroke="#90989e" stroke-width="1.5"/>
-<text x="560" y="242" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="600" fill="#fff" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Is this a dog?</text>
-<text x="70" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 1</text>
-<text x="225" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 2</text>
-<text x="380" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 3</text>
-<text x="560" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Output</text>
+<text x="560" y="242" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="600" fill="#fff" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Is this a dog?</text>
+<text x="70" y="372" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 1</text>
+<text x="225" y="372" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 2</text>
+<text x="380" y="372" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Layer 3</text>
+<text x="560" y="372" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="400" fill="#ddd" stroke="black" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Output</text>
 </svg>

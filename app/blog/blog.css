@@ -34,12 +34,11 @@
   min-height: 100vh;
   background: var(--site-bg);
   color: var(--site-ink);
-  font-family: Georgia, Palatino, "Times New Roman", serif;
+  font-family: var(--site-sans);
   font-size: var(--site-text-prose);
-  line-height: 1.68;
+  line-height: 1.7;
 }
-.professional-blog .site-footer { flex-wrap: wrap; gap: 8px 24px; }
-.professional-blog :is(.site-header nav, .site-footer) { font: 15px/1.5 Georgia, Palatino, serif; }
+.professional-blog .site-footer { flex-wrap: wrap; gap: 8px 24px; font-family: var(--site-mono); }
 .newsletter-signup { --signup-width: min(240px, calc(100vw - 48px)); position: relative; }
 .newsletter-signup-reveal { position: absolute; top: 50%; right: 100%; width: 0; overflow: hidden; opacity: 0; transform: translateY(-50%); transition: width 220ms ease, opacity 160ms ease; }
 .newsletter-signup[data-open="true"] .newsletter-signup-reveal { width: calc(var(--signup-width) + 12px); opacity: 1; }
@@ -65,14 +64,14 @@
 }
 .professional-blog .blog-reader { display: grid; grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr); gap: 40px; width: min(100% - 64px, 1160px); margin: 0 auto 100px; padding-top: 88px; align-items: start; }
 .professional-blog .blog-sidebar { grid-column: 1; align-self: start; position: sticky; top: 40px; padding-top: 8px; }
-.blog-sidebar-label { margin-bottom: 20px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--site-muted); }
+.blog-sidebar-label { margin-bottom: 20px; font-family: var(--site-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--site-muted); }
 .professional-blog .blog-sidebar ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.professional-blog .blog-sidebar a { display: block; padding-left: 14px; border-left: 1px solid transparent; color: var(--site-muted); font-size: 15px; line-height: 1.55; text-decoration: none; transition: color 180ms, border-color 180ms; }
+.professional-blog .blog-sidebar a { display: block; padding-left: 14px; border-left: 1px solid transparent; color: var(--site-muted); font-size: 14px; line-height: 1.55; text-decoration: none; transition: color 180ms, border-color 180ms; }
 .professional-blog .blog-sidebar a:hover { color: var(--site-ink); }
 .professional-blog .blog-sidebar a[aria-current] { border-color: var(--site-accent); color: var(--site-ink); }
 .professional-blog .blog-article { grid-column: 2; min-width: 0; padding-bottom: 32px; color: var(--reading-ink); }
-.professional-blog .blog-article > article > h1 { margin: 0 0 14px; font-family: inherit; font-size: clamp(34px, 7vw, 48px); line-height: 1.12; font-weight: 400; letter-spacing: -.025em; text-wrap: balance; }
-.professional-blog .blog-post-meta { margin-bottom: 36px; color: var(--reading-muted); font-size: 15px; line-height: 1.6; }
+.professional-blog .blog-article > article > h1 { margin: 0 0 20px; font-family: inherit; font-size: clamp(40px, 5vw, 62px); line-height: 1.06; font-weight: 500; letter-spacing: -.04em; text-wrap: balance; }
+.professional-blog .blog-post-meta { margin-bottom: 48px; color: var(--reading-muted); font-size: 14px; line-height: 1.6; }
 .professional-blog .blog-content { min-width: 0; min-height: 60vh; }
 @media (min-width: 568px) { .professional-blog [data-inline-layout] { display: none; } }
 .typst-document > svg { display: block; width: 100%; height: auto; }
@@ -130,7 +129,7 @@
 }
 .blog-menu summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .blog-menu summary::-webkit-details-marker { display: none; }
-.blog-menu-label { font-family: inherit; font-size: 13px; color: var(--site-copy); }
+.blog-menu-label { font-family: var(--site-mono); font-size: 11px; color: var(--site-copy); }
 .blog-menu-count { margin-left: 10px; color: var(--site-muted); }
 .blog-menu-icon { width: 16px; height: 16px; color: var(--site-muted); transition: transform 180ms; }
 .blog-menu details[open] .blog-menu-icon { transform: rotate(180deg); }
@@ -145,15 +144,15 @@
 @media (max-width: 567px) {
   .professional-blog .blog-reader, .professional-blog .blog-empty { width: min(100% - 40px, 360px); margin-bottom: 64px; padding-top: 20px; gap: 28px; }
   .professional-blog .blog-article > article > h1 { font-size: 32px; }
-  .professional-blog .blog-post-meta { margin-bottom: 28px; font-size: 14px; }
+  .professional-blog .blog-post-meta { margin-bottom: 28px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .professional-blog a { transition: none; }
   .blog-menu-icon { transition: none; }
 }
 
-.nn-quiz { margin: 0; padding: 18px 0; border-block: 1px solid var(--site-line); color: #fff; }
-.nn-quiz label { display: block; color: inherit; font: inherit; }
+.nn-quiz { margin: 0; padding: 18px 0; border-block: 1px solid var(--site-line); color: #fff; font-family: var(--site-sans); line-height: 1.5; }
+.nn-quiz label { display: block; color: inherit; font-size: 16px; }
 .nn-answer { display: flex; gap: 10px; align-items: stretch; margin-top: 14px; }
 .nn-answer input, .nn-answer button {
   box-sizing: border-box;
@@ -164,14 +163,13 @@
   border-radius: 3px;
   background: #151515;
   color: white;
-  font: 16px Georgia, serif;
 }
-.nn-answer input { flex: 1; min-width: 0; }
+.nn-answer input { flex: 1; min-width: 0; font: 15px var(--site-sans); }
 .nn-answer input::placeholder { color: #c4c4c4; opacity: 1; }
-.nn-answer button { cursor: pointer; background: #fafafa; color: #111; border-color: #fafafa; }
+.nn-answer button { cursor: pointer; background: #fafafa; color: #111; border-color: #fafafa; font: 600 13px var(--site-sans); }
 .nn-answer button:hover { background: #dcdcdc; }
 .professional-blog .nn-answer :focus-visible { outline: 2px solid #79c6ff; outline-offset: 2px; }
-.nn-quiz .nn-quiz-right, .nn-quiz .nn-quiz-wrong { display: none; margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
+.nn-quiz .nn-quiz-right, .nn-quiz .nn-quiz-wrong { display: none; margin: 12px 0 0; font-size: 13px; line-height: 1.6; }
 .nn-quiz:has(input:valid) input { border-color: #82dda1; }
 .nn-quiz:has(input:valid) .nn-quiz-right { display: block; color: #82dda1; }
 .nn-quiz[data-checked]:has(input:invalid) input { border-color: #ff998f; }
