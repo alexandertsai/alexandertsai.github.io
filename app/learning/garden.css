@@ -18,7 +18,7 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .learning {
     --strong: #111715;
-    --red: #b84326;
+    --red: #a23820;
     --panel: rgba(243, 241, 233, 0.92);
     --sugg-bg: rgba(243, 241, 233, 0.96);
     --dash: rgba(44, 58, 50, 0.24);
@@ -56,7 +56,7 @@
 .learning .br:hover { opacity: 1; }
 .learning .br button { color: var(--dim); transition: color 0.18s; }
 .learning .br button:hover { color: var(--ink); }
-.learning .br i { font-style: normal; color: var(--red); opacity: 0.85; }
+.learning .br i { font-style: normal; color: var(--red); }
 .learning:has(.keys:not([hidden])) .br { display: none; }
 .learning .keys { position: fixed; right: calc(var(--edge) + 8px); bottom: calc(var(--edge) + 14px); margin: 0; z-index: 30;
   display: grid; grid-template-columns: auto auto; gap: 9px 18px; font-size: 12px; padding: 16px 18px; background: var(--panel); border: 1px dashed var(--dash); }
@@ -153,7 +153,7 @@
 .learning .reader .unlink { color: var(--dim); margin-left: 10px; opacity: 0; transition: opacity 0.2s; }
 .learning .reader .connections li:hover .unlink, .learning .reader .unlink:focus { opacity: 1; }
 .learning .reader .unlink:hover { color: var(--red); }
-@media (hover: none) { .learning .reader .unlink { opacity: 0.6; } }
+@media (hover: none) { .learning .reader .unlink { opacity: 1; } }
 .learning .reader .connections li button.unlink::before { content: none; }
 .learning .reader .articles ul { gap: 7px; }
 .learning .reader .articles li { display: flex; align-items: baseline; gap: 10px; min-width: 0; }

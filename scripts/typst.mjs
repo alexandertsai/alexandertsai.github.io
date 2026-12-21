@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { NodeCompiler } from '@myriaddreamin/typst-ts-node-compiler';
 
 // Let Typst decide which calls are active, retaining scope and counters across figures.
@@ -35,9 +34,20 @@ function interleaveFigures(svg, figures, load) {
   }).join('');
 }
 
+function dropCap(source) {
+  const opening = /^(\s*)([“"‘'(]?\p{L}\p{M}*)([^]*?)(?=\r?\n(?:[ \t]*\r?\n|=+ |#|- |\+ |\x60{3})|$)/u;
+  return source.replace(opening, (paragraph, space, first, rest) => {
+    if (!rest.trim()) return paragraph;
+    const initial = JSON.stringify(first);
+    return space + `#grid(columns: (auto, 1fr), column-gutter: 0.42em, align: top,
+  text(size: 3.8em, top-edge: "cap-height", bottom-edge: "baseline", ${initial}),
+  [${rest.replace(/^'/, "’")}])`;
+  });
+}
+
 export function createTypstRenderer(directory, { fontDirectory } = {}) {
   const workspace = path.resolve(directory);
-  const fontPaths = [fileURLToPath(new URL('../public/fonts/personal-sans', import.meta.url)), fileURLToPath(new URL('../public/fonts/inter', import.meta.url)), fontDirectory].filter((directory) => directory && fs.existsSync(directory));
+  const fontPaths = [fontDirectory].filter((directory) => directory && fs.existsSync(directory));
   const compiler = NodeCompiler.create({ workspace, fontArgs: [{ fontPaths }] });
   const main = path.join(workspace, '.preview.typ');
   const loadFigure = (name) => {
@@ -58,17 +68,17 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
     });
     return `<div class="typst-html" style="margin:28px 0;font:inherit;color:inherit">${figure}</div>`;
   };
-  return (source, { width = 600 } = {}) => {
+  return (source, { width = 600, article = false } = {}) => {
     if (typeof source !== 'string') throw new Error('Typst source must be text.');
     const pixels = Math.min(1200, Math.max(240, Math.round(Number(width) || 600)));
-    const fonts = ['Personal Sans', 'Inter', 'Libertinus Serif'];
+    const fonts = ['Georgia', 'Palatino', 'Libertinus Serif'];
     if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(source)) fonts.push('Hiragino Sans', 'Noto Sans CJK JP');
     if (/\p{Script=Han}/u.test(source)) fonts.push('PingFang SC', 'Noto Sans CJK SC');
     if (/\p{Script=Hangul}/u.test(source)) fonts.push('Apple SD Gothic Neo', 'AppleGothic', 'Noto Sans CJK KR', 'Noto Sans KR');
     if (/\p{Script=Devanagari}/u.test(source)) fonts.push('Kohinoor Devanagari', 'Devanagari Sangam MN', 'Noto Sans Devanagari');
-    const preamble = `#set page(width: ${pixels * 0.75}pt, height: auto, margin: 0pt, fill: none)\n#set text(font: (${fonts.map((font) => JSON.stringify(font)).join(", ")}), size: 13.5pt, fill: rgb("#333333"), hyphenate: false)\n#set par(leading: 0.9em, spacing: 2em, justify: false)\n#show heading: set block(above: 31pt, below: 15pt)\n#show heading.where(level: 2): set block(below: 18pt)\n#show link: underline.with(stroke: 0.75pt + rgb("#245880"), offset: 3.5pt)\n#show figure.caption: set text(size: 10.5pt, fill: rgb("#666666"))\n#show quote.where(block: true): it => block(inset: (left: 12pt, y: 2pt), stroke: (left: 1.5pt + rgb("#999999")), text(style: "italic", fill: rgb("#666666"), it.body))\n`;
+    const preamble = `#set page(width: ${pixels * 0.75}pt, height: auto, margin: 0pt, fill: none)\n#set text(font: (${fonts.map((font) => JSON.stringify(font)).join(", ")}), size: 13.5pt, fill: rgb("#333333"), hyphenate: false, number-type: "old-style")\n#set par(leading: 0.98em, spacing: 1.95em, justify: false)\n#show heading: set block(above: 31pt, below: 15pt)\n#show heading.where(level: 2): set block(below: 18pt)\n#show link: underline.with(stroke: (paint: rgb("#999999"), thickness: 0.55pt, dash: "dotted"), offset: 3pt)\n#show figure.caption: set text(size: 10.5pt, fill: rgb("#666666"))\n#show quote.where(block: true): it => block(inset: (left: 12pt, y: 2pt), stroke: (left: 1.5pt + rgb("#999999")), text(style: "italic", fill: rgb("#666666"), it.body))\n`;
     const files = new Set(Array.from(source.matchAll(/^[ \t]*#html\("([^"\r\n]+\.html)"\)[ \t]*$/gm), match => match[1]));
-    compiler.mapShadow(main, Buffer.from(preamble + (files.size ? htmlBlock : '') + source));
+    compiler.mapShadow(main, Buffer.from(preamble + (files.size ? htmlBlock : '') + (article ? dropCap(source) : source)));
     const started = performance.now();
     try {
       const result = compiler.compile({ mainFilePath: main, resetRead: true });
@@ -95,5 +105,5 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
 export function renderTypstPost(source, directory, options) {
   const render = createTypstRenderer(directory, options);
   const layouts = [['small', 360], ['medium', 520], ['large', 680]];
-  return Object.fromEntries(layouts.map(([name, width]) => [name, render(source, { width }).html]));
+  return Object.fromEntries(layouts.map(([name, width]) => [name, render(source, { width, article: true }).html]));
 }
