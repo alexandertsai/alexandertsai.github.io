@@ -227,3 +227,5 @@
 }
 .learning #bloom .opt { max-width: min(195px, 26vw); width: max-content; white-space: normal; }
 .learning #bloom .opt.left { text-align: right; }
+.learning #bloom .link-type { display: block; font-size: 10.5px; color: var(--dim); margin-bottom: 3px; }
+.learning #bloom .opt:has(.link-type)::before, .learning #bloom .opt:has(.link-type)::after { content: none; }

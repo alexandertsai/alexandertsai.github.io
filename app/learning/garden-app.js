@@ -1097,22 +1097,24 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
           const r = b.closest("li").getBoundingClientRect(), box = $("r-scroll").getBoundingClientRect(), y = r.top + r.height / 2;
           return r.width && y > box.top && y < box.bottom ? [r.left - 16, y] : null; // only while scrolled into view
         };
-        pairs.push(l.dir === "out" ? [crown, item, l.type, n.id, l.id] : [item, crown, l.type, l.id, n.id]);
+        pairs.push(l.dir === "out" ? [crown, item, n.id, l.id] : [item, crown, l.id, n.id]);
       });
     } else {
       const inside = new Set(subtree(n).map((m) => m.id));
       for (const a of inside) for (const l of byId[a].links) if (l.dir === "out" && inside.has(l.id)) {
         const A = (layer, p) => spot(a, layer, p), B = (layer, p) => spot(l.id, layer, p);
         const pa = A(ly, project), pb = B(ly, project);
-        if (pa && pb && Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) > 12) pairs.push([A, B, l.type, a, l.id]);
+        if (pa && pb && Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) > 12) pairs.push([A, B, a, l.id]);
       }
     }
     if (!pairs.length) return;
-    const [from, to, type, a, b] = pairs[nextPair++ % pairs.length];
+    const [from, to, a, b] = pairs[nextPair++ % pairs.length];
     const linkIndex = myLinks.findIndex(([source, target]) => source === a && target === b);
     const kind = KINDS[(linkIndex < 0 ? hash([a, b].sort().join("|")) : linkIndex) % KINDS.length];
     const dur = CONNECTORS.includes(kind) ? connectorTiming(kind, [0, 0], [1, 0], 0).seconds * 1000 : 4200 + Math.random() * 2600;
-    fauna.push({ from, to, type, ends: [a, b], kind, t0: now, dur, seed: Math.random() * 1000, side: Math.random() < 0.5 ? -1 : 1 });
+    const source = reading() ? n : byId[a];
+    creatureButton.setAttribute("aria-label", "Show connections: " + source.links.map(l => byId[l.id].title).join(", "));
+    fauna.push({ from, to, source, kind, t0: now, dur, seed: Math.random() * 1000, side: Math.random() < 0.5 ? -1 : 1 });
   }
 
   let caught = null, lastFrame = 0, activeCreature = null;
@@ -1138,7 +1140,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       if (!A || !B) continue;
       if (CONNECTORS.includes(c.kind)) {
         const time = reduce ? c.dur * 0.0006 : (now - c.t0) / 1000, thf = pal();
-        const env = c === caught ? 1 : Math.max(0, Math.min(1, (now - c.t0) / 400, (c.t0 + c.dur - now) / 400));
+        const env = reduce || c === caught ? 1 : Math.max(0, Math.min(1, (now - c.t0) / 400, (c.t0 + c.dur - now) / 400));
         const k = CONNECTOR_SCALE, a = [A[0] / k, A[1] / k], b = [B[0] / k, B[1] / k];
         wctx.save(); wctx.globalAlpha = env; wctx.scale(k, k);
         drawConnector(inked(wctx, thf.wire), c.kind, a, b, time, { fauna: thf.wire, wake: thf.wire });
@@ -1166,7 +1168,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
         const w = c.kind === "bee" ? 5 * Math.sin(t * 46 + c.seed) : c.kind === "butterfly" || c.kind === "moth" ? 9 * Math.sin(t * 15 + c.seed) : c.kind === "firefly" ? 14 * Math.sin(t * 7 + c.seed) : 0;
         return [x + nx * w, y + ny * w + (c.kind === "butterfly" ? 4 * Math.sin(t * 31 + c.seed) : c.kind === "firefly" ? 6 * Math.sin(t * 11 + c.seed) : 0)];
       };
-      const env = c === caught ? 1 : Math.min(1, u / 0.12, (1 - u) / 0.12), thf = pal();
+      const env = reduce || c === caught ? 1 : Math.min(1, u / 0.12, (1 - u) / 0.12), thf = pal();
       // the connection it carries: a faint dotted wake behind it
       wctx.fillStyle = `rgba(${thf.wire},${0.53 * env})`;
       wctx.beginPath();
@@ -1238,21 +1240,26 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     creatureButton.hidden = !activeCreature;
   }
 
-  // Catch a creature: it stops, and its connection opens into a ring of the concepts it joins.
   const bloomPosition = (x, y) => [
-    Math.min(W - Math.min(190, W * 0.28), Math.max(Math.min(190, W * 0.28), x)),
+    Math.min(W - Math.min(275, W * 0.44), Math.max(Math.min(275, W * 0.44), x)),
     Math.min(H - 112, Math.max(112, y)),
   ];
   function catchCreature(c) {
     release(true);
+    const links = c.source.links.filter(l => l.id !== c.source.id && byId[l.id]);
+    if (!links.length) return;
     caught = c;
-    const ids = [...new Set(c.ends)].filter((id) => byId[id]), n = ids.length, r = small ? 58 : 74;
+    const n = links.length, r = small ? 58 : 74;
+    const labels = links.map(l => relation(l.type, l.dir === "out"));
+    const shared = labels.every(label => label === labels[0]);
     const el = $("bloom");
-    // side by side on wide screens; above and below on phones, where names would run off the edge
-    el.innerHTML = `<div class="hush"></div><div class="ring"></div><span class="bloom-relation">${relation(c.type)}</span>` + ids.map((id, i) => {
-      const a = (small ? -Math.PI / 2 : Math.PI) + (i / n) * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r, left = Math.cos(a) < -0.3, mid = Math.abs(Math.cos(a)) <= 0.3;
-      return `<button type="button" class="opt${left ? " left" : ""}" data-id="${id}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--ax:${left ? "-100%" : mid ? "-50%" : "0%"};--d:${(0.08 * i).toFixed(2)}s">${esc(lower(byId[id].title))}</button>`;
-    }).join("");
+    el.innerHTML = `<div class="hush"></div><div class="ring"></div>`
+      + (shared ? `<span class="bloom-relation">${labels[0]}</span>` : "")
+      + links.map(({ id }, i) => {
+        const a = (small ? -Math.PI / 2 : Math.PI) + (i / n) * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r, left = Math.cos(a) < -0.3, mid = Math.abs(Math.cos(a)) <= 0.3;
+        const label = shared ? "" : `<span class="link-type">${labels[i]}</span>`;
+        return `<button type="button" class="opt${left ? " left" : ""}" data-id="${id}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--ax:${left ? "-100%" : mid ? "-50%" : "0%"};--d:${(0.08 * i).toFixed(2)}s">${label}${esc(lower(byId[id].title))}</button>`;
+      }).join("");
     const [x, y] = bloomPosition(c.x, c.y);
     el.style.transform = `translate(${x}px, ${y}px)`;
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("open")));
