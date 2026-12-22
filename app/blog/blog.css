@@ -38,7 +38,7 @@
   font-size: var(--site-text-prose);
   line-height: 1.7;
 }
-.professional-blog .site-footer { flex-wrap: wrap; gap: 8px 24px; font-family: var(--site-mono); }
+.professional-blog .site-footer { flex-wrap: wrap; gap: 8px 24px; font-family: var(--site-sans); }
 .newsletter-signup { --signup-width: min(240px, calc(100vw - 48px)); position: relative; }
 .newsletter-signup-reveal { position: absolute; top: 50%; right: 100%; width: 0; overflow: hidden; opacity: 0; transform: translateY(-50%); transition: width 220ms ease, opacity 160ms ease; }
 .newsletter-signup[data-open="true"] .newsletter-signup-reveal { width: calc(var(--signup-width) + 12px); opacity: 1; }
@@ -64,7 +64,7 @@
 }
 .professional-blog .blog-reader { display: grid; grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr); gap: 40px; width: min(100% - 64px, 1160px); margin: 0 auto 100px; padding-top: 88px; align-items: start; }
 .professional-blog .blog-sidebar { grid-column: 1; align-self: start; position: sticky; top: 40px; padding-top: 8px; }
-.blog-sidebar-label { margin-bottom: 20px; font-family: var(--site-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--site-muted); }
+.blog-sidebar-label { margin-bottom: 20px; font-family: var(--site-sans); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--site-muted); }
 .professional-blog .blog-sidebar ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .professional-blog .blog-sidebar a { display: block; padding-left: 14px; border-left: 1px solid transparent; color: var(--site-muted); font-size: 14px; line-height: 1.55; text-decoration: none; transition: color 180ms, border-color 180ms; }
 .professional-blog .blog-sidebar a:hover { color: var(--site-ink); }
@@ -129,7 +129,7 @@
 }
 .blog-menu summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .blog-menu summary::-webkit-details-marker { display: none; }
-.blog-menu-label { font-family: var(--site-mono); font-size: 11px; color: var(--site-copy); }
+.blog-menu-label { font-family: var(--site-sans); font-size: 11px; color: var(--site-copy); }
 .blog-menu-count { margin-left: 10px; color: var(--site-muted); }
 .blog-menu-icon { width: 16px; height: 16px; color: var(--site-muted); transition: transform 180ms; }
 .blog-menu details[open] .blog-menu-icon { transform: rotate(180deg); }
