@@ -1128,10 +1128,10 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     const dt = now - (lastFrame || now); lastFrame = now;
     activeCreature = null;
 
-    if (faunaNode !== view.node || !settled) { if (faunaNode !== view.node) { fauna = []; nextPair = 0; creatureHeld = false; release(); } faunaNode = view.node; nextSpawn = now + 1400; if (!settled) { creatureButton.hidden = true; return; } }
+    if (faunaNode !== view.node || !settled) { if (faunaNode !== view.node) { fauna = []; nextPair = 0; creatureHeld = false; release(); } faunaNode = view.node; nextSpawn = Math.max(nextSpawn, now + 1400); if (!settled) { creatureButton.hidden = true; return; } }
     const held = caught || ((creatureHeld || reduce) && fauna[0]);
     if (held) held.t0 += dt;
-    if (now > nextSpawn && !fauna.length) { spawn(now, ly, project); nextSpawn = now + 6200 + Math.random() * 2000; }
+    if (now > nextSpawn && !fauna.length) { spawn(now, ly, project); nextSpawn = now + 7000 + Math.random() * 8000; }
     fauna = fauna.filter((c) => now - c.t0 < c.dur);
     for (const c of fauna) {
       const A = c.from(ly, project), B = c.to(ly, project);
