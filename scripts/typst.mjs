@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeCompiler } from '@myriaddreamin/typst-ts-node-compiler';
+import { planLines } from './good-rag/index.mjs';
 
 // Let Typst decide which calls are active, retaining scope and counters across figures.
 const htmlBlock = `#let html(file) = {
@@ -40,6 +41,7 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
   const fontPaths = [fileURLToPath(new URL('../public/fonts/personal-sans', import.meta.url)), fileURLToPath(new URL('../public/fonts/inter', import.meta.url)), fontDirectory].filter((directory) => directory && fs.existsSync(directory));
   const compiler = NodeCompiler.create({ workspace, fontArgs: [{ fontPaths }] });
   const main = path.join(workspace, '.preview.typ');
+  compiler.mapShadow(path.join(workspace, '.good-rag.typ'), fs.readFileSync(new URL('./good-rag/good-rag.typ', import.meta.url)));
   const loadFigure = (name) => {
     const localFile = (name, directory = workspace) => {
       const file = path.resolve(directory, name);
@@ -58,7 +60,7 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
     });
     return `<div class="typst-html" style="margin:28px 0;font:inherit;color:inherit">${figure}</div>`;
   };
-  return (source, { width = 600 } = {}) => {
+  return (source, { width = 600, article = false } = {}) => {
     if (typeof source !== 'string') throw new Error('Typst source must be text.');
     const pixels = Math.min(1200, Math.max(240, Math.round(Number(width) || 600)));
     const fonts = ['Personal Sans', 'Inter', 'Libertinus Serif'];
@@ -68,9 +70,8 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
     if (/\p{Script=Devanagari}/u.test(source)) fonts.push('Kohinoor Devanagari', 'Devanagari Sangam MN', 'Noto Sans Devanagari');
     const preamble = `#set page(width: ${pixels * 0.75}pt, height: auto, margin: 0pt, fill: none)\n#set text(font: (${fonts.map((font) => JSON.stringify(font)).join(", ")}), size: 13.5pt, fill: rgb("#333333"), hyphenate: false)\n#set par(leading: 0.9em, spacing: 2em, justify: false)\n#show heading: set block(above: 31pt, below: 15pt)\n#show heading.where(level: 2): set block(below: 18pt)\n#show link: underline.with(stroke: 0.75pt + rgb("#245880"), offset: 3.5pt)\n#show figure.caption: set text(size: 10.5pt, fill: rgb("#666666"))\n#show quote.where(block: true): it => block(inset: (left: 12pt, y: 2pt), stroke: (left: 1.5pt + rgb("#999999")), text(style: "italic", fill: rgb("#666666"), it.body))\n`;
     const files = new Set(Array.from(source.matchAll(/^[ \t]*#html\("([^"\r\n]+\.html)"\)[ \t]*$/gm), match => match[1]));
-    compiler.mapShadow(main, Buffer.from(preamble + (files.size ? htmlBlock : '') + source));
-    const started = performance.now();
-    try {
+    const compile = (rag = '') => {
+      compiler.mapShadow(main, Buffer.from(preamble + (files.size ? htmlBlock : '') + rag + source));
       const result = compiler.compile({ mainFilePath: main, resetRead: true });
       if (result.hasError()) {
         const error = result.takeError();
@@ -78,6 +79,17 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
         const messages = diagnostics.map((item) => item.message).filter(Boolean);
         throw new Error(messages.join('; ') || error.shortDiagnostics.map((item) => item.message).join('; ') || 'Invalid Typst syntax.');
       }
+      return result;
+    };
+    const started = performance.now();
+    try {
+      let result;
+      if (article) {
+        const rag = (options) => `#import ".good-rag.typ": good-rag\n#show: good-rag${options}\n`;
+        const paragraphs = compiler.query(compile(rag('')).result, { selector: '<good-rag>', field: 'value' });
+        const plans = JSON.stringify(JSON.stringify(planLines(paragraphs, pixels * 0.75)));
+        result = compile(rag(`.with(plans: json(bytes(${plans})), width: ${pixels * 0.75}pt)`));
+      } else result = compile();
       const figures = files.size ? new Map(compiler.query(result.result, { selector: "<blog-html-figure>", field: "value" })) : new Map();
       for (const name of figures.values()) {
         if (!files.has(name)) throw new Error("HTML include: use a standalone #html call with a local HTML file.");
@@ -95,5 +107,5 @@ export function createTypstRenderer(directory, { fontDirectory } = {}) {
 export function renderTypstPost(source, directory, options) {
   const render = createTypstRenderer(directory, options);
   const layouts = [['small', 360], ['medium', 520], ['large', 680]];
-  return Object.fromEntries(layouts.map(([name, width]) => [name, render(source, { width }).html]));
+  return Object.fromEntries(layouts.map(([name, width]) => [name, render(source, { width, article: true }).html]));
 }

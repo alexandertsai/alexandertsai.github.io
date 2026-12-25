@@ -163,3 +163,31 @@ test('macOS script fallbacks keep Hangul and Devanagari glyphs distinct', { skip
     assert.ok(new Set(glyphs).size >= 3, source);
   }
 });
+
+test('article lines are evened out without changing the words', async (t) => {
+  const { root } = fixture(t);
+  const render = createTypstRenderer(root);
+  const words = (html) => [...html.matchAll(/class="tsel"[^>]*>([^<]*)</g)].map(([, text]) => text);
+  const prose = 'The past three years have stirred a dizzying number of "questions" about which tasks AI *should* do. '
+    + "Should we let it write our emails? I've had friends who hold _strong_ positions on $x^2$ and #link(\"https://example.com\")[how it helped them]. "
+    + 'Should it create poster art? What about a couple of mathematical proofs, or even one-click letters?';
+  const source = `== Heading\n\n${prose}\n\n- One\n- Two\n\n${prose}`;
+  for (const width of [360, 520, 680]) {
+    const plain = words(render(source, { width }).html);
+    const article = words(render(source, { width, article: true }).html);
+    assert.equal(article.join('').replace(/\s+/g, ''), plain.join('').replace(/\s+/g, ''));
+    assert.notDeepEqual(article, plain);
+  }
+});
+
+test('paragraphs only Typst can set are left as they were', async (t) => {
+  const { root } = fixture(t);
+  const render = createTypstRenderer(root);
+  const long = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen '.repeat(2);
+  for (const source of [
+    `#text(fill: red)[${long}] and ${long}`,
+    `${long} $a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p$ ${long}`,
+    `- ${long}\n- ${long}`,
+    `${long} \\\n${long}`,
+  ]) assert.equal(render(source, { width: 360, article: true }).html, render(source, { width: 360 }).html);
+});
