@@ -127,7 +127,7 @@
   .professional-blog .blog-menu { display: block; border-block: 1px solid var(--site-line); }
   .professional-blog .blog-article { grid-column: 1; }
 }
-.blog-menu summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.blog-menu summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .blog-menu summary::-webkit-details-marker { display: none; }
 .blog-menu-label { font-family: var(--site-sans); font-size: 11px; color: var(--site-copy); }
 .blog-menu-count { margin-left: 10px; color: var(--site-muted); }
