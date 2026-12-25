@@ -9,11 +9,10 @@ export async function getBlogPost(slug: string) {
 }
 
 export function formatBlogDate(date: string) {
-  const formatted = new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-GB", {
     month: "long",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
-  return formatted.replace(/ (\d{4})$/, ", $1");
 }
