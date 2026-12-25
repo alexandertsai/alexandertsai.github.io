@@ -1,10 +1,13 @@
 // The garden's plants are only PLANT_PICKS, and connections are drawn by CONNECTORS. The full catalog lives in redesign_experiment/assets/garden/catalog.
+import { DESIGNS, DRAWN_CONNECTORS, drawDesign, drawnTiming, drawDrawnConnector } from "./garden-designs.js";
+
 export const PLANT_PICKS = {
   native: [ "artichoke", "bamboo", "chrysanthemum", "crownImperial", "dandelion", "fern", "foxglove", "hogweed", "horsetail", "lily", "mushroom", "palm", "passionflower", "redwood", "sporeFountain" ],
-  forms: [ "alder-catkins", "bristlecone-snag", "creature-bell-jelly", "creature-button-snail", "creature-kettle-crab", "creature-reef-loom", "creature-tide-ray", "filter-fungus", "forest-birch", "grove-ginkgo-fall", "grove-lebanon-terraces", "grove-moss-curtain", "mono-tufa-spring" ]
+  forms: [ "alder-catkins", "bristlecone-snag", "creature-bell-jelly", "creature-button-snail", "creature-kettle-crab", "creature-reef-loom", "creature-tide-ray", "filter-fungus", "forest-birch", "grove-ginkgo-fall", "grove-lebanon-terraces", "grove-moss-curtain", "mono-tufa-spring" ],
+  drawn: [ "anemone", "axolotl", "monstera", "sunflower" ]
 };
 
-export const CONNECTORS = [ "ebb-channel", "process-braided-meltwater", "quartz-seam" ];
+export const CONNECTORS = [ "ebb-channel", "process-braided-meltwater", "skipping" ];
 
 var ApprovedGallery = (() => {
   var __defProp = Object.defineProperty;
@@ -3672,8 +3675,10 @@ var ApprovedGallery = (() => {
   }
   function drawNatureCarrier(ctx, form3, {A: A, B: B, at: at, x: x, y: y, angle: angle2, time: time, phase: phase, progress: progress, reduced: reduced, ink: ink2}) {
     const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1;
-    const offset4 = (t, s = 0) => {
-      const [x2, y2] = at(clamp(t));
+    // Streams stay narrow, and narrower still between close neighbours.
+    const slim = .45 * Math.max(.6, Math.min(1, d / 220));
+    const offset4 = (t, across = 0) => {
+      const [x2, y2] = at(clamp(t)), s = across * slim;
       return [ x2 - dy / d * s, y2 + dx / d * s ];
     };
     ctx.save();
@@ -3717,10 +3722,6 @@ var ApprovedGallery = (() => {
     "ebb-channel": carrier("Ebb channel", "Tidal channels divide around a bare sandbar and meet again downstream.", "edge", {
       duration: 6.3,
       lift: .09
-    }),
-    "quartz-seam": carrier("Quartz seam", "A jagged fracture widens into three narrow crystal facets. A bright edge travels through the seam.", "edge", {
-      duration: 7.2,
-      lift: .09
     })
   };
   var {sin: sin9, cos: cos9, PI: PI9, abs: abs2, min: min2, max: max3, exp: exp, pow: pow2, floor: floor2, hypot: hypot, atan2: atan2} = Math;
@@ -3760,12 +3761,6 @@ var ApprovedGallery = (() => {
   travel(0, .84, t => t * (1.3 - .3 * t));
   travel(.28, .7, t => 1 - pow2(1 - t, 1.45));
   travel(.08, .72, t => t * t * (1.6 - .6 * t));
-  var seamSteps = 6;
-  var seamFront = travel(.04, .6, t => {
-    const k = min2(seamSteps - 1, floor2(t * seamSteps)), f = t * seamSteps - k;
-    return (k + smooth(min2(1, f / .22))) / seamSteps;
-  });
-  var seamPass = t => .04 + .56 * clamp(t);
   travel(.08, .9, t => {
     const x = t * 5, k = min2(4, floor2(x)), f = x - k;
     return (k + (1 - exp(-5 * f)) * smooth(min2(1, f / .12)) / (1 - exp(-5))) / 5;
@@ -3834,42 +3829,6 @@ var ApprovedGallery = (() => {
         }
       },
       advance: advance(.62, ebbFront)
-    },
-    "quartz-seam": {
-      draw: function quartzSeam(args) {
-        const {g: g, at: at} = args, S = strip(args, .8, 7.2), {u: u} = S, p2 = args.progress ?? seamFront(u);
-        const fade = 1 - ease2(u, .92, 1);
-        const points = Array.from({
-          length: 18
-        }, (_, i) => [ i / 17, (i === 17 ? 0 : i * 13 % 9 - 4) * sin9(PI9 * i / 17) ]);
-        g.path(points.map(q => at(...q)), .2);
-        const open = t => 1.4 * ease2(u, seamPass(t), seamPass(t) + .12) * pow2(sin9(PI9 * t), .5) * fade;
-        const crack = points.filter(([t]) => t <= p2);
-        if (p2 > 0 && crack.length < points.length) {
-          const i = crack.length, [t0, s0] = points[i - 1], [t1, s1] = points[i];
-          crack.push([ p2, lerp4(s0, s1, (p2 - t0) / (t1 - t0)) ]);
-        }
-        if (crack.length > 1) for (const side2 of [ -1, 1 ]) g.path(crack.map(([t, s]) => at(t, s + side2 * open(t))), .7 * fade + .1);
-        const moving = 1 - ease2(u, .6, .66);
-        if (p2 > 0 && moving > 0) {
-          const [tx, ty] = at(p2, crack.at(-1)[1]);
-          g.dot(tx, ty, 1.55, moving);
-          const local = frac(span(u, .04, .6) * seamSteps), reach = 4 * (1 - span(local, 0, .6));
-          for (const a of [ -.9, .5, 1.6 ]) g.path([ [ tx, ty ], [ tx + reach * cos9(S.ang + a), ty + reach * sin9(S.ang + a) ] ], .6 * moving);
-        }
-        [ [ .16, .34, -1 ], [ .4, .55, 1 ], [ .63, .85, -1 ] ].forEach(([a, b, side2], j) => {
-          const grow = ease2(u, seamPass(b), seamPass(b) + .14) * fade;
-          if (grow < .01) return;
-          const c = (a + b) * .5, r = side2 * (8 + 5 * sin9(3 * c)) * grow;
-          const a1 = c - (c - a) * pow2(grow, .5), b1 = c + (b - c) * pow2(grow, .5);
-          const q = span(u, .64 + .07 * j, .78 + .07 * j), glint = bell2(q, 0, 1);
-          const alpha = .43 + .45 * glint;
-          g.path([ at(a1, 0), at(c - .03, r), at(c + .041, r * .77), at(b1, 0), at(a1, 0) ], alpha);
-          g.path([ at(c - .03, r), at(c + .02, 0), at(c + .041, r * .77) ], alpha * .8);
-          if (glint > .02) g.path([ mix7(at(a1, 0), at(c - .03, r), q), mix7(at(b1, 0), at(c + .041, r * .77), q) ], .9 * glint);
-        });
-      },
-      advance: advance(.8, seamFront)
     }
   };
   var {PI: PI10, sin: sin10, cos: cos10, sqrt: sqrt2, abs: abs3, min: min3, max: max4, hypot: hypot2, exp: exp2, floor: floor3} = Math;
@@ -4556,7 +4515,7 @@ var ApprovedGallery = (() => {
       ink: "rgb(" + palette2.fauna + ")"
     });
   }
-  var approvedForms = [ "filter-fungus", "forest-birch", "bristlecone-snag", "ebb-channel", "process-braided-meltwater", "creature-button-snail", "grove-moss-curtain", "grove-lebanon-terraces", "grove-ginkgo-fall", "creature-tide-ray", "creature-kettle-crab", "creature-bell-jelly", "mono-tufa-spring", "quartz-seam", "creature-reef-loom", "alder-catkins" ].map(id => {
+  var approvedForms = [ "filter-fungus", "forest-birch", "bristlecone-snag", "ebb-channel", "process-braided-meltwater", "creature-button-snail", "grove-moss-curtain", "grove-lebanon-terraces", "grove-ginkgo-fall", "creature-tide-ray", "creature-kettle-crab", "creature-bell-jelly", "mono-tufa-spring", "creature-reef-loom", "alder-catkins" ].map(id => {
     const form3 = forms.get(id);
     if (!form3) throw new Error("Missing approved form " + id);
     return form3;
@@ -6305,7 +6264,8 @@ export function createGarden(KG) {
     ...revisedLandmarks
   };
   const SPECIES_ORDER = [ ...PLANT_PICKS.native.filter(id => Object.hasOwn(SPECIES, id)), ...PLANT_PICKS.forms.filter(id => approvedRooted.has(id)) ];
-  const planted = new Set(SPECIES_ORDER);
+  const ADDED = PLANT_PICKS.drawn.filter(id => Object.hasOwn(DESIGNS, id));
+  const planted = new Set([ ...SPECIES_ORDER, ...ADDED ]);
   const FORM_STAGE = {
     sprout: "new",
     medium: "regular",
@@ -6321,7 +6281,11 @@ export function createGarden(KG) {
     "ue9dd8646-fd55-46e1-ba19-c226c0477317": "creature-kettle-crab",
     umwlgt1md: "horsetail",
     umwlh6qe1: "redwood",
-    umwljzeo4: "dandelion"
+    umwljzeo4: "dandelion",
+    "ua98b4874-87a2-48ed-b44d-e34e68eb76e5": "sunflower",
+    "ubb4eb660-9f7e-41be-a223-ce6de10f8c2a": "anemone",
+    "uff1a5bd3-4a0d-492c-aeb3-3631766b5514": "axolotl",
+    "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108": "monstera"
   };
   function maturityStats(node) {
     const ownNote = (node.note || "").trim().length;
@@ -6357,7 +6321,7 @@ export function createGarden(KG) {
     if (node.landmark || isLandmark(node)) return "landmark";
     return isSpecimen(node) ? "specimen" : node.children.length ? "medium" : "sprout";
   }
-  function speciesOf(node) {
+  function assignedSpecies(node) {
     if (node.species && planted.has(node.species)) return node.species;
     if (!node.parent) return "redwood";
     if (Object.hasOwn(established, node.id)) return established[node.id];
@@ -6390,7 +6354,74 @@ export function createGarden(KG) {
     }
     return order[0];
   }
+  // Designs that are hard to tell apart. LOOKS holds at every size, SPROUT_LOOKS only for sprouts.
+  const LOOKS = { "grove-lebanon-terraces": "grove-moss-curtain" }, SPROUT_LOOKS = { foxglove: "artichoke", palm: "crownImperial" };
+  const family = species => LOOKS[species] ?? SPROUT_LOOKS[species] ?? species;
+  const lookOf = node => {
+    const species = speciesOf(node);
+    return LOOKS[species] ?? (stageOf(node) === "sprout" ? SPROUT_LOOKS[species] : null) ?? species;
+  };
+  const settled = node => node.species && planted.has(node.species) || !node.parent || Object.hasOwn(established, node.id);
+  // Concepts that share a screen avoid each other's designs, most strongly the ones drawn largest.
+  // A few distant matches are accepted, so adding a concept leaves the others as they were.
+  const CLOSENESS = [ 0, 0, 1e4, 300, 40, 6 ], ACCEPTED = 13;
+  let chosen = null;
+  function chooseSpecies() {
+    chosen = new Map;
+    // Work outwards from the root, so the result does not depend on the order concepts were added.
+    const nodes = Object.values(KG.byId).filter(node => !node.parent || !KG.byId[node.parent]), lines = new Map;
+    for (let i = 0; i < nodes.length; i++) nodes.push(...nodes[i].children);
+    const line = node => {
+      if (!lines.has(node.id)) lines.set(node.id, node.parent && KG.byId[node.parent] ? [ node, ...line(KG.byId[node.parent]) ] : [ node ]);
+      return lines.get(node.id);
+    };
+    const under = new Map;
+    const mark = (node, by) => line(node).forEach((above, distance) => {
+      if (!distance) return;
+      const key = above.id + "|" + distance + "|" + family(chosen.get(node.id));
+      under.set(key, (under.get(key) || 0) + by);
+    });
+    const count = (above, distance, look) => under.get(above.id + "|" + distance + "|" + look) || 0;
+    const cost = (node, species) => {
+      const look = family(species), up = line(node);
+      let sum = 0;
+      for (let i = 1; i < up.length; i++) for (let j = 1; i + j < CLOSENESS.length; j++) sum += CLOSENESS[i + j] * count(up[i], j, look);
+      return sum;
+    };
+    const place = node => {
+      const first = assignedSpecies(node), start = hash(node.id + "design"), pool = [ ...SPECIES_ORDER, ...ADDED ];
+      let best = first, least = cost(node, first);
+      for (let i = 0; i < pool.length && least > ACCEPTED; i++) {
+        const species = pool[(start + i) % pool.length], now = cost(node, species) + .5;
+        if (now < least) [best, least] = [ species, now ];
+      }
+      return best;
+    };
+    for (const node of nodes) if (settled(node)) {
+      chosen.set(node.id, assignedSpecies(node));
+      mark(node, 1);
+    }
+    const free = nodes.filter(node => !settled(node));
+    for (const node of free) {
+      chosen.set(node.id, place(node));
+      mark(node, 1);
+    }
+    for (const node of free) {
+      mark(node, -1);
+      chosen.set(node.id, place(node));
+      mark(node, 1);
+    }
+  }
+  function speciesOf(node) {
+    if (!chosen?.has(node.id)) chooseSpecies();
+    return chosen.get(node.id) ?? assignedSpecies(node);
+  }
   function grow(node) {
+    const design = DESIGNS[speciesOf(node)]?.[stageOf(node)];
+    if (design) return {
+      ...drawDesign(speciesOf(node), stageOf(node), hash(node.id)),
+      anchorsOut: new Map
+    };
     const S = [], D = [], A = new Map;
     const form = approvedRooted.get(speciesOf(node));
     const growth = stageOf(node);
@@ -6511,6 +6542,7 @@ export function createGarden(KG) {
         dots[j + 4] = d[4];
       }
       a.dots = dots;
+      if (D.some(d => d.length > 5)) a.glow = Float32Array.from(D, d => d[5]);
     }
     a.anchors = new Map([ ...anchorsOut ].map(([id, [k, i]]) => [ id, k * L + i ]));
     const loose = node.children.filter(c => !a.anchors.has(c.id));
@@ -6532,6 +6564,23 @@ export function createGarden(KG) {
   const closeUpScale = n => Math.max(1.1, Math.min(3.6, 1.9 / figure(n).h));
   const PLOT_K = .3, sceneCache = new Map;
   const nestedT = (P0, k) => q => add(P0, mul(add(q, [ 0, -FLOOR, 0 ]), k));
+  // Each design appears once per screen. The small plants inside plots give way, and the plots take turns choosing.
+  function withoutRepeats(plants) {
+    const large = plants.filter(p => !p.nested), seen = new Set(large.map(p => lookOf(p.node))), kept = new Set(large);
+    const plots = [ ...new Set(plants.map(p => p.top)) ].map(top => plants.filter(p => p.nested && p.top === top));
+    for (let left = true; left; ) {
+      left = false;
+      for (const plot of plots) {
+        const next = plot.findIndex(p => !seen.has(lookOf(p.node)));
+        if (next < 0) continue;
+        const [plant] = plot.splice(next, 1);
+        seen.add(lookOf(plant.node));
+        kept.add(plant);
+        left = true;
+      }
+    }
+    return plants.filter(p => kept.has(p));
+  }
   function scene(node) {
     if (sceneCache.has(node.id)) return sceneCache.get(node.id);
     let out;
@@ -6606,17 +6655,20 @@ export function createGarden(KG) {
           nested: false
         });
       });
+      out.plants = withoutRepeats(out.plants);
     }
     sceneCache.set(node.id, out);
     return out;
   }
   return {
-    SPECIES_ORDER: SPECIES_ORDER,
+    SPECIES_ORDER: [ ...SPECIES_ORDER, ...ADDED ],
     speciesOf: speciesOf,
+    lookOf: lookOf,
     isSpecimen: isSpecimen,
     isLandmark: isLandmark,
     stageOf: stageOf,
     forget: () => {
+      chosen = null;
       cache.clear();
       sceneCache.clear();
     },
@@ -6627,28 +6679,37 @@ export function createGarden(KG) {
     scene: scene,
     isGarden: isGarden,
     createView: function createView(opts = {}) {
-      const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const smooth = (a, b, x) => {
         const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
       };
+      const above = n => n.parent ? KG.byId[n.parent] : null;
+      const route = (a, b) => {
+        const ups = [ a ], downs = [ b ];
+        for (let p = above(a); p; p = above(p)) ups.push(p);
+        while (!ups.includes(downs[0])) downs.unshift(above(downs[0]));
+        return [ ...ups.slice(0, ups.indexOf(downs[0])), ...downs ];
+      };
       return {
         node: null,
+        // While moving: the concepts passed through, how far along (x), and the pair on screen (u: 0 at outer, 1 at inner).
+        path: null,
+        x: 0,
+        v: 0,
+        rate: 0,
+        left: 0,
         outer: null,
         inner: null,
         c: [ 0, 0, 0 ],
         s: 1,
         u: 0,
-        dir: 0,
-        t0: 0,
         fade: 0,
-        dur: opts.dur || 1e3,
         yaw: .7,
         pitch: opts.pitch ?? .56,
         set(n) {
           this.node = n;
-          this.outer = this.inner = null;
-          this.dir = 0;
+          this.path = this.outer = this.inner = null;
+          this.x = this.v = this.left = 0;
         },
         locate(parent, child) {
           const F = [ 0, FLOOR, 0 ], sc = scene(parent);
@@ -6673,52 +6734,57 @@ export function createGarden(KG) {
             s: s
           };
         },
-        dive(child) {
-          const p = this.locate(this.node, child);
-          Object.assign(this, {
-            c: p.c,
-            s: p.s,
-            outer: this.node,
-            inner: child,
-            node: child,
-            dir: 1,
-            u: 0,
-            t0: performance.now()
-          });
-        },
-        rise(parent) {
-          const p = this.locate(parent, this.node);
-          Object.assign(this, {
-            c: p.c,
-            s: p.s,
-            outer: parent,
-            inner: this.node,
-            node: parent,
-            dir: -1,
-            u: 1,
-            t0: performance.now()
-          });
-        },
-        jump(n) {
+        // Zooms straight up or down the tree, or changes course mid-way keeping its speed. False when too far.
+        travel(n) {
+          let path, x = 0, v = 0;
+          if (this.path) {
+            const j = Math.min(Math.floor(this.x), this.path.length - 2), down = this.path[j + 1] === this.inner;
+            const inside = route(this.inner, n), onward = inside[1] !== this.outer;
+            path = onward ? [ this.outer, ...inside ] : [ this.inner, ...route(this.outer, n) ];
+            x = onward ? this.u : 1 - this.u;
+            v = down === onward ? this.v : -this.v;
+            if (path.length > 5) return false;
+          } else {
+            path = route(this.node, n);
+            if (path.length > 4 || path.length - 1 !== Math.abs(n.depth - this.node.depth)) return false;
+          }
+          const hops = path.length - 1 - x;
           Object.assign(this, {
             node: n,
-            outer: null,
-            inner: null,
-            dir: 0,
-            fade: performance.now()
+            path,
+            x,
+            v,
+            fade: 0,
+            rate: (n.depth > path[0].depth ? 7.4 : 9.5) / (1 + .3 * Math.max(0, hops - 1))
           });
+          this.place();
+          return true;
         },
-        step(now, reduce) {
-          if (!this.dir) return;
-          const p = Math.min(1, (now - this.t0) / (reduce ? 1 : this.dur)), e = ease(p);
-          this.u = this.dir > 0 ? e : 1 - e;
-          if (p >= 1) {
-            this.dir = 0;
-            this.outer = this.inner = null;
-          }
+        jump(n) {
+          this.set(n);
+          this.fade = performance.now();
+        },
+        place() {
+          const j = Math.min(Math.floor(this.x), this.path.length - 2), f = this.x - j;
+          const a = this.path[j], b = this.path[j + 1], down = b.parent === a.id;
+          const outer = down ? a : b, inner = down ? b : a;
+          if (outer !== this.outer || inner !== this.inner) Object.assign(this, this.locate(outer, inner), {
+            outer,
+            inner
+          });
+          this.u = down ? f : 1 - f;
+          this.left = this.path.length - 1 - this.x;
+        },
+        // Starts quickly and settles gently, without overshooting.
+        step(dt) {
+          if (!this.path) return;
+          const end = this.path.length - 1, w = this.rate, a = this.x - end, b = this.v + w * a, e = Math.exp(-w * dt);
+          this.v = (this.v - w * b * dt) * e;
+          this.x = Math.max(0, Math.min(end, end + (a + b * dt) * e));
+          if (end - this.x < .001 && Math.abs(this.v) < .02) this.set(this.node); else this.place();
         },
         layers(now) {
-          if (!this.outer) {
+          if (!this.path) {
             let sc = 1, a = 1;
             if (this.fade) {
               const p = Math.min(1, (now - this.fade) / 600);
@@ -6730,20 +6796,24 @@ export function createGarden(KG) {
               node: this.node,
               scale: sc,
               off: [ 0, 0, 0 ],
-              alpha: a
+              alpha: a,
+              labels: a
             } ];
           }
-          const u = this.u, z = Math.exp(u * Math.log(1 / this.s)), c = this.c;
+          // The inner concept moves in a straight line to the middle while everything spreads out around it.
+          const u = this.u, z = Math.exp(-u * Math.log(this.s)), c = this.c;
           return [ {
             node: this.outer,
             scale: z,
-            off: c.map(v => -u * v * z),
-            alpha: 1 - smooth(.45, .92, u)
+            off: c.map(v => v * (1 - u - z)),
+            alpha: 1 - smooth(.4, .88, u),
+            labels: 1 - smooth(0, .3, u)
           }, {
             node: this.inner,
             scale: z * this.s,
-            off: c.map(v => v * (1 - u) * z),
-            alpha: smooth(.08, .6, u)
+            off: c.map(v => v * (1 - u)),
+            alpha: smooth(.08, .6, u),
+            labels: smooth(.72, .96, u)
           } ];
         }
       };
@@ -7365,6 +7435,6 @@ function landmarkField({strand: strand, petal: petal, loop: loop, quad: quad, fl
   };
 }
 
-export const drawConnector = (ctx, id, A, B, time, colors) => ApprovedGallery.drawOriginalConnector(ctx, id, A, B, time, colors);
+export const drawConnector = (ctx, id, A, B, time, colors) => (DRAWN_CONNECTORS[id] ? drawDrawnConnector : ApprovedGallery.drawOriginalConnector)(ctx, id, A, B, time, colors);
 
-export const connectorTiming = (id, A, B, time) => ApprovedGallery.connectorTiming(id, A, B, time);
+export const connectorTiming = (id, A, B, time) => (DRAWN_CONNECTORS[id] ? drawnTiming : ApprovedGallery.connectorTiming)(id, A, B, time);

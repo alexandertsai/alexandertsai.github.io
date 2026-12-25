@@ -19,7 +19,7 @@ function buildTree() {
   return { byId, root: byId.root, list: Object.values(byId) };
 }
 
-export function mountGarden(host, file, { editable = false, saveUrl = "" } = {}) {
+export function mountGarden(host, file, { editable = false, saveUrl = "", saveSnapshot = null, camera = null, labelStyle = "outline" } = {}) {
   const controller = new AbortController(), { signal } = controller;
   const on = (target, type, fn, opts) => target.addEventListener(type, fn, { ...opts, signal });
   const timers = new Set();
@@ -33,7 +33,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
 
   const KG = buildTree();
   const { byId, root, list } = KG;
-  const { forget, L, FLOOR, figure, anchors, scene, isGarden, createView, projector, hash } = createGarden(KG);
+  const { forget, L, FLOOR, figure, anchors, scene, isGarden, createView, projector, hash, speciesOf } = createGarden(KG);
   const cv = document.getElementById("plate"), ctx = cv.getContext("2d");
   const wctx = ctx;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,7 +47,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       const group = P.groups ? P.groups[k] : undefined;
       for (let i = 0; i < L; i++) {
         const j = (k * L + i) * 3;
-        P.motion(P[j], P[j + 1], P[j + 2], t, motionOut, undefined, group);
+        P.motion(P[j], P[j + 1], P[j + 2], t, motionOut, undefined, group, k * L + i);
         V[j] = motionOut[0]; V[j + 1] = motionOut[1]; V[j + 2] = motionOut[2];
       }
     }
@@ -55,7 +55,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       const src = P.dots, dots = V.dots || (V.dots = new Float32Array(src.length)), glow = V.glow || (V.glow = new Float32Array(src.length / 5));
       for (let i = 0; i < src.length; i += 5) {
         motionOut[3] = 1; motionOut[4] = 0;
-        P.motion(src[i], src[i + 1], src[i + 2], t, motionOut, src[i + 4]);
+        P.motion(src[i], src[i + 1], src[i + 2], t, motionOut, src[i + 4], undefined, i / 5);
         dots[i] = motionOut[0]; dots[i + 1] = motionOut[1]; dots[i + 2] = motionOut[2];
         dots[i + 3] = src[i + 3] * motionOut[3]; dots[i + 4] = src[i + 4]; glow[i / 5] = motionOut[4];
       }
@@ -106,12 +106,17 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     set(k, v) {
       memory[k] = v;
       if (!editable) return;
-      clearTimeout(store.t); store.t = setTimeout(store.flush, 400);
+      if (saveSnapshot) {
+        if (!store.t) { store.t = true; queueMicrotask(store.flush); }
+      } else {
+        clearTimeout(store.t); store.t = setTimeout(store.flush, 400);
+      }
     },
     flush() {
       if (!store.t) return;
-      clearTimeout(store.t);
+      if (!saveSnapshot) clearTimeout(store.t);
       store.t = null;
+      if (saveSnapshot) { saveSnapshot(store.snapshot()); return; }
       if (!saveUrl) return;
       fetch(saveUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: store.snapshot(), keepalive: true }).catch(() => {});
     },
@@ -145,26 +150,14 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     host.classList.toggle("stacked-reader", narrowTile && !small);
     stacked = small || narrowTile;
     cv.width = W * DPR; cv.height = H * DPR;
-    labelWidths.clear();
   }
 
-  const view = createView({ dur: 1000, pitch: 0.56 });
+  const view = createView({ pitch: 0.56 });
   view.set(root);
+  if (camera) view.yaw = camera.yaw;
   list.forEach((n, i) => (n.cat = String(i).padStart(3, "0")));
-  const childrenByParent = new Map();
-  for (const rec of added) {
-    if (!childrenByParent.has(rec.parent)) childrenByParent.set(rec.parent, []);
-    childrenByParent.get(rec.parent).push(rec);
-  }
-  function graftChildren(parentId) {
-    for (const rec of childrenByParent.get(parentId) || []) {
-      if (graft(rec)) graftChildren(rec.id);
-    }
-  }
-  graftChildren(root.id);
-  for (const rec of added) {
-    if (byId[rec.id] && edits[rec.id]) Object.assign(byId[rec.id], edits[rec.id]);
-  }
+  added.forEach(graft);
+  for (const rec of added) if (edits[rec.id]) Object.assign(byId[rec.id], edits[rec.id]);
 
   // Deleting a concept removes it and everything inside it, plus every connection to them.
   let myLinks = [], unlinked = [];
@@ -221,19 +214,46 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     updateReaderAccess();
   }
 
-  function annotate() {
-    const n = view.node;
-    // Inside a garden, only a quiet path back up; at the top, nothing at all.
-    const up = [];
+  // At the top there is no path to show, and an open plant shows its own.
+  function renderCrumbs() {
+    const n = view.node, up = [];
     for (let p = n.parent ? byId[n.parent] : null; p; p = p.parent ? byId[p.parent] : null)
       up.unshift(`<button type="button" data-id="${p.id}">${esc(p === root ? "knowledge" : lower(p.title))}</button>`);
     $("crumbs").innerHTML = n === root ? "" : `${up.join(" / ")} / <b>${esc(lower(n.title))}</b>`;
+    $("crumbs").style.opacity = "";
+  }
+
+  let arriving = false, later = 0, setOff = 0;
+  function annotate() {
+    arriving = false; clearTimeout(later);
+    renderCrumbs();
+    $("g-add").style.opacity = "";
     if (reading()) shown = null;
     host.classList.toggle("reading", reading());
     host.classList.toggle("notes", !!shown);
     updateReaderAccess();
     if (reading() || shown) renderReader();
     if (!reading() && !$("g-add").querySelector("#r-new")) renderGardenAdd();
+    holdName();
+    warm();
+  }
+  // Prepares the plants above and one step inside while nothing is moving, so the next move does not have to wait for them.
+  const warmed = new WeakSet();
+  function warm() {
+    clearTimeout(warm.t);
+    const n = view.node, jobs = [], near = [...n.children];
+    for (let p = byId[n.parent]; p; p = byId[p.parent]) near.push(p);
+    for (const m of near) {
+      const plants = [m, ...m.children, ...m.children.filter(isGarden).flatMap((c) => c.children)];
+      for (const c of plants) jobs.push(() => { const P = figure(c); if (warmed.has(P)) return true; warmed.add(P); pointErrors(P); starts(P); });
+      jobs.push(() => { scene(m); });
+    }
+    const next = () => {
+      if (view.path || !byId[n.id]) return;
+      while (jobs.length && jobs.shift()());
+      if (jobs.length) warm.t = setTimeout(next, 30);
+    };
+    warm.t = setTimeout(next, 300);
   }
 
   let shown = null;
@@ -250,7 +270,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     closeNotes.t = setTimeout(() => host.classList.remove("notes-out"), reduce ? 0 : 180);
   }
   function show(n) {
-    if (reading() || !n || !byId[n.id] || view.dir) return;
+    if (reading() || !n || !byId[n.id] || view.left > 0.06) return;
     clearTimeout(closeNotes.t); host.classList.remove("notes-out");
     if (n === shown) return;
     shown = n; annotate();
@@ -310,13 +330,21 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   // Deleting keeps what it removed, so "u" can put it back exactly: records, notes, connections and place among siblings.
   const undos = [];
   const saveAll = () => { saveArticles(); try { store.set(DELETED, JSON.stringify(deleted)); store.set(ADDED, JSON.stringify(added)); persist(); saveLinks(); } catch {} };
-  function refresh() { forget(); groundCache.clear(); stackedBoundsCache.clear(); fit = null; hover = null; keyPick = null; }
+  function refresh() { forget(); groundCache.clear(); stackedBoundsCache.clear(); fits.clear(); glides = []; if (view.path) view.set(view.node); hover = null; keyPick = null; }
+  const linkKey = (l) => l.join("|");
+  // Puts an item back after the nearest earlier neighbour that is still there, so everything else keeps its place.
+  function putBack(items, item, order, key) {
+    let at = 0;
+    for (let i = order.indexOf(key(item)) - 1; i >= 0 && !at; i--) at = items.findIndex((x) => key(x) === order[i]) + 1;
+    items.splice(at, 0, item);
+  }
   function deleteConcept(n) {
     if (!n || n === root || !byId[n.id]) return;
     const gone = subtree(n), ids = new Set(gone.map((m) => m.id)), p = byId[n.parent], open = view.node;
     const mine = added.some((r) => r.id === n.id);
     undos.push({
       id: n.id, title: n.title, inner: gone.length - 1, parent: p.id, order: p.children.map((c) => c.id), at: open.id, sample: !mine,
+      addedOrder: added.map((r) => r.id), linkOrder: myLinks.map(linkKey),
       recs: added.filter((r) => ids.has(r.id)).map((r) => ({ ...r })),
       edits: Object.fromEntries(Object.entries(edits).filter(([id]) => ids.has(id))),
       links: myLinks.filter(([a, b]) => ids.has(a) || ids.has(b)).map((l) => [...l]),
@@ -329,7 +357,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     if (ids.has(open.id)) {
       hideReading();
       view.jump(p);
-      setTimeout(annotate, 520);
+      later = setTimeout(annotate, 520);
       history.replaceState(history.state, "", p === root ? "#" : `#${p.id}`);
     } else annotate();
     showUndo();
@@ -337,18 +365,21 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   function undo() {
     const u = undos.pop();
     if (!u || !byId[u.parent]) return showUndo();
-    for (const rec of u.recs) { added.push(rec); graft(rec); if (u.edits[rec.id]) { edits[rec.id] = u.edits[rec.id]; Object.assign(byId[rec.id], u.edits[rec.id]); } }
+    for (const rec of u.recs) { putBack(added, rec, u.addedOrder, (r) => r.id); graft(rec); if (u.edits[rec.id]) { edits[rec.id] = u.edits[rec.id]; Object.assign(byId[rec.id], u.edits[rec.id]); } }
     if (u.sample) deleted = deleted.filter((id) => id !== u.id);
-    const p = byId[u.parent];
-    p.children.sort((a, b) => u.order.indexOf(a.id) - u.order.indexOf(b.id));
-    for (const l of u.links) if (attach(...l)) myLinks.push(l);
+    const p = byId[u.parent], restored = byId[u.id];
+    p.children = p.children.filter((c) => c !== restored);
+    putBack(p.children, restored, u.order, (c) => c.id);
+    for (const l of u.links) if (attach(...l)) putBack(myLinks, l, u.linkOrder, linkKey);
+    const place = new Map(myLinks.map((l, i) => [linkKey(l), i]));
+    for (const id of new Set(u.links.flatMap(([a, b]) => [a, b]))) byId[id]?.links.sort((a, b) => (place.get(linkKey(asStored(byId[id], a))) ?? -1) - (place.get(linkKey(asStored(byId[id], b))) ?? -1));
     Object.assign(articles, u.articles); saveArticles();
     saveAll(); refresh();
     const back = byId[u.at];
     if (back && back !== view.node) {
       hideReading();
       view.jump(back);
-      setTimeout(annotate, 520);
+      later = setTimeout(annotate, 520);
       history.replaceState(history.state, "", back === root ? "#" : `#${back.id}`);
     } else annotate();
     showUndo();
@@ -363,18 +394,25 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   }
   on($("undo"), "click", (e) => { if (e.target.closest("#undo-btn")) undo(); });
 
+  let growthDirty = false;
   function onEdit() {
     const n = subj();
+    const note = $("r-note").innerText.trim();
     n.title = $("r-title").textContent.trim() || n.title;
-    n.note = $("r-note").innerText.trim();
+    growthDirty ||= n.note !== note;
+    n.note = note;
     edits[n.id] = { title: n.title, note: n.note };
     persist();
   }
+  on($("r-note"), "blur", () => {
+    if (growthDirty) refresh();
+    growthDirty = false;
+  });
   function addConcept(title, parent) {
     const rec = { id: "u" + crypto.randomUUID(), title, note: "", parent: parent.id };
     graft(rec); added.push(rec);
     try { store.set(ADDED, JSON.stringify(added)); } catch {}
-    forget(); groundCache.clear(); fit = null;
+    forget(); groundCache.clear(); fits.clear();
     annotate();
   }
   // "add a concept": an inline field; Enter adds it inside the open concept and leaves the field open, Esc cancels.
@@ -521,7 +559,14 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   }
   on($("r-articles"), "click", (e) => {
     const rm = e.target.closest("[data-art]");
-    if (rm) { const n = subj(); (articles[n.id] || []).splice(+rm.dataset.art, 1); if (!articles[n.id]?.length) delete articles[n.id]; saveArticles(); return renderArticles(); }
+    if (rm) {
+      const n = subj();
+      (articles[n.id] || []).splice(+rm.dataset.art, 1);
+      if (!articles[n.id]?.length) delete articles[n.id];
+      saveArticles();
+      refresh();
+      return renderArticles();
+    }
     if (!e.target.closest("#r-art")) return;
     const li = e.target.closest("li"), id = subj().id;
     li.innerHTML = `<input id="r-url" type="text" placeholder="paste a link" autocomplete="off" spellcheck="false" aria-label="Article link">`;
@@ -540,7 +585,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
         return;
       }
       (articles[id] ||= []).push({ url, title: input.value.trim() });
-      saveArticles(); renderArticles(); $("r-art")?.click();
+      saveArticles(); refresh(); renderArticles(); $("r-art")?.click();
     });
   });
 
@@ -571,21 +616,190 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   on($("r-note"), "input", onEdit);
   on($("r-title"), "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("r-note").focus(); } });
 
-  function go(node) {
-    if (view.dir || node === view.node) return;
-    const cur = view.node;
-    if (node.parent === cur.id) view.dive(node);
-    else if (cur.parent === node.id) view.rise(node);
-    else view.jump(node);
+  function go(node, from) {
+    if (node === view.node) return;
+    clearTimeout(later);
+    const cur = view.node, toPlant = !isGarden(node), hadCrumbs = !reading() && $("crumbs").innerHTML !== "" && $("crumbs").style.opacity !== "0";
+    const names = { title: host.classList.contains("reading") && lines($("r-title")), crumb: hadCrumbs && $("crumbs").querySelector("b") && lines($("crumbs").querySelector("b")) };
+    const between = view.path ? [view.outer, view.inner] : [cur];
+    const travelling = !reduce && view.travel(node);
+    if (!travelling) reduce ? view.set(node) : view.jump(node);
+    if (!between.includes(node)) fits.delete(node);
+    if (reader.contains(document.activeElement)) document.activeElement.blur();
+    const back = travelling && view.path[view.path.length - 1] === view.outer; // its name glides back out of the title
+    const textOpen = host.matches(".reading, .notes");
+    if (toPlant && textOpen) leaveReader(back);
     hideReading();
     hover = null; keyPick = null;
-    if (shown && isGarden(node)) { clearTimeout(dwell.t); shown = node; renderReader(); } else closeNotes();
-    $("crumbs").innerHTML = ""; $("g-add").innerHTML = "";
-    // from a garden into a single plant, the plant slides aside first; show the text once it has room
-    const slide = view.dir && isGarden(cur) && !isGarden(node);
-    setTimeout(annotate, slide ? view.dur + 150 : view.dir ? 520 : 0);
+    if (shown && !toPlant) { clearTimeout(dwell.t); shown = node; renderReader(); } else closeNotes();
+    if (toPlant) renderReader();
+    if ($("g-add").querySelector("#r-new")) renderGardenAdd();
+    if (toPlant || node === root) $("crumbs").style.opacity = "0"; else renderCrumbs();
+    if (!toPlant && node !== root && !hadCrumbs && !reduce) $("crumbs").animate([{ opacity: 0 }, { opacity: 1 }], 350);
+    $("g-add").style.opacity = "0";
+    if (travelling) {
+      glideName(cur, names);
+      if (view.path[view.path.length - 2] === view.outer && !toPlant && view.inner === node) growFrom(from);
+    } else glides = [];
+    holdName();
+    arriving = travelling; setOff = lastDraw;
+    if (!travelling) toPlant && textOpen && !reduce ? later = setTimeout(annotate, 180) : annotate();
     history.replaceState(history.state, "", node === root ? "#" : `#${node.id}`);
   }
+
+  // The open text fades out as a copy, so the next text can be set out underneath it.
+  function leaveReader(back) {
+    const was = document.createElement("div"), copy = reader.cloneNode(true);
+    was.className = `${host.className} leaving`; was.inert = true; was.ariaHidden = "true";
+    const parts = reader.querySelectorAll("[id]"), heights = [...parts].map((el) => getComputedStyle(el).lineHeight);
+    copy.querySelectorAll("[id]").forEach((el, i) => { el.style.lineHeight = heights[i]; el.removeAttribute("id"); });
+    copy.removeAttribute("id");
+    copy.removeAttribute("aria-live");
+    if (back) copy.querySelector("h2").style.opacity = "0";
+    was.append(copy); reader.after(was);
+    copy.querySelector(".scroll").scrollTop = $("r-scroll").scrollTop;
+    if (reduce) return was.remove();
+    copy.animate([{ opacity: getComputedStyle(reader).opacity }, { opacity: 0 }], { duration: 200, easing: "ease", fill: "forwards" }).onfinish = () => was.remove();
+    reader.style.transition = "none";
+    shown = null;
+    host.classList.remove("reading", "notes", "notes-out");
+    void reader.offsetWidth;
+    reader.style.transition = "";
+  }
+
+  /* ---------------- a concept's name glides between its label and its place on the page ---------------- */
+  let glides = [];
+  const LABEL_GLOW = "rgba(225,225,255,0.35)", labelInk = (th) => labelStyle === "glow" ? (dark ? "#e4e4ee" : "#242c29") : th.label;
+  const NAME_FONT = (size) => `500 ${size}px ${FONT}`;
+  // Each line of an element's text: where it starts, how long it is, and its left edge, baseline, size and width.
+  function lines(el) {
+    const node = el.firstChild, out = [];
+    if (!node) return null;
+    const text = node.textContent, size = parseFloat(getComputedStyle(el).fontSize), range = document.createRange();
+    ctx.font = NAME_FONT(size);
+    const m = ctx.measureText("x"), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+    for (let i = 0; i < text.length; i++) {
+      if (/\s/.test(text[i])) continue;
+      range.setStart(node, i); range.setEnd(node, i + 1);
+      const b = range.getBoundingClientRect(), last = out[out.length - 1];
+      if (last && Math.abs(last.top - b.top) < size / 2) { last.end = i + 1; last.w = b.right - last.x; }
+      else out.push({ at: i, end: i + 1, top: b.top, x: b.left, y: b.top + (b.height - asc - desc) / 2 + asc, size, w: b.width });
+    }
+    return out.length ? out : null;
+  }
+  // Where the title will sit once the text is open.
+  function titleLines() {
+    const was = host.className;
+    reader.style.transition = "none";
+    host.classList.remove("notes", "notes-out"); host.classList.add("reading");
+    const out = lines($("r-title"));
+    host.className = was;
+    void reader.offsetWidth;
+    reader.style.transition = "";
+    return out;
+  }
+  function labelLines(it, parts) {
+    const size = parseFloat(labelFont(it.big).split(" ")[1]), text = lower(it.n.title);
+    ctx.font = labelFont(it.big);
+    const k = it.w / Math.max(1, ctx.measureText(text).width), x = (i) => ctx.measureText(text.slice(0, i)).width * k;
+    ctx.textBaseline = "alphabetic"; const a = ctx.measureText("x").actualBoundingBoxAscent;
+    ctx.textBaseline = "middle"; const drop = a - ctx.measureText("x").actualBoundingBoxAscent;
+    return parts.map(({ at, end }) => ({ at, end, x: it.lx + x(at), y: it.ly + drop, size, w: x(end) - x(at) }));
+  }
+  function glideName(cur, names) {
+    const node = view.node, into = node === view.inner, n = view.inner, old = glides.find((g) => !g.gone && g.n === n);
+    for (const g of glides) if (!g.gone && g !== old) g.gone = lastDraw;
+    const last = view.path.length - 1 - Math.floor(view.x) === 1;
+    if (!last) { if (old) old.gone = lastDraw; return; }
+    let from, to = null;
+    if (into) {
+      to = isGarden(node) ? lines($("crumbs").querySelector("b")) : titleLines();
+      const it = drawn.find((d) => d.n === n && d.alpha > 0.3);
+      from = old ? old.now : it && to && labelLines(it, to);
+    } else from = old ? old.now : isGarden(cur) ? names.crumb : names.title;
+    glides = glides.filter((g) => g !== old);
+    if (!from || (into && !to)) return;
+    if (to && from.length !== to.length) return;
+    glides.push({ n, text: into && !isGarden(n) ? n.title : lower(n.title), from, to, now: from, start: view.left, alpha: 1 });
+  }
+  // The real text stays hidden until its gliding copy has landed on it.
+  function holdName() {
+    const b = $("crumbs").querySelector("b"), panel = host.classList.contains("notes");
+    if (!panel && glides.some((g) => !isGarden(g.n))) $("r-title").style.opacity = "0";
+    else if (panel || host.classList.contains("reading")) $("r-title").style.opacity = "";
+    if (b) b.style.opacity = glides.some((g) => g.text === b.textContent) ? "0" : "";
+  }
+  function drawGlides(now) {
+    const th = pal();
+    for (const g of glides) {
+      const e = 1 - Math.pow(Math.max(0, Math.min(1, view.path && !g.gone ? view.left / g.start : g.gone ? g.rest : 0)), 1.25);
+      if (!g.gone) g.rest = view.path ? view.left / g.start : 0;
+      const it = !g.to && drawn.find((d) => d.n === g.n), to = g.to || (it && labelLines(it, g.from));
+      if (!to) { g.gone ||= now; }
+      else g.now = g.from.map((a, i) => {
+        const b = to[i], mix = (k) => a[k] + (b[k] - a[k]) * e;
+        return { at: a.at, end: a.end, x: mix("x"), y: mix("y"), size: mix("size"), w: mix("w") };
+      });
+      g.alpha = g.gone ? Math.max(0, 1 - (now - g.gone) / 140) : 1;
+      if (!g.gone && e > 0.998) g.alpha = 0;
+      ctx.save();
+      ctx.globalAlpha = g.alpha; ctx.fillStyle = labelInk(th); ctx.strokeStyle = th.labelHalo; ctx.lineJoin = "round";
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      if (g.alpha) for (const f of g.now) {
+        const text = g.text.slice(f.at, f.end);
+        ctx.font = NAME_FONT(f.size);
+        const k = f.w / Math.max(1, ctx.measureText(text).width);
+        ctx.setTransform(DPR * k, 0, 0, DPR, f.x * DPR, f.y * DPR);
+        if (labelStyle === "glow" && dark) { ctx.shadowColor = LABEL_GLOW; ctx.shadowBlur = 5 * DPR; }
+        if (labelStyle === "outline") { ctx.lineWidth = 3; ctx.strokeText(text, 0, 0); }
+        ctx.fillText(text, 0, 0);
+      }
+      ctx.restore();
+    }
+    const n = glides.length;
+    glides = glides.filter((g) => g.alpha > 0);
+    if (glides.length !== n) holdName();
+  }
+
+  /* ---------------- plants draw themselves from the ground up as you enter a garden ---------------- */
+  const waits = new WeakMap(); // plant -> how long it waits, 0 to 1, nearest the pointer first
+  function growFrom(from) {
+    const inner = view.layers(0)[1], project = projector(view, lay.cx, lay.cy, lay.S), at = scene(inner.node).plants;
+    const spots = at.map((pl) => project(...pl.pos.map((v, i) => v * inner.scale + inner.off[i]), [0, 0, 0]));
+    const [x, y] = from || project(0, FLOOR * inner.scale + inner.off[1], 0, [0, 0, 0]);
+    const far = spots.map((p) => Math.hypot(p[0] - x, p[1] - y)), near = Math.min(...far), spread = Math.max(...far) - near;
+    at.forEach((pl, i) => waits.set(pl, spread > 4 ? (far[i] - near) / spread : 0));
+  }
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const ramp = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  // How much of a plant is drawn (0 to 1) and how strongly, while moving between two concepts.
+  function growth(pl, ly) {
+    const { outer, inner, u } = view;
+    if (!view.path) return [1, ly.alpha];
+    if (ly.node === inner) {
+      if (isGarden(inner)) return [clamp01((u - 0.12 - 0.36 * (waits.get(pl) ?? 0.5)) / 0.46), 1];
+      return isGarden(outer) ? [1, 1] : [clamp01((u - 0.3) / 0.6), 1];
+    }
+    if (pl.top === inner) return pl.nested ? [1, 1 - ramp(0.08, 0.4, u)] : [1 - ramp(0.04, 0.62, u), 1];
+    return [1, ly.alpha];
+  }
+  // When each strand starts, by the height of its lower end, and which end that is.
+  const strandStarts = new WeakMap();
+  function starts(P) {
+    if (strandStarts.has(P)) return strandStarts.get(P);
+    let low = Infinity, high = -Infinity;
+    for (let i = 1; i < P.length; i += 3) { low = Math.min(low, P[i]); high = Math.max(high, P[i]); }
+    const out = { low, span: Math.max(1e-6, high - low), at: new Float32Array(P.k), flip: new Uint8Array(P.k) };
+    for (let k = 0; k < P.k; k++) {
+      const a = P[k * L * 3 + 1], b = P[(k * L + L - 1) * 3 + 1];
+      out.flip[k] = b < a ? 1 : 0;
+      out.at[k] = (Math.min(a, b) - low) / out.span;
+    }
+    strandStarts.set(P, out);
+    return out;
+  }
+  const STRAND_TIME = 0.45;
+
   on(document, "click", (e) => {
     if (e.target !== cv && !reader.contains(e.target) && !e.target.closest("a, #crumbs [data-id], #bloom [data-id], #creature")) closeNotes();
     const hint = e.target.closest("#g-hint [data-hint]");
@@ -666,22 +880,21 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   const now = () => performance.now();
 
   /* ---------------- layout: garden centre stage, or the plant set aside for reading ---------------- */
-  const lay = { cx: 0, cy: 0, S: 0, set: false, previewFade: 0, previewCut: 0 };
+  const lay = { cx: 0, cy: 0, S: 0, set: false, moving: false, dim: 0, idle: 1, turn: 0, from: null, off: [0, 0, 0], vel: [0, 0, 0], previewFade: 0, previewCut: 0 };
   const stackedGap = 18;
   const stackedCut = () => reader.offsetTop - stackedGap;
   const stackedPreview = () => stacked && (shown || host.classList.contains("notes-out"));
-  const notesLayout = () => shown || (!view.outer && !view.fade && host.classList.contains("notes-out"));
+  const notesLayout = () => shown || (!view.path && !view.fade && host.classList.contains("notes-out"));
 
-  function layoutTarget(notes) {
+  function layoutOf(node, notes) {
     const m = Math.min(W, H);
-    const readLayout = view.outer ? !isGarden(view.outer) && !isGarden(view.inner) : reading();
-    if (!readLayout) {
-      const { ext } = ground(view.node);
+    if (isGarden(node)) {
+      const { ext } = ground(node);
       const S = (m * (small ? 0.3 : 0.33) * 1.45) / ext;
       if (!notes) return { cx: W / 2, cy: H * (small ? 0.4 : 0.41), S };
       if (stacked) {
-        const { top, bottom } = stackedBounds(view.node);
-        const roomTop = small ? 96 : 52, roomBottom = stackedCut() - 16;
+        const { top, bottom } = stackedBounds(node);
+        const roomTop = small && !host.classList.contains("desktop") ? 96 : 52, roomBottom = stackedCut() - 16;
         const scale = Math.min(S * 0.82, Math.max(1, roomBottom - roomTop) / Math.max(1, bottom - top));
         return { cx: W / 2, cy: (roomTop + roomBottom - (top + bottom) * scale) / 2, S: scale };
       }
@@ -690,14 +903,32 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       const groundDiagonal = 2 * ext * Math.SQRT2;
       return { cx: readerLeft / 2, cy: H * 0.43, S: Math.min(S * 0.92, free / groundDiagonal) };
     }
-    if (!fit || fit.node !== view.node || fit.W !== W || fit.H !== H) fit = fitPlant(view.node);
+    return fitOf(node);
+  }
+  const fits = new Map();
+  function fitOf(node) {
+    let fit = fits.get(node);
+    if (!fit || fit.W !== W || fit.H !== H) fits.set(node, fit = fitPlant(node));
     return fit;
+  }
+  // Critically damped: quick to start, gentle to settle, no overshoot. Returns the next [distance, speed].
+  const settle = (x, v, w, dt) => { const b = v + w * x, e = Math.exp(-w * dt); return [(x + b * dt) * e, (v - w * b * dt) * e]; };
+  // Between two concepts the layout follows the zoom exactly; any other change (notes, window size) eases in on its own.
+  function moveLayout(notes, dt) {
+    const a = layoutOf(view.path ? view.outer : view.node, notes), b = view.path ? layoutOf(view.inner, notes) : a, u = view.path ? view.u : 0;
+    const to = [a.cx + (b.cx - a.cx) * u, a.cy + (b.cy - a.cy) * u, Math.log(a.S) + (Math.log(b.S) - Math.log(a.S)) * u];
+    const from = `${a.cx},${a.cy},${a.S},${b.cx},${b.cy},${b.S}`;
+    if (!lay.set || reduce) { lay.off = [0, 0, 0]; lay.vel = [0, 0, 0]; }
+    else if (from !== lay.from) lay.off = [lay.cx - to[0], lay.cy - to[1], Math.log(lay.S) - to[2]];
+    lay.from = from; lay.set = true;
+    for (let i = 0; i < 3; i++) [lay.off[i], lay.vel[i]] = settle(lay.off[i], lay.vel[i], 8.5, dt);
+    lay.cx = to[0] + lay.off[0]; lay.cy = to[1] + lay.off[1]; lay.S = Math.exp(to[2] + lay.off[2]);
+    lay.moving = view.left > 0.06 || Math.abs(lay.off[0]) > 2 || Math.abs(lay.off[2]) > 0.01;
   }
 
   // Reading view: the plant turns slowly beside the text. Its size and place are set once so that it fits the
   // free space at every angle (it never meets the text, and never swells or drifts as it turns); it starts at the
   // angle where it and its leaf labels fit largest with the labels kept apart.
-  let fit = null;
   function fitPlant(node) {
     const m = Math.min(W, H), Smax = stacked ? m * 0.3 : m * 0.34, pad = 28;
     // where the text starts in the reading view (left: 44% in garden.css), not where the reader is now:
@@ -746,7 +977,8 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
 
   /* ---------------- drawing ---------------- */
   const tmp = [0, 0, 0];
-  let targets = [], lastGroups = new Map();
+  let targets = [], drawn = [], lastGroups = new Map();
+  const heat = new Map(); // how lit each concept is under the pointer
 
   // The dashed ground: six cells a side, widened when what stands on it reaches past the edge.
   const reachOf = (node) => {
@@ -776,6 +1008,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     stackedBoundsCache.set(node.id, bounds);
     return bounds;
   }
+
   function ground(node) {
     if (groundCache.has(node.id)) return groundCache.get(node.id);
     const g = { ext: Math.max(1.45, reachOf(node)), n: 6 };
@@ -815,26 +1048,15 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     ctx.setLineDash([]);
   }
 
-  const labelFont = (big) => `500 ${big ? (small ? 12 : 13.5) : (small ? 11 : 12)}px ${FONT}`;
-  const labelWidths = new Map();
-  function measureLabel(text, big) {
-    const key = (big ? "1:" : "0:") + text;
-    let w = labelWidths.get(key);
-    if (w == null) {
-      ctx.font = labelFont(big);
-      w = ctx.measureText(text).width;
-      if (labelWidths.size > 512) labelWidths.clear();
-      labelWidths.set(key, w);
-    }
-    return w;
-  }
-  // Labels sit to the right of their cross; any that would collide are moved down, top to bottom, until clear.
-  function placeLabels(items, notes) {
+  const labelFont = (big) => `${big || labelStyle === "glow" ? 500 : 400} ${big ? (small ? 12 : 13.5) : (small ? 11 : 12)}px ${FONT}`;
+  on(document.fonts, "loadingdone", () => { fits.clear(); });
+  function placeLabels(items, notes, inPlant) {
     const placed = [];
-    const edge = stacked ? W - 8 : notes ? reader.offsetLeft - 12 : reading() ? W * 0.44 - 16 : W - 8;
+    const edge = stacked ? W - 8 : notes ? reader.offsetLeft - 12 : inPlant ? W * 0.44 - 16 : W - 8;
     for (const it of [...items].sort((a, b) => a.y - b.y)) {
       const h = it.big ? 17 : 16;
-      const width = measureLabel(lower(it.n.title), it.big);
+      ctx.font = labelFont(it.big);
+      const width = ctx.measureText(lower(it.n.title)).width;
       it.w = Math.min(width, edge - 8);
       it.maxWidth = it.w < width ? it.w : undefined;
       const right = it.x + 12, left = it.x - 12 - it.w;
@@ -854,12 +1076,12 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       placed.push([x0, ly - h / 2, x1, ly + h / 2]);
     }
   }
-  function cross({ x, y, n, big, lx, ly, w, maxWidth }, hot) {
+  function cross({ x, y, n, big, lx, ly, w, maxWidth }, hot, bare) {
     const arm = hot ? 8 : 6, th = pal();
     ctx.strokeStyle = th.red; ctx.lineWidth = 1.45;
     ctx.beginPath(); ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y); ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm); ctx.stroke();
     const label = lower(n.title);
-    if (!label) return;
+    if (!label || bare) return;
     if (Math.abs(ly - y) > 1) {
       ctx.lineWidth = 0.8; ctx.strokeStyle = th.redLine;
       const side = x <= lx ? 1 : x >= lx + w ? -1 : 0;
@@ -871,11 +1093,16 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     }
     ctx.font = labelFont(big); ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.save();
-    if (dark) {
-      ctx.shadowColor = "rgba(225,225,255,0.35)";
+    if (labelStyle === "outline") {
+      ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = th.labelHalo;
+      if (maxWidth === undefined) ctx.strokeText(label, lx, ly);
+      else ctx.strokeText(label, lx, ly, maxWidth);
+    }
+    if (labelStyle === "glow" && dark) {
+      ctx.shadowColor = LABEL_GLOW;
       ctx.shadowBlur = 5 * DPR;
     }
-    ctx.fillStyle = hot ? th.labelHot : (dark ? "#e4e4ee" : "#242c29");
+    ctx.fillStyle = hot ? th.labelHot : labelInk(th);
     if (maxWidth === undefined) ctx.fillText(label, lx, ly);
     else ctx.fillText(label, lx, ly, maxWidth);
     ctx.restore();
@@ -888,6 +1115,42 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   let bucketBufs = Array.from({ length: WIRE_BUCKETS }, () => new Float32Array(256 * SEG_FLOATS));
   const bucketCounts = new Int32Array(WIRE_BUCKETS);
   const segScratch = new Float32Array(SEG_FLOATS);
+  const segmentViews = Array.from({ length: SEG_FLOATS + 1 }, (_, len) => segScratch.subarray(0, len));
+  const wireErrors = new WeakMap();
+
+  // Orthographic projection can only shrink the 3D error before the screen scale is applied.
+  function pointErrors(P) {
+    if (wireErrors.has(P)) return wireErrors.get(P);
+    const errors = new Float32Array(P.k * L);
+    function split(a, b, limit) {
+      if (b <= a + 1) return;
+      const mid = (a + b) >> 1;
+      let worst = 0;
+      for (let i = a + 1; i < b; i++) {
+        const t = (i - a) / (b - a);
+        let dist = 0;
+        for (let axis = 0; axis < 3; axis++) {
+          const start = P[3 * a + axis];
+          const delta = P[3 * i + axis] - start - t * (P[3 * b + axis] - start);
+          dist += delta * delta;
+        }
+        worst = Math.max(worst, dist);
+      }
+      errors[mid] = Math.min(limit, worst);
+      split(a, mid, errors[mid]);
+      split(mid, b, errors[mid]);
+    }
+    for (let start = 0; start < errors.length; start += L) {
+      for (let a = start; a < start + L; a += SEG_LEN) {
+        const b = Math.min(a + SEG_LEN, start + L - 1);
+        errors[a] = errors[b] = Infinity;
+        split(a, b, Infinity);
+      }
+    }
+    wireErrors.set(P, errors);
+    return errors;
+  }
+
   function pushBucket(b, len) {
     const off = bucketCounts[b];
     let buf = bucketBufs[b];
@@ -897,32 +1160,32 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       bucketBufs[b] = buf = next;
     }
     buf[off] = len;
-    buf.set(segScratch.subarray(0, len), off + 1);
+    buf.set(segmentViews[len], off + 1);
     bucketCounts[b] = off + len + 1;
   }
 
   function draw(now) {
     if (paused) { raf = 0; return; }
-    const interactive = Boolean(drag || view.outer || view.fade || lay.moving || fauna.length);
-    if (!interactive && lastDraw && now - lastDraw < 32) {
-      raf = requestAnimationFrame(draw);
-      return;
-    }
     const dtScale = lastDraw ? Math.min(3, (now - lastDraw) / 16.667) : 1;
     lastDraw = now;
-    view.step(now, reduce);
-    const notes = notesLayout();
-    const tg = layoutTarget(notes), k = lay.set ? 0.12 : 1;
+    const dt = dtScale * 0.016667;
+    view.step(Math.min(0.034, dt));
+    if (arriving && view.left < 0.13) annotate();
+    const notes = notesLayout(), fit = reading() ? fitOf(view.node) : null;
+    moveLayout(notes, Math.min(0.034, dt));
     // a garden always turns; an open plant first settles at its best angle, then turns, holding still
     // while the pointer is on it, a creature is caught, or you are typing
-    if (tg === fit && !drag && !fit.spin) {
-      view.yaw += reduce ? fit.yaw - view.yaw : (fit.yaw - view.yaw) * Math.min(1, 0.1 * dtScale);
-      if (!reduce && Math.abs(fit.yaw - view.yaw) < 0.01) fit.spin = true;
-    }
-    if (!drag && !reduce && !caught && !creatureHeld && (!reading() ? !hover : tg === fit && fit.spin && !hover && !typing() && !view.dir)) view.yaw += 0.0012 * dtScale;
-    lay.moving = Math.abs(tg.cx - lay.cx) > 2 || Math.abs(tg.S - lay.S) > 0.01 * tg.S; lay.cx += (tg.cx - lay.cx) * k; lay.cy += (tg.cy - lay.cy) * k; lay.S += (tg.S - lay.S) * k; lay.set = true;
+    if (fit && !drag && !fit.spin) {
+      const [away, speed] = reduce ? [0, 0] : settle(view.yaw - fit.yaw, lay.turn, view.path ? view.rate : 7.4, Math.min(0.034, dt));
+      view.yaw = fit.yaw + away; lay.turn = speed;
+      if (!reduce && !view.path && Math.abs(away) < 0.002) { fit.spin = true; lay.idle = 0; }
+    } else lay.turn = 0;
+    const turning = !drag && !reduce && !caught && !creatureHeld && !hover && (!fit || (fit.spin && !typing()));
+    lay.idle = turning ? Math.min(1, lay.idle + 0.02 * dtScale) : 0;
+    view.yaw += 0.0012 * dtScale * lay.idle;
     const project = projector(view, lay.cx, lay.cy, lay.S);
-    const layers = view.layers(now), settled = !view.outer && !view.fade;
+    const layers = view.layers(now), settled = !view.path && !view.fade;
+    const front = view.path && view.u > 0.45 ? 1 : 0; // the layer that hover and clicks act on
 
     const th = pal();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -931,60 +1194,68 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       lay.previewCut = stackedCut();
       lay.previewFade = 1;
     } else {
-      lay.previewFade = stacked && !reading() ? lay.previewFade * (1 - k) : 0;
+      lay.previewFade = stacked && !reading() ? lay.previewFade * (reduce ? 0 : 0.88) : 0;
     }
+    lay.dim += ((notes ? 1 : 0) - lay.dim) * (reduce ? 1 : Math.min(1, 0.15 * dtScale));
     for (const ly of layers) if (ly.alpha > 0.01) {
-      floor(project, ly, (reading() && settled) || notes ? 0.45 : 1 - lay.previewFade * 0.55);
+      floor(project, ly, 1 - 0.55 * Math.max(lay.dim, lay.previewFade, isGarden(ly.node) ? 0 : 1));
       for (const pl of scene(ly.node).plots) plot(project, ly, pl);
     }
     // Fade the ground before it reaches the reader.
-    if (reading()) {
+    const open = (ly) => (isGarden(ly.node) ? 0 : 1), shade = view.path ? open(layers[0]) + (open(layers[1]) - open(layers[0])) * ramp(0.1, 0.8, view.u) : open(layers[0]);
+    if (shade > 0.01) {
       const cut = stacked ? H * 0.42 - 8 : W * 0.44 - 24;
       const fade = stacked ? ctx.createLinearGradient(0, cut - 40, 0, cut) : ctx.createLinearGradient(cut - 60, 0, cut, 0);
       fade.addColorStop(0, th.bgFade0); fade.addColorStop(1, th.bg);
-      ctx.fillStyle = fade;
+      ctx.fillStyle = fade; ctx.globalAlpha = shade;
       if (stacked) ctx.fillRect(0, cut - 40, W, H - cut + 40); else ctx.fillRect(cut - 60, 0, W - cut + 60, H);
+      ctx.globalAlpha = 1;
     }
 
     wctx.lineJoin = "round"; wctx.lineCap = "round";
-    const groups = new Map(); // bounding boxes of each top-level concept, for labels and taps
+    for (const [n, h] of heat) if (n !== hover && h < 0.02) heat.delete(n); else heat.set(n, h + ((n === hover ? 1 : 0) - h) * (reduce ? 1 : Math.min(1, 0.3 * dtScale)));
+    if (hover && !heat.has(hover)) heat.set(hover, reduce ? 1 : 0.3);
+    // Opening a plant from its garden: it is one plant in both layers, drawn once.
+    const shared = view.path && isGarden(view.outer) && !isGarden(view.inner) ? view.inner : null;
     for (const ly of layers) {
-      if (ly.alpha < 0.01) continue;
+      const groups = ly.groups = new Map(); // bounding boxes of each top-level concept, for labels and taps
       for (const pl of scene(ly.node).plants) {
-        const P = live(figure(pl.node), now), s = pl.s * ly.scale;
+        if (pl.node === shared && ly.node !== shared && !pl.nested) continue;
+        const [grown, strength] = growth(pl, ly);
+        if (strength < 0.01 && !(pl.crosses && glides.some((g) => !g.to))) continue;
+        const shape = figure(pl.node), P = live(shape, now), s = pl.s * ly.scale;
         const ox = pl.pos[0] * ly.scale + ly.off[0], oy = pl.pos[1] * ly.scale + ly.off[1], oz = pl.pos[2] * ly.scale + ly.off[2];
-        const lit = settled && hover === pl.top && !pl.crosses;
+        const lit = pl.crosses ? 0 : heat.get(pl.top) || 0;
         const base = pl.nested ? 0.8 : 1;
+        const order = grown < 1 ? starts(shape) : null;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        wctx.lineWidth = lit ? 1.2 : pl.nested ? 0.75 : 0.9;
-        if (lit) {
-          wctx.beginPath();
-          for (let k = 0; k < P.k; k++) {
-            const baseIdx = k * L;
-            for (let i = 0; i < L; i++) {
-              const idx = (baseIdx + i) * 3;
-              project(P[idx] * s + ox, P[idx + 1] * s + oy, P[idx + 2] * s + oz, tmp);
-              if (i === 0) wctx.moveTo(tmp[0], tmp[1]); else wctx.lineTo(tmp[0], tmp[1]);
-              if (tmp[0] < x0) x0 = tmp[0]; if (tmp[0] > x1) x1 = tmp[0]; if (tmp[1] < y0) y0 = tmp[1]; if (tmp[1] > y1) y1 = tmp[1];
-            }
-          }
-          wctx.strokeStyle = `rgba(${th.wire},${(ly.alpha * base * th.wireLit).toFixed(3)})`;
-          wctx.stroke();
-        } else {
+        const plain = pl.nested ? 0.75 : 0.9;
+        wctx.lineWidth = plain + (1.2 - plain) * lit;
+        {
           bucketCounts.fill(0);
-          const invScale = 1 / Math.max(0.2, s);
+          const errors = P === shape ? pointErrors(P) : null;
+          const toleranceSq = (0.2 / (s * lay.S)) ** 2;
+          const invScale = 1 / Math.max(0.2, s), middle = project(ox, oy, oz, tmp)[2];
           for (let k = 0; k < P.k; k++) for (let seg = 0; seg < 4; seg++) {
             const i0 = k * L + seg * SEG_LEN, i1 = Math.min(k * L + L - 1, i0 + SEG_LEN);
+            let from = i0, to = i1;
+            if (order) {
+              const part = Math.round(clamp01((grown * (1 + STRAND_TIME) - order.at[k]) / STRAND_TIME) * (L - 1));
+              if (order.flip[k]) from = Math.max(i0, k * L + L - 1 - part); else to = Math.min(i1, k * L + part);
+            }
             let zsum = 0, sp = 0;
             for (let i = i0; i <= i1; i++) {
               project(P[i * 3] * s + ox, P[i * 3 + 1] * s + oy, P[i * 3 + 2] * s + oz, tmp);
-              segScratch[sp++] = tmp[0];
-              segScratch[sp++] = tmp[1];
+              if (i >= from && i <= to && (!errors || errors[i] >= toleranceSq || i === from || i === to)) {
+                segScratch[sp++] = tmp[0];
+                segScratch[sp++] = tmp[1];
+              }
               zsum += tmp[2];
               if (tmp[0] < x0) x0 = tmp[0]; if (tmp[0] > x1) x1 = tmp[0]; if (tmp[1] < y0) y0 = tmp[1]; if (tmp[1] > y1) y1 = tmp[1];
             }
-            const z = (zsum / (i1 - i0 + 1) - oz) * invScale;
-            const normZ = Math.max(-1, Math.min(1, -z));
+            if (from >= to) continue;
+            const z = (zsum / (i1 - i0 + 1) - middle) * invScale;
+            const normZ = Math.max(-1, Math.min(1, z));
             const bucket = Math.min(WIRE_BUCKETS - 1, Math.max(0, Math.floor(((normZ + 1) * 0.5) * WIRE_BUCKETS)));
             pushBucket(bucket, sp);
           }
@@ -1000,23 +1271,25 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
               for (let p = 2; p < len; p += 2) wctx.lineTo(buf[pos + p], buf[pos + p + 1]);
               pos += len;
             }
-            wctx.strokeStyle = `rgba(${th.wire},${(ly.alpha * base * (th.wireBase + th.wireDepth * midZ)).toFixed(3)})`;
+            wctx.strokeStyle = `rgba(${th.wire},${(strength * base * (th.wireBase + th.wireDepth * midZ + (th.wireLit - th.wireBase - th.wireDepth * midZ) * lit)).toFixed(3)})`;
             wctx.stroke();
           }
         }
         if (P.dots && P.dots.length) {
           const dots = P.dots;
           const phase = reduce ? 0 : now * 0.0009;
-          const dotAlpha = ly.alpha * base * (lit ? th.wireLit : 0.78);
+          const dotAlpha = strength * base * (0.78 + (th.wireLit - 0.78) * lit);
           const scaleK = Math.max(0.45, Math.min(1.6, s * 0.85));
           const glows = [];
           wctx.fillStyle = `rgba(${th.wire},${dotAlpha.toFixed(3)})`;
           wctx.beginPath();
           for (let di = 0; di < dots.length; di += 5) {
             if (P.glow && dots[di + 3] <= 0.03) continue;
+            const out = order ? clamp01((grown * (1 + STRAND_TIME) - (dots[di + 1] - order.low) / order.span) / STRAND_TIME * 2 - 1) : 1;
+            if (!out) continue;
             const drift = reduce || P.glow ? 0 : Math.sin(phase + di * 0.37) * 0.012;
             project(dots[di] * s + ox, (dots[di + 1] + drift) * s + oy, dots[di + 2] * s + oz, tmp);
-            const r = Math.max(P.glow ? 0.3 : 0.75, dots[di + 3] * scaleK);
+            const r = Math.max(P.glow ? 0.3 : 0.75, dots[di + 3] * scaleK) * out;
             if (P.glow && P.glow[di / 5] > 0.02) glows.push(tmp[0], tmp[1], r, P.glow[di / 5]);
             wctx.moveTo(tmp[0] + r, tmp[1]);
             wctx.arc(tmp[0], tmp[1], r, 0, Math.PI * 2);
@@ -1024,28 +1297,29 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
           wctx.fill();
           for (let gi = 0; gi < glows.length; gi += 4) {
             const [gx, gy, r, k] = glows.slice(gi, gi + 4), halo = r * 5 + 3, g = wctx.createRadialGradient(gx, gy, 0, gx, gy, halo);
-            g.addColorStop(0, `rgba(${th.wire},${(0.4 * k * ly.alpha).toFixed(3)})`);
+            g.addColorStop(0, `rgba(${th.wire},${(0.4 * k * strength).toFixed(3)})`);
             g.addColorStop(1, `rgba(${th.wire},0)`);
             wctx.fillStyle = g;
             wctx.fillRect(gx - halo, gy - halo, 2 * halo, 2 * halo);
           }
         }
-        if (ly === layers[layers.length - 1] || layers.length === 1) {
-          const g = groups.get(pl.top) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, pl: null, s, ox, oy, oz };
-          g.x0 = Math.min(g.x0, x0); g.y0 = Math.min(g.y0, y0); g.x1 = Math.max(g.x1, x1); g.y1 = Math.max(g.y1, y1);
-          if (!pl.nested && pl.node === pl.top) Object.assign(g, { pl, s, ox, oy, oz });
-          groups.set(pl.top, g);
-        }
+        const g = groups.get(pl.top) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, pl: null, s, ox, oy, oz };
+        g.x0 = Math.min(g.x0, x0); g.y0 = Math.min(g.y0, y0); g.x1 = Math.max(g.x1, x1); g.y1 = Math.max(g.y1, y1);
+        if (!pl.nested && pl.node === pl.top) Object.assign(g, { pl, s, ox, oy, oz });
+        groups.set(pl.top, g);
+        if (pl.node === shared && ly.node === shared) layers[0].groups.set(shared, { ...g, pl: scene(view.outer).plants.find((p) => p.node === shared && !p.nested) });
       }
     }
-    lastGroups = groups;
-    drawFauna(now, layers[layers.length - 1], project, settled);
+    const main = layers[layers.length > 1 && layers[1].node === view.node ? 1 : 0];
+    lastGroups = main.groups;
+    drawFauna(now, main, project, settled);
 
     // Red crosses: one per plant or plot in a garden; on a single plant, one per concept inside it.
-    targets = [];
+    targets = []; drawn = [];
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layers.forEach((ly, layer) => {
     const items = [];
-    if (settled) for (const [top, g] of groups) {
+    if (ly.labels > 0.01 || layer === front || glides.some((g) => !g.to)) for (const [top, g] of ly.groups) {
       if (g.pl && g.pl.crosses) {
         const P = figure(top), A = anchors(top);
         for (const c of top.children) {
@@ -1060,11 +1334,18 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
         items.push({ n: top, x, y, big: true, box: g });
       }
     }
-    placeLabels(items, notes);
+    placeLabels(items, notes, !isGarden(ly.node));
+    // places only passed through on the way keep their labels hidden
+    if (view.path && ly.node !== view.path[0] && ly.node !== view.node) ly.labels *= Math.max(0, 1 - (now - setOff) / 150);
+    ctx.globalAlpha = ly.labels;
     for (const it of items) {
-      cross(it, hover === it.n);
-      targets.push({ n: it.n, x: it.x, y: it.y, r: small ? 30 : it.big ? 22 : 20, box: it.box, plant: it.plant, label: [it.lx - 4, it.ly - 12, it.lx + it.w + 4, it.ly + 12] });
+      it.alpha = ly.labels; drawn.push(it);
+      if (ly.labels > 0.01) cross(it, hover === it.n, glides.some((g) => !g.gone && g.n === it.n));
+      if (layer === front) targets.push({ n: it.n, x: it.x, y: it.y, r: small ? 30 : it.big ? 22 : 20, box: it.box, plant: it.plant, label: [it.lx - 4, it.ly - 12, it.lx + it.w + 4, it.ly + 12] });
     }
+    ctx.globalAlpha = 1;
+    });
+    drawGlides(now);
     if (lay.previewFade > 0.01) {
       const cut = lay.previewCut, fade = ctx.createLinearGradient(0, cut - 40, 0, cut);
       fade.addColorStop(0, th.bgFade0); fade.addColorStop(1, th.bg);
@@ -1077,7 +1358,6 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   }
 
   /* ---------------- fauna: creatures and connectors carry each connection between related concepts ---------------- */
-  // Each connection has its own carrier, the same every time: a bird, butterfly, dragonfly, bee, moth, firefly or a connector.
   // Connectors draw every mark in the garden's wire colour, keeping each mark's own transparency.
   const inked = (ctx, rgb) => new Proxy(ctx, {
     get: (target, key) => { const value = target[key]; return typeof value === "function" ? value.bind(target) : value; },
@@ -1090,8 +1370,31 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       return true;
     },
   });
-  const KINDS = ["bird", "butterfly", "dragonfly", "bee", "moth", "firefly"].flatMap((kind, i) => CONNECTORS[i] ? [kind, CONNECTORS[i]] : [kind]), CONNECTOR_SCALE = 1.8;
+// A connection is carried by something that belongs with the plants it joins: water beside sea life, bees and butterflies among flowers.
+  const HABITATS = [
+    { carriers: ["ebb-channel", "skipping", "process-braided-meltwater"], species: ["anemone", "creature-bell-jelly", "creature-kettle-crab", "creature-reef-loom", "creature-tide-ray", "mono-tufa-spring"] },
+    { carriers: ["dragonfly", "skipping", "process-braided-meltwater"], species: ["axolotl", "sporeFountain"] },
+    { carriers: ["butterfly", "bee", "bird"], species: ["artichoke", "chrysanthemum", "crownImperial", "dandelion", "foxglove", "hogweed", "lily", "passionflower", "sunflower"] },
+    { carriers: ["firefly", "moth"], species: ["creature-button-snail", "fern", "filter-fungus", "horsetail", "mushroom"] },
+    { carriers: ["bird", "moth"], species: [] },
+  ];
+  const habitat = (n) => { const i = HABITATS.findIndex((h) => h.species.includes(speciesOf(n))); return i < 0 ? HABITATS.length - 1 : i; };
+  // The plant a concept is seen as in this view: its own, or the one it sits inside.
+  function seenAs(id, ly) {
+    const sc = scene(ly.node);
+    for (let n = byId[id]; n && n !== ly.node; n = byId[n.parent]) if (sc.plants.some((pl) => pl.node === n)) return n;
+    return ly.node;
+  }
+  function carrier(a, b, ly) {
+    const ends = reading() ? [view.node] : [seenAs(a, ly), seenAs(b, ly)];
+    const { carriers } = HABITATS[Math.min(...ends.map(habitat))];
+    return carriers[hash([a, b].sort().join("|")) % carriers.length];
+  }
+  const waterConnectors = new Set(["ebb-channel", "process-braided-meltwater"]);
   let fauna = [], faunaNode = null, nextSpawn = 0, nextPair = 0;
+  // While one concept is open, a connection crosses at most once a minute.
+  const READING_PAUSE = 60000;
+  let nextReadingSpawn = 0;
 
   // Where a concept is on screen in the settled garden: its plant's crown, its leaf on a plant, or its plot.
   function spot(id, ly, project) {
@@ -1135,8 +1438,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     }
     if (!pairs.length) return;
     const [from, to, a, b] = pairs[nextPair++ % pairs.length];
-    const linkIndex = myLinks.findIndex(([source, target]) => source === a && target === b);
-    const kind = KINDS[(linkIndex < 0 ? hash([a, b].sort().join("|")) : linkIndex) % KINDS.length];
+    const kind = carrier(a, b, ly);
     const dur = CONNECTORS.includes(kind) ? connectorTiming(kind, [0, 0], [1, 0], 0).seconds * 1000 : 4200 + Math.random() * 2600;
     const source = reading() ? n : byId[a];
     creatureButton.setAttribute("aria-label", "Show connections: " + source.links.map(l => byId[l.id].title).join(", "));
@@ -1159,7 +1461,11 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     if (faunaNode !== view.node || !settled) { if (faunaNode !== view.node) { fauna = []; nextPair = 0; creatureHeld = false; release(); } faunaNode = view.node; nextSpawn = Math.max(nextSpawn, now + 1400); if (!settled) { creatureButton.hidden = true; return; } }
     const held = caught || ((creatureHeld || reduce) && fauna[0]);
     if (held) held.t0 += dt;
-    if (now > nextSpawn && !fauna.length) { spawn(now, ly, project); nextSpawn = now + 7000 + Math.random() * 8000; }
+    if (now > nextSpawn && !fauna.length && !(reading() && now < nextReadingSpawn)) {
+      spawn(now, ly, project);
+      nextSpawn = now + 7000 + Math.random() * 8000;
+      if (reading() && fauna.length) nextReadingSpawn = now + READING_PAUSE;
+    }
     fauna = fauna.filter((c) => now - c.t0 < c.dur);
     for (const c of fauna) {
       const A = c.from(ly, project), B = c.to(ly, project);
@@ -1167,7 +1473,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
       if (CONNECTORS.includes(c.kind)) {
         const time = reduce ? c.dur * 0.0006 : (now - c.t0) / 1000, thf = pal();
         const env = reduce || c === caught ? 1 : Math.max(0, Math.min(1, (now - c.t0) / 400, (c.t0 + c.dur - now) / 400));
-        const k = CONNECTOR_SCALE, a = [A[0] / k, A[1] / k], b = [B[0] / k, B[1] / k];
+        const k = waterConnectors.has(c.kind) ? 1.3 : 1.8, a = [A[0] / k, A[1] / k], b = [B[0] / k, B[1] / k];
         wctx.save(); wctx.globalAlpha = env; wctx.scale(k, k);
         drawConnector(inked(wctx, thf.wire), c.kind, a, b, time, { fauna: thf.wire, wake: thf.wire });
         wctx.restore();
@@ -1311,7 +1617,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   });
 
   /* ---------------- input ---------------- */
-  let hover = null, drag = null;
+  let hover = null, drag = null, tapped = { x: 0, y: 0, t: -1e9 };
   const pick = (x, y) => {
     if (stackedPreview() && y >= stackedCut()) return null;
     let best = null, bd = Infinity;
@@ -1344,37 +1650,40 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   on(cv, "pointercancel", () => { drag = null; });
   on(cv, "pointerup", (e) => {
     const moved = drag?.moved ?? 0; drag = null;
-    if (moved >= 5 && fit && fit.node === view.node) fit.spin = true; // keep the user's angle and turn on from there
+    if (moved >= 5 && reading()) fitOf(view.node).spin = true; // keep the user's angle and turn on from there
     if (moved < 5) {
+      if (now() - tapped.t < 350 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 10) return; // the second half of a double click
       const c = creatureAt(e.clientX, e.clientY);
       if (c) return c === caught ? release() : catchCreature(c);
       const n = pick(e.clientX, e.clientY);
       if (!n) closeNotes();
       if (caught) release();
-      else if (n) go(n);
+      else if (n) { tapped = { x: e.clientX, y: e.clientY, t: now() }; go(n, [e.clientX, e.clientY]); }
     }
   });
 
   on(window, "resize", resize);
+  if (camera && byId[camera.id]) view.set(byId[camera.id]);
   resize(); annotate();
-  const start = byId[location.hash.slice(1)];
+  const start = !camera && byId[location.hash.slice(1)];
   if (start && start !== root) {
     const chain = []; for (let p = start; p && p !== root; p = byId[p.parent]) chain.unshift(p);
     chain.forEach((n, i) => setTimeout(() => go(n), 700 + i * 1300));
   }
-  const setPaused = () => {
-    const want = document.hidden;
+  const setPaused = (next) => {
+    const want = Boolean(next) || document.hidden;
     if (want === paused) return;
     paused = want;
     if (paused) {
       cancelAnimationFrame(raf);
       raf = 0;
     } else if (!raf && !signal.aborted) {
-      lastFrame = 0;
+      lastDraw = lastFrame = 0;
       raf = requestAnimationFrame(draw);
     }
   };
-  on(document, "visibilitychange", setPaused);
+  let externalPause = false;
+  on(document, "visibilitychange", () => setPaused(externalPause));
   if (!document.hidden) raf = requestAnimationFrame(draw);
 
   const stop = () => {
@@ -1384,5 +1693,9 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
     raf = 0;
     for (const id of timers) clearTimeout(id);
   };
-  return stop;
+  return Object.assign(stop, {
+    camera: () => ({ id: view.node.id, yaw: view.yaw }),
+    find: openFind,
+    setPaused: (value) => { externalPause = Boolean(value); setPaused(externalPause); },
+  });
 }
