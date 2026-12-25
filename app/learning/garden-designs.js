@@ -459,7 +459,7 @@ const NEW = {},
     { sin, cos, PI, exp, sqrt, hypot, abs, min, max, atan2, floor } = Math;
 
   // Roots leave the trunk along its own ribs, dive and snake outward.
-  function roots(F, T, n, reach, { ribs = 4, h = 0.16, seed = 0, w = 0.42 } = {}) {
+  function roots(F, T, n, reach, { ribs = 4, h = 0.16, seed = 0, w = 0.42, from } = {}) {
     F.on(-1, () => {
       for (let i = 0; i < n; i++) {
         const a = seed + (i * TAU) / n + 0.3 * sin(5 * i + seed),
@@ -469,13 +469,13 @@ const NEW = {},
           c = T.f(0),
           at = (d, y, k = 0) => add(c, polar(a + k, d, y));
         const f = spline([
-          at(R * 0.55, h * 1.5),
+          from ? from(a) : at(R * 0.55, h * 1.5),
           at(R * 1.15, h * 0.62, s * 0.2),
           at(R + l * 0.35, 0.045, s * 0.8),
           at(R + l * 0.68, 0.03 + 0.02 * sin(4 * i), s * 1.5),
           at(R + l, 0.006, s * 1.1),
         ]);
-        F.tube(f, (t) => R * w * (1 - t) ** 1.25 + 0.004, ribs);
+        F.tube(f, (t) => (R * w * (1 - t) ** 1.25 + 0.004) * (from ? min(1, 0.05 + 5 * t) : 1), ribs);
         if (i % 2 === 0) {
           const q = f(0.5),
             b = a + (i % 4 ? 0.75 : -0.7);
@@ -557,31 +557,32 @@ const NEW = {},
         ]),
       };
     });
+    // Each grain line belongs to the trunk below and to one spire above, and passes between them smoothly.
+    // Whole numbers of i are the drawn lines; anything between them lies on the bark. r = 0 gives the middle of the wood.
+    const grain = (i, t, r = 1) => {
+      const j = floor((i * spires) / ribs),
+        n = ribs / spires,
+        a = (i * TAU) / ribs + twist * t,
+        b = ((i - j * n) / n) * TAU + j,
+        tip = tips[j],
+        sF = (tip.G ||= frames(tip.f, 24)),
+        s0 = tip.s,
+        on = smooth(s0 - 0.24, s0 + 0.16, t),
+        [u, v] = Fr(min(1, t)),
+        k = r * rad(t) * lump(a, t),
+        c = axis(min(t, s0 + 0.1)),
+        A = combo(c, u, k * cos(a), v, k * sin(a));
+      A[1] = mix(c[1], A[1], smooth(0, 0.2, t));
+      if (on <= 0) return A;
+      const m = clamp((t - s0 + 0.12) / (1.12 - s0)),
+        [U, V] = sF(m),
+        rr = r * (((W * 0.5 * (1 - m) ** 0.8) / sqrt(spires)) * 1.5 + 0.004);
+      return lerp(A, combo(tip.f(m), U, rr * cos(b + 2 * m), V, rr * sin(b + 2 * m)), on);
+    };
     F.on(T.b, () => {
-      // Each grain line belongs to the trunk below and to one spire above, and passes between them smoothly.
       for (let i = 0; i < ribs; i++) {
-        const a0 = (i * TAU) / ribs,
-          j = floor((i * spires) / ribs),
-          n = ribs / spires,
-          b0 = ((i - j * n) / n) * TAU + j,
-          tip = tips[j],
-          sF = (tip.G ||= frames(tip.f, 24)),
-          end = 0.8 + 0.2 * frac(i * 0.618);
-        F.strand((q) => {
-          const t = q * end,
-            a = a0 + twist * t,
-            s0 = tip.s,
-            on = smooth(s0 - 0.24, s0 + 0.16, t),
-            [u, v] = Fr(min(1, t)),
-            k = rad(t) * lump(a, t),
-            A = combo(axis(min(t, s0 + 0.1)), u, k * cos(a), v, k * sin(a));
-          if (on <= 0) return A;
-          const m = clamp((t - s0 + 0.12) / (1.12 - s0)),
-            [U, V] = sF(m),
-            rr = ((W * 0.5 * (1 - m) ** 0.8) / sqrt(spires)) * 1.5 + 0.004,
-            B = combo(tip.f(m), U, rr * cos(b0 + 2 * m), V, rr * sin(b0 + 2 * m));
-          return lerp(A, B, on);
-        });
+        const end = level ? 0.8 + 0.2 * frac(i * 0.618) : 1;
+        F.strand((q) => grain(i, q * end));
       }
       if (level > 1)
         for (const [t0, a0, w, h] of [
@@ -600,18 +601,18 @@ const NEW = {},
       if (level > 1)
         for (let i = 0; i < 5 * level; i++) {
           const t0 = 0.1 + 0.5 * frac(i * 0.618),
-            a0 = i * GOLD,
+            line = floor(frac(i * 0.382) * ribs) + 0.4,
             l = 0.1 + 0.06 * sin(i);
-          F.strand((s) => {
-            const t = t0 + l * s,
-              a = a0 + twist * t + 0.12 * sin(PI * s),
-              [u, v] = Fr(t),
-              k = rad(t) * lump(a, t);
-            return combo(axis(t), u, k * cos(a), v, k * sin(a));
-          });
+          F.strand((s) => grain(line + 0.4 * sin(PI * s), t0 + l * s));
         }
     });
-    roots(F, T, [4, 5, 7, 8][level], [0.2, 0.5, 0.85, 1.1][level], { ribs: [3, 4, 5, 5][level], h: W * 1.05, seed: 0.6, w: 0.4 });
+    // A sparse trunk shows where a root starts, so there each one leaves from a grain line.
+    const foot = (a) => {
+      const c = grain(0, 0.13, 0),
+        d = polar(a, 1);
+      return Array.from({ length: ribs }, (_, i) => grain(i, 0.13)).reduce((p, q) => (dot(sub(q, c), d) > dot(sub(p, c), d) ? q : p));
+    };
+    roots(F, T, [4, 5, 7, 8][level], [0.2, 0.5, 0.85, 1.1][level], { ribs: [3, 4, 5, 5][level], h: W * 1.05, seed: 0.6, w: 0.4, from: level < 2 && foot });
     // Dead limbs: bare, forked, weathered.
     const dead = [
       [0.52, 2.9, 0.5, 1.0],
@@ -648,7 +649,9 @@ const NEW = {},
       }
       shoot(F, a, 0.97, { angle: 0.08, length: 0.34, lift: 0.4, dense: 3 });
     }
-    if (!level) for (let i = 0; i < 5; i++) shoot(F, T, 0.4 + 0.13 * i, { roll: i * GOLD, angle: 0.8, length: 0.2, lift: 0.7 });
+    const wood = (t) => grain(0, t, 0),
+      young = { f: wood, F: frames(wood), r: (t) => len(sub(grain(0, t), wood(t))), b: T.b };
+    if (!level) for (let i = 0; i < 5; i++) shoot(F, young, 0.4 + 0.13 * i, { roll: i * GOLD, angle: 0.8, length: 0.2, lift: 0.7 });
     if (!level) shoot(F, { f: tips[0].f, F: frames(tips[0].f), r: () => 0.01, b: T.b }, 0.96, { angle: 0.02, length: 0.26, lift: 0.2, dense: 4 });
     if (level > 1)
       F.stones([
@@ -1747,7 +1750,8 @@ const NEW = {},
           back: 0.05,
           flex: 0.13,
         });
-      const globe = (P, c, Rr, H, tiers, n0) =>
+      // base is the width of the stalk below; top is where the florets start, from the middle out to r0.
+      const globe = (P, c, Rr, H, tiers, n0, base, [top, r0, dip]) =>
         F.on(P, () => {
           for (let m = 0; m < tiers; m++) {
             const n = n0 - m,
@@ -1770,11 +1774,21 @@ const NEW = {},
               };
               sheet(F, at, m < tiers - 1 ? [0] : [], fx);
               F.line(at(1, 0), add(at(1, 0), polar(a, 0.03 * Rr, 0.06 * Rr)), fx);
+              if (!m) F.strand(quad(add(c, polar(a, base, -0.04 * Rr)), add(c, polar(a, 0.2 * Rr, -0.05 * Rr)), at(0, 0)));
+              if (m === tiers - 1) {
+                const rim = at(0.62, 0),
+                  reach = hypot(rim[0] - c[0], rim[2] - c[2]),
+                  bed = (r) => c[1] + top - dip * (r / r0) ** 2;
+                F.strand((s) => {
+                  const p = lerp([c[0], 0, c[2]], [rim[0], 0, rim[2]], s);
+                  return [p[0], bed(reach * s) + (rim[1] - bed(reach)) * s ** 4, p[2]];
+                });
+              }
             }
           }
         });
       const c = add(T.f(1), [0, -0.03, 0]);
-      globe(T.b, c, 0.62, 1.05, 6, 13);
+      globe(T.b, c, 0.62, 1.05, 6, 13, 0.076, [0.96, 0.33, 0.07]);
       const crown = add(c, [0, 0.92, 0]),
         wave = (a, t, k) => add(polar(a, 0.09 * k * sin(1.5 * t - 3 * a)), polar(a + PI / 2, 0.07 * k * sin(1.15 * t - 2 * a + 1)));
       F.on(T.b, () => {
@@ -1816,7 +1830,7 @@ const NEW = {},
       ]) {
         const b = F.limb(T, u, { roll, angle: 0.85, length: l, lift: 0.75, w: 0.5, ribs: 4, flex: 0.08 }),
           q = b.f(1);
-        globe(b.b, add(q, [0, -0.01, 0]), 0.2, 0.36, 4, 9);
+        globe(b.b, add(q, [0, -0.01, 0]), 0.2, 0.36, 4, 9, b.r(1), [0.32, 0.05, 0]);
         F.on(b.b, () => {
           for (let i = 0; i < 14; i++) {
             const a = i * GOLD,
@@ -2154,12 +2168,13 @@ const NEW = {},
                 const w = (i ? 0.2 : 0.17) * sin(PI * (0.06 + 0.94 * t) ** 0.8) ** 0.75;
                 return O(a + ((k * w) / max(0.25, t)) * 0.85 * min(1, t * 3), t * (i ? 1.0 : 0.96), -0.02 - 0.05 * i + 0.1 * t * t - 0.1 * k * k * t + 0.02);
               };
-            sheet(F, at, [0], (p, t) => {
+            const fx = (p, t) => {
               const e = sub(p, c),
                 r = len(e) / S;
               return shifted(p, mul(ax, S * 0.05 * r * r * sin(0.7 * t + a)));
-            });
-            if (!i) F.strand((t) => O(a, 0.96 + 0.1 * t, 0.08 + 0.1 * t * t));
+            };
+            sheet(F, at, [0], fx);
+            if (!i) F.strand((t) => O(a, 0.96 + 0.1 * t, 0.1 + 0.1 * t * t), fx);
           }
           const N = 84;
           for (let j = 0; j < N; j++) {
@@ -2188,7 +2203,7 @@ const NEW = {},
             [0.21, 0.06],
           ])
             F.strand((s) => O(s * TAU, r * (1 + 0.06 * cos(24 * s * PI)), z));
-          for (let j = 0; j < 4; j++) F.strand((t) => O((j * PI) / 2, 0.035 * (1 - 0.3 * t), 0.08 + 0.4 * t));
+          for (let j = 0; j < 4; j++) F.strand((t) => O((j * PI) / 2, 0.035 * (1 - 0.3 * t) * min(1, 8 * t), 0.48 * t));
           for (let j = 0; j < 5; j++) {
             const a = (j * TAU) / 5,
               tip = O(a, 0.24, 0.34);
@@ -2353,16 +2368,16 @@ const NEW = {},
         [0.082, 0.078],
       ].slice(0, level ? 3 : 2))
         alive(F, dome(h, r));
-      if (level)
-        for (let j = 0; j < 6; j++) {
-          const a = (j * TAU) / 6;
-          alive(F, (u, t) => {
-            const [c, o, up, w] = at(t),
-              r = 0.125 * cos(u * 0.9),
-              h = -0.012 + 0.128 * sin(u * 0.9);
-            return combo(c, w, S * r * cos(a), up, S * r * sin(a) * 0.92, o, S * h);
-          });
-        }
+      const spokes = level ? 6 : 4;
+      for (let j = 0; j < spokes; j++) {
+        const a = (j * TAU) / spokes;
+        alive(F, (u, t) => {
+          const [c, o, up, w] = at(t),
+            r = 0.125 * cos(u * 1.12),
+            h = -0.012 + 0.128 * sin(u * 1.12);
+          return combo(c, w, S * r * cos(a), up, S * r * sin(a) * 0.92, o, S * h);
+        });
+      }
       const lid = (t) => {
         const c = frac(t / 7.3) * 7.3;
         return 1 - 0.9 * exp(-(((c - 3) / 0.11) ** 2));
@@ -2372,7 +2387,7 @@ const NEW = {},
           const [c, o, up, w] = at(t),
             a = u * TAU,
             look = 0.012 * sin(0.4 * t);
-          return combo(c, w, S * (0.055 * k * cos(a) + look), up, S * 0.021 * k * sin(a) * lid(t), o, S * 0.09);
+          return combo(c, w, S * (0.055 * k * cos(a) + look), up, S * 0.021 * k * sin(a) * lid(t), o, S * 0.103);
         });
       if (level > 1)
         alive(F, (u, t) => {
@@ -2601,8 +2616,8 @@ const NEW = {},
     const VS = [1, 0.7, 0.3, 0, -0.3, -0.7, -1],
       XS = PL.map((p) => p[0]);
     for (const q of [
-      [-0.42, 0.44],
-      [-0.8, 0.04, 0.72],
+      [-0.42, 0.44, 0.84],
+      [-0.8, 0.04, 0.84],
       [-0.8, -0.42, 0.04, 0.44, 0.72, 0.95],
       [-0.99, -0.8, -0.6, -0.42, -0.2, 0.04, 0.24, 0.44, 0.72, 0.95],
     ][level]) {
@@ -2649,7 +2664,9 @@ const NEW = {},
             return at([q[0], hT(q[0], q[2]) + 0.008, q[2]], t);
           });
     // Tapered, slightly bowed limb segment between two moving joints.
-    const seg = (A, B, r0, r1, n, { belly = 0.15, up = () => UP } = {}) => {
+    // At a bent joint both segments are cut along the same plane, so their ends meet.
+    const mitre = (a, b, c) => norm(add(norm(sub(b, a)), norm(sub(c, b)))),
+      seg = (A, B, r0, r1, n, { belly = 0.15, up = () => UP, from, to } = {}) => {
         for (let k = 0; k < n; k++)
           alive(F, (u, t) => {
             const a = A(t),
@@ -2658,8 +2675,14 @@ const NEW = {},
               w = norm(cross(d, up(t))),
               v = cross(w, d),
               g = (k * TAU) / n + 0.5,
-              r = S * mix(r0, r1, u) * (1 + belly * sin(PI * u)) * (0.72 + 0.28 * sin(PI * min(1, u * 1.0 + 0.0)) ** 0.5);
-            return combo(lerp(a, b, u), w, r * cos(g), v, r * 1.25 * sin(g));
+              // With only two or three lines to a segment, the ends draw in instead.
+              end = level > 1 ? 1 : (1 - 0.85 * exp(-14 * u)) * (1 - 0.85 * exp(-14 * (1 - u))),
+              r = S * mix(r0, r1, u) * (1 + belly * sin(PI * u)) * (0.72 + 0.28 * sin(PI * u) ** 0.5) * end,
+              p = combo(lerp(a, b, u), w, r * cos(g), v, r * 1.25 * sin(g));
+            if (level < 2) return p;
+            const off = sub(p, lerp(a, b, u)),
+              cut = (m, k) => (k * dot(off, m)) / dot(d, m);
+            return add(p, mul(d, -(from ? cut(mitre(from(t), a, b), exp(-9 * u)) : 0) - (to ? cut(mitre(a, b, to(t)), exp(-9 * (1 - u))) : 0)));
           });
       },
       knob = (A, r, axis) => {
@@ -2677,7 +2700,9 @@ const NEW = {},
     for (const z of [-1, 1])
       for (let j = 0; j < 4; j++) {
         const a = mix(0.92, 2.5, j / 3),
-          hip0 = [D * 0.62 * cos(a), -0.05, z * W * (0.78 - 0.12 * abs(j - 1.3) * 0.5)],
+          q0 = 0.62 * cos(a),
+          // The smallest crab has few shell lines, so its legs start on the rim.
+          hip0 = level ? [D * q0, -0.05, z * W * (0.78 - 0.12 * abs(j - 1.3) * 0.5)] : [D * q0, 0, z * W * (q0 < 0.04 ? mix(0.74, 0.92, (q0 + 0.42) / 0.46) : mix(0.92, 1.2, (q0 - 0.04) / 0.38))],
           reach = [0.64, 0.78, 0.8, 0.7][j],
           foot0 = [cos(a) * (reach * 0.82) + 0.02, 0, z * (W * 0.74 + reach * (0.62 + 0.22 * sin(a)))],
           ph = frac(j * 0.5 + (z > 0 ? 0.25 : 0) + j * 0.06),
@@ -2713,11 +2738,11 @@ const NEW = {},
             const [h, , , f] = rig(t);
             return norm([h[2] - f[2], 0, f[0] - h[0]]);
           };
-        seg(J(0), J(1), 0.062, 0.05, ribs, { belly: 0.25, up });
-        seg(J(1), J(2), 0.046, 0.034, ribs, { up });
-        seg(J(2), J(3), 0.034, 0.004, max(2, ribs - 1), { belly: 0.3, up });
-        knob(J(1), 0.056, (t) => sub(J(2)(t), J(0)(t)));
-        knob(J(2), 0.038, (t) => sub(J(3)(t), J(1)(t)));
+        seg(J(0), J(1), 0.062, 0.05, ribs, { belly: 0.25, up, to: J(2) });
+        seg(J(1), J(2), 0.05, 0.034, ribs, { up, from: J(0), to: J(3) });
+        seg(J(2), J(3), 0.034, 0.004, max(2, ribs - 1), { belly: 0.3, up, from: J(1) });
+        knob(J(1), 0.041, (t) => mitre(J(0)(t), J(1)(t), J(2)(t)));
+        knob(J(2), 0.028, (t) => mitre(J(1)(t), J(2)(t), J(3)(t)));
         if (level === 3)
           alive(F, (u, t) => {
             const [h, k] = rig(t);
@@ -2746,6 +2771,7 @@ const NEW = {},
         0.06,
         0.07,
         max(3, ribs),
+        { to: (t) => pose(t).wr },
       );
       seg(
         (t) => pose(t).el,
@@ -2753,18 +2779,23 @@ const NEW = {},
         0.068,
         0.056,
         max(3, ribs),
-        { belly: 0.35 },
+        { belly: 0.35, from: (t) => pose(t).sh, to: (t) => add(pose(t).wr, pose(t).d) },
       );
       knob(
         (t) => pose(t).el,
-        0.07,
-        (t) => sub(pose(t).wr, pose(t).sh),
+        0.056,
+        (t) => mitre(pose(t).sh, pose(t).el, pose(t).wr),
+      );
+      knob(
+        (t) => pose(t).wr,
+        0.044,
+        (t) => mitre(pose(t).el, pose(t).wr, add(pose(t).wr, pose(t).d)),
       );
       const pl = 0.29 * big,
         fl = 0.29 * big;
       const palm = (u, g, t) => {
         const q = pose(t),
-          r = mix(0.052, 0.095, smooth(0, 0.45, u)) * (1 - 0.12 * smooth(0.75, 1, u)) * big;
+          r = mix(level > 1 ? 0.042 : 0.014, 0.095, smooth(0, 0.45, u)) * (1 - 0.12 * smooth(0.75, 1, u)) * big;
         return combo(q.wr, q.d, S * pl * u, q.v, S * r * 1.2 * sin(g), q.s, S * r * 0.7 * cos(g));
       };
       for (let k = 0; k < n; k++) alive(F, (u, t) => palm(u, (k * TAU) / n, t));
@@ -2801,7 +2832,7 @@ const NEW = {},
       const e = once((t) => {
         const tw = 0.12 * sin(0.9 * t + 2 * z) + 0.1 * sin(2.3 * t + z),
           dn = 1 - 0.75 * exp(-(((frac(t / 9 + (z > 0 ? 0.02 : 0)) * 9 - 4) / 0.28) ** 2));
-        return [at([D * 0.84, 0.06, z * 0.13], t), at([D * 0.84 + 0.1 + 0.03 * tw, 0.08 + 0.25 * dn, z * (0.15 + 0.02 * tw)], t)];
+        return [at([D * 0.84, hT(D * 0.84, 0.13), z * 0.13], t), at([D * 0.84 + 0.1 + 0.03 * tw, 0.08 + 0.25 * dn, z * (0.15 + 0.02 * tw)], t)];
       });
       for (let k = 0; k < 3; k++)
         alive(F, (u, t) => {
@@ -2936,7 +2967,7 @@ const NEW = {},
             const g = u * TAU,
               s = 0.3 + 0.1 * k * sin(g),
               b = a + 0.42 * k * cos(g) * (1 - 0.3 * sin(g));
-            return add(bell(s, b, t), [0, -0.05, 0]);
+            return add(bell(s, b, t), [0, -0.02, 0]);
           });
         }
       for (let i = 0; i < 12; i++)
@@ -2994,10 +3025,17 @@ const NEW = {},
             );
           };
         alive(F, spine);
+        // The arms hang from the four pouches under the bell.
+        for (const z of [-1, 0, 1])
+          alive(F, (u, t) => {
+            const top = add(bell(0.4 - 0.05 * abs(z), a + 0.34 * z, t), [0, -0.02, 0]),
+              end = spine(0, t);
+            return quad(top, [mix(end[0], top[0], 0.3), mix(end[1], top[1], 0.45), mix(end[2], top[2], 0.3)], end)(u);
+          });
         for (const z of [-1, 1])
           for (const m of [1, 0.5])
             alive(F, (u, t) => {
-              const k = 0.13 * (1 - 0.75 * u) * sin(PI * min(1, 0.12 + u)) ** 0.5 * m;
+              const k = 0.13 * (1 - 0.75 * u) * sin(PI * min(1, 0.02 + 1.1 * u)) ** 0.5 * m;
               return add(
                 spine(u, t),
                 add(polar(a + PI / 2, z * k * (1 + 0.28 * sin(30 * u - 1.5 * t))), polar(a, 0.06 * m * sin(34 * u + z - 1.5 * t) * (1 - 0.6 * u))),
@@ -3210,6 +3248,15 @@ const NEW = {},
                 c = [x + lean, H, z + 0.3 * lean];
               return [mix(c[0], p[0], k), p[1] - 0.05 * (1 - k) * 2, mix(c[2], p[2], k)];
             });
+          for (let i = 0; i < 6; i++) {
+            const a = (i * TAU) / 6 + j,
+              p = at(1, a),
+              c = [x + lean, H, z + 0.3 * lean];
+            F.strand((s) => {
+              const k = 1 - 0.6 * s;
+              return [mix(c[0], p[0], k), p[1] - 0.05 * (1 - k) * 2, mix(c[2], p[2], k)];
+            });
+          }
           const nd = [26, 20, 14, 12, 9, 6, 5][j];
           for (let i = 0; i < nd; i++) {
             const a = (i % 5) * GOLD + j,
@@ -3348,7 +3395,7 @@ const NEW = {},
         [0, 0.36, 0.7, 1],
         [0, 0.3, 0.6, 0.82, 1],
       ][level])
-        alive(F, (q, t) => at(u, z * mix(u === 0 || u === 1 ? 0.1 : 0.2, 1, q), t, u > 0 && u < 1 ? 1 : 0));
+        alive(F, (q, t) => at(u, z * mix(u === 0 || u === 1 ? 0 : 0.2, 1, q), t, u > 0 && u < 1 ? 1 : 0));
       for (let i = 0; i < ribs; i++) {
         const v = 0.24 + 0.72 * (i / (ribs - 1)) ** 1.05;
         alive(F, (u, t) => at(u, z * v, t, 1));
@@ -3368,7 +3415,7 @@ const NEW = {},
             x += (cos(f) * u) / g;
             y += (sin(f) * u) / g;
           }
-          const b = k * 0.068 * (1 - 0.72 * u) * (0.75 + 0.5 * sin(PI * min(1, u * 1.3)));
+          const b = k * 0.068 * (1 - 0.72 * u) * (0.75 + 0.5 * sin(PI * min(1, u * 1.3))) * (level > 1 ? 1 : smooth(-0.02, 0.25, u));
           return put([c[0] - 0.02 + l * x, c[1] + m[1] * l * y + n[1] * b, c[2] + m[2] * l * y + n[2] * b], t);
         };
       for (const k of level > 1 ? [-1, 0, 1] : [-1, 1]) alive(F, (u, t) => hook(u, k, t));
@@ -3703,7 +3750,7 @@ const NEW = {},
           for (const m of [1, 0.55])
             F.strand((s) => {
               const y = s * 0.3,
-                k = sin(PI * (0.04 + 0.92 * s)) ** 0.8,
+                k = sin(PI * 0.96 * s) ** 0.8,
                 a = 2.6 * m * (1 - 0.5 * s);
               return add(T.f(1), [z * 0.06 * k * sin(a), y - 0.04 * k * m, 0.05 * k * (1 - cos(a))]);
             });
@@ -3949,7 +3996,7 @@ const NEW = {},
           const a = (i * TAU) / 13;
           F.strand((t) => O(a, mix(0.07, 0.62, t ** 0.7), mix(-0.24, -0.02, t ** 2)));
           if (level > 1) {
-            const g = petal(O, a + 0.2, 0.42, 0.07, 1.9, -0.5, 0.5, { z0: -0.08 });
+            const g = petal(O, a, 0.42, 0.07, 1.9, -0.5, 0.5, { z0: -0.131 });
             F.strand((s) => edge(g, s));
           }
         }
@@ -4051,7 +4098,7 @@ const NEW = {},
         [-0.028 * H, H * 0.62, -0.015 * H],
         [0.03, H, 0.02],
       ]),
-      (t) => [0.014, 0.022, 0.032, 0.036][level] * (1.05 - 0.45 * t),
+      (t) => [0.014, 0.022, 0.032, 0.036][level] * (1.05 - (level ? 0.45 : 0.9) * t),
       [3, 4, 5, 6][level],
       { flex: 0.025, twist: 1 },
     );
@@ -4113,7 +4160,8 @@ const NEW = {},
             const e = j < cuts - 1 ? cut(j + 1) : 1;
             for (const m of [0.3, 0.52, 0.74]) pts.push(rim(mix(s, e, m)));
           }
-          while (pts.length < 40) pts.push(rim(1 - 0.06 * max(0, 4 - (40 - pts.length)) * 0));
+          const drawn = pts.length;
+          while (pts.length < 40) pts.push(rim(cuts ? 1 : mix(0.24, 1, (pts.length - drawn + 1) / (40 - drawn))));
           const P = pts.slice(0, 39).concat([rim(1)]),
             pick = (s) => P[Math.round(s * 39)];
           put((s, r) => {
@@ -4178,7 +4226,7 @@ const NEW = {},
     const N = [0, 4, 6, 9][level];
     for (let i = 0; i < N; i++) {
       const q = i / (N - 1);
-      leaf(mix(0.12, 0.97, q), i * GOLD + 0.3, mix(0.5, 0.3, q) * [0, 0.62, 0.95, 1.1][level], mix(0.62, 0.4, q) * [0, 0.75, 1.05, 1.25][level], {
+      leaf(mix(level > 1 ? 0.12 : 0.3, 0.97, q), i * GOLD + 0.3, mix(0.5, 0.3, q) * [0, 0.62, 0.95, 1.1][level], mix(0.62, 0.4, q) * [0, 0.75, 1.05, 1.25][level], {
         cuts: level === 1 ? 2 + (i % 2) : i < N - 1 ? 5 : 4,
         holes: level === 2 ? 2 : 3,
         e0: mix(-0.25, 0.5, q),
@@ -4537,7 +4585,7 @@ const NEW = {},
     for (const h of level > 1 ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.5, 1]) alive(F, (u, t) => wall(u * TAU, h, t));
     const disc = (a, q, t) => {
       const p = wall(a, 1, t);
-      return [p[0] * q, p[1] + K * (0.03 - 0.07 * (1 - q) ** 2), p[2] * q];
+      return [p[0] * q, p[1] + K * (0.03 * (1 - q ** 8) - 0.07 * (1 - q) ** 2), p[2] * q];
     };
     for (let i = 0; i < ribs; i++) alive(F, (u, t) => disc((i * TAU) / ribs, mix(0.16, 1, u), t));
     alive(F, (u, t) => disc(u * TAU, 0.16 * (1 + 0.2 * cos(5 * u * TAU)), t));
@@ -4547,8 +4595,10 @@ const NEW = {},
         tilt = mix(0.12, 1.35, q ** 1.3),
         l = K * mix(0.62, 0.9, 0.5 + 0.5 * sin(3.1 * i)) * (1 - 0.12 * q),
         k = i * 1.3;
+      // Each arm stands on the nearest line of the disc.
+      const seat = (Math.round((a * ribs) / TAU) * TAU) / ribs;
       return (u, t) => {
-        const b = disc(a, 0.28 + 0.72 * q, t),
+        const b = disc(seat, 0.28 + 0.72 * q, t),
           lag = 0.62 * t - 2.6 * u - (0.9 * b[0]) / K - (0.5 * b[2]) / K,
           m = 14;
         let x = 0,
@@ -4572,7 +4622,7 @@ const NEW = {},
         a = i * GOLD,
         w = K * 0.026;
       if (level > 1)
-        for (const e of [-1, 1]) alive(F, (u, t) => add(f(u, t), polar(a + PI / 2, e * w * (1 - 0.55 * u) * (u > 0.96 ? 1 - (u - 0.96) / 0.04 : 1))));
+        for (const e of [-1, 1]) alive(F, (u, t) => add(f(u, t), polar(a + PI / 2, e * w * (1 - 0.55 * u) * min(1, 0.15 + 9 * u) * (u > 0.96 ? 1 - (u - 0.96) / 0.04 : 1))));
       else alive(F, f);
       if (level)
         F.dot([0, 0, 0], full ? 1.55 : 1.3, (p, t, u, o) => {

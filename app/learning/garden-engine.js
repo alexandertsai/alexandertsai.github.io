@@ -3054,7 +3054,7 @@ var ApprovedGallery = (() => {
       if (!level2) {
         cords(g, 2, .1);
         const stipe2 = spline([ [ 0, 0, 0 ], [ .02, .1, 0 ], [ 0, .2, .01 ] ]);
-        tube2(g, stipe2, t => .016 + .012 * Math.pow(1 - t, 3), 4, {
+        tube2(g, stipe2, t => (.016 + .012 * Math.pow(1 - t, 3)) * Math.sqrt(1 - t ** 10), 4, {
           twist: 1.2
         });
         g.site(shelf2(g, stipe2(1), .4, 1.7, .14, {
@@ -3067,7 +3067,7 @@ var ApprovedGallery = (() => {
       const k = level2 === 1 ? .72 : g.lite ? .86 : 1;
       cords(g, level2 === 1 ? 4 : 5, .2 * k + .05);
       const stipe = spline([ [ 0, 0, 0 ], [ .03, .15, .01 ], [ 0, .32, .02 ], [ -.05, .48, 0 ], [ -.03, .62, -.02 ] ].map(([x, y, z]) => [ x, y * k, z ]));
-      tube2(g, stipe, t => .03 + .035 * Math.pow(1 - t, 4) + .012 * t, 6, {
+      tube2(g, stipe, t => (.03 + .035 * Math.pow(1 - t, 4) + .012 * t) * Math.sqrt(1 - t ** 10), 6, {
         twist: 1.6
       });
       const A = shelf2(g, stipe(1), .5, 2.3, .46 * k, {
@@ -3082,10 +3082,13 @@ var ApprovedGallery = (() => {
         for (const id of [ A.rim, A.edges[2], A.edges[7] ]) g.site(id, .5);
         return;
       }
-      const fork = stipe(.78), PB = g.lite ? [ -.09, .74, -.1 ] : [ -.12, .83, -.12 ];
-      tube2(g, cubic(fork, add2(fork, [ -.03, .06, -.02 ]), add2(PB, [ .02, -.06, .02 ]), PB), t => .022 - .006 * t, 3, {
-        twist: .9
-      });
+      const PB = g.lite ? [ -.09, .74, -.1 ] : [ -.12, .83, -.12 ];
+      const side3 = frames(stipe);
+      for (let k = 0; k < 3; k++) {
+        const [u, v] = side3(.74), a = k * TAU3 / 3 + 1.6 * .74, from = add2(stipe(.74), add2(mul(u, .037 * Math.cos(a)), mul(v, .037 * Math.sin(a))));
+        const lean = around([ 0, 0, 0 ], UP, .03, k * TAU3 / 3);
+        g.curve(cubic(from, add2(from, [ -.03, .08, -.02 ]), add2(add2(PB, lean), [ .02, -.08, .02 ]), PB));
+      }
       const B = g.lite ? shelf2(g, PB, -.2, 1.7, .24, {
         rings: 4,
         radials: 7,
@@ -3150,10 +3153,13 @@ var ApprovedGallery = (() => {
     const axis2 = t => [ base2[0] + lean[0] * t * t, base2[1] + H * t, base2[2] + lean[1] * t * t ];
     const rad = (t, a) => r0 * (1 - .5 * t + .12 * Math.sin(t * 7 + seed2)) * (1 + .12 * Math.sin(5 * a + seed2 + 2 * t) + .09 * Math.sin(t * 19 + 3 * a + seed2) + .16 * Math.pow(Math.max(0, Math.sin(t * 29 + 2 * a + seed2 * 1.7)), 4));
     const at = (t, a, k = 1) => add2(axis2(t), [ k * rad(t, a) * Math.cos(a), 0, k * .88 * rad(t, a) * Math.sin(a) ]);
+    const ridges = [];
     for (let i = 0; i < ribs; i++) {
       const a = (i + .25 * noise(i, seed2)) * tau11 / ribs;
-      g.curve(t => at(t, a + .15 * Math.sin(t * 5 + i)));
+      ridges.push(t => a + .15 * Math.sin(t * 5 + i));
+      g.curve(t => at(t, ridges[i](t)));
     }
+    const ridge = (t, a) => ridges.map(f => f(t)).reduce((x, y) => Math.cos(y - a) > Math.cos(x - a) ? y : x);
     const rings2 = [];
     for (let j = 0; j < bands2; j++) {
       const t = .1 + .8 * Math.pow((j + .5) / bands2, .8);
@@ -3169,6 +3175,7 @@ var ApprovedGallery = (() => {
     }
     return {
       at: at,
+      ridge: ridge,
       axis: axis2,
       rim: rim,
       rings: rings2,
@@ -3178,7 +3185,7 @@ var ApprovedGallery = (() => {
   function nodules(g, T, n, t0, t1, seed2, size) {
     const ids2 = [];
     for (let i = 0; i < n; i++) {
-      const t = t0 + (t1 - t0) * noise(i, seed2), a = noise(i, seed2 + 1) * tau11, p2 = T.at(t, a, 1.02);
+      const t = t0 + (t1 - t0) * noise(i, seed2), a = T.ridge(t, noise(i, seed2 + 1) * tau11), p2 = T.at(t, a, 1.02);
       const out = [ Math.cos(a), 0, Math.sin(a) ], side2 = [ -Math.sin(a), 0, Math.cos(a) ], r = size * (.6 + .6 * noise(i, seed2 + 2));
       ids2.push(g.bow(sub(p2, mul(side2, r)), add2(p2, mul(out, r * 1.6)), add2(p2, mul(side2, r))));
       g.bow(sub(p2, [ 0, r, 0 ]), add2(p2, mul(out, r * 1.6)), add2(p2, [ 0, r, 0 ]));
@@ -4081,7 +4088,7 @@ var ApprovedGallery = (() => {
         const p2 = [ .05, .46, .03 ];
         g.bow([ 0, 0, 0 ], [ .07, .22, 0 ], p2);
         fan2(g, p2, .65, .11, .12);
-        fan2(g, [ .047, .27, .02 ], 2.8, .105, .105);
+        fan2(g, [ .0515, .27, .0107 ], 2.8, .105, .105);
         return;
       }
       const H = level2 === 2 ? 3.37 : 1.58, R = level2 === 2 ? .21 : .088;
@@ -4732,6 +4739,13 @@ function tidalLandmarkStages({strand: strand, TAU: TAU}) {
       const a = i * TAU / arms + .3, out = [ cos(a), 0, sin(a) ], side = [ -sin(a), 0, cos(a) ];
       const spine = t => [ out[0] * R * (.08 + .16 * sin(PI * t)) + .05 * R * sin(5 * t + i), lift - .05 * R - armLength * t, out[2] * R * (.08 + .16 * sin(PI * t)) + .05 * R * cos(5 * t + i) ];
       strand(S, spine);
+      for (const s of detail === 2 ? [ -.4, .4 ] : [ 0 ]) {
+        const top = bell(a + s, detail === 2 ? .55 : .42), end = spine(0);
+        strand(S, t => {
+          const c = [ top[0] * .3, lift + .3 * H, top[2] * .3 ];
+          return top.map((v, k) => (1 - t) ** 2 * v + 2 * t * (1 - t) * c[k] + t * t * end[k]);
+        });
+      }
       if (detail === 2) for (const s of [ -1, 1 ]) strand(S, t => {
         const p = spine(t), w = R * .13 * sin(PI * min(1, t * 1.15)) * (1 + .45 * sin(26 * t + s));
         return [ p[0] + s * side[0] * w + out[0] * w * .4, p[1], p[2] + s * side[2] * w + out[2] * w * .4 ];
@@ -5248,6 +5262,7 @@ function botanicalModels({strand: strand, petal: petal, loop: loop, quad: quad, 
           anchors(group, A, strand(S, quad(at, add(at, mul(flat(a), r * .52)), add(at, add(mul(flat(a), r), [ 0, .11, 0 ])))), tip, i);
           for (let j = 0; j < 6; j++) {
             const b = a + j * TAU / 6, point = add(at, mul(flat(b), r * .48));
+            strand(S, quad(at, add(at, mul(flat(b), r * .26)), point));
             petal(S, point, norm(add(flat(b), [ 0, .42, 0 ])), sideOf(flat(b)), r * .78, r * .17);
           }
         });
@@ -5481,21 +5496,19 @@ function specimenModels({strand: strand, petal: petal, loop: loop, quad: quad, f
     passionflower(S, kids, rng, A, D, lite) {
       const turn = rng() * TAU;
       const h = lite ? .64 : .78, bloom = lite ? .8 : 1;
-      for (let f = 0; f < (lite ? 1 : 3); f++) {
-        const off = turn + f * TAU / 3;
-        strand(S, t => [ Math.cos(t * TAU * 1.5 + off) * (.032 * (1 - .3 * t)), h * t, Math.sin(t * TAU * 1.5 + off) * (.032 * (1 - .3 * t)) ]);
-      }
+      const stem = (t, off = turn) => [ Math.cos(t * TAU * 1.5 + off) * (.032 * (1 - .3 * t)), h * t, Math.sin(t * TAU * 1.5 + off) * (.032 * (1 - .3 * t)) ];
+      for (let f = 0; f < (lite ? 1 : 3); f++) strand(S, t => stem(t, turn + f * TAU / 3));
       for (let i = 0; i < (lite ? 2 : 4); i++) {
         const a = turn + i * TAU / 4 + .7, out = flat(a), s = sideOf(out);
-        const start = [ 0, .22 + i * .14, 0 ];
+        const start = stem((.22 + i * .14) / h);
         strand(S, t => {
-          const coil = t * TAU * 2.8;
-          return add(start, add(mul(out, .25 * t + .026 * Math.cos(coil)), add(mul(s, .026 * Math.sin(coil)), [ 0, .06 * Math.sin(t * Math.PI), 0 ])));
+          const coil = t * TAU * 2.8, w = .026 * Math.min(1, 6 * t);
+          return add(start, add(mul(out, .25 * t + w * Math.cos(coil)), add(mul(s, w * Math.sin(coil)), [ 0, .06 * Math.sin(t * Math.PI), 0 ])));
         });
       }
       for (let i = 0; i < (lite ? 2 : 4); i++) {
         const a = turn + i * GOLDEN + .4, d = flat(a);
-        const at = [ 0, .15 + i * .1, 0 ];
+        const at = stem((.15 + i * .1) / h);
         const stemEnd = add(at, add(mul(d, .14), [ 0, .05, 0 ]));
         strand(S, quad(at, add(at, mul(d, .08)), stemEnd));
         for (const off of [ -.85, 0, .85 ]) {
@@ -5526,7 +5539,7 @@ function specimenModels({strand: strand, petal: petal, loop: loop, quad: quad, f
         const len = bloom * (i % 2 === 0 ? .22 : .16);
         strand(S, t => add(center, add(mul(dir, .045 + len * t), add(mul(side, .008 * Math.sin(t * TAU * 1.5)), mul(normal, .048 * Math.sin(t * Math.PI * .85) + .02 * t)))));
       }
-      loop(S, add(center, mul(normal, .036)), u, v, .25 * bloom, .25 * bloom);
+      loop(S, add(center, mul(normal, .05)), u, v, .25 * bloom, .25 * bloom);
       if (!lite) loop(S, add(center, mul(normal, .046)), u, v, .14, .14);
       const spireTop = add(center, mul(normal, .23));
       strand(S, t => add(center, mul(normal, .23 * t)));
@@ -5797,7 +5810,7 @@ function flowerGrowth({strand: strand, loop: loop, quad: quad, add: add, mul: mu
     }),
     artichoke: stages(S => {
       rosette(S, root, 4, .24, .12, .037, .035, 4);
-      bud(S, lift(root, .015), .4, .056, .135);
+      bud(S, root, .4, .056, .15);
     }, (S, D) => {
       const p = stem(S, root, 2.7, .16, .8);
       for (let i = 0; i < 5; i++) {
@@ -5849,8 +5862,9 @@ function oddityGrowth({strand: strand, petal: petal, loop: loop, quad: quad, fla
     const axis = stem(S, O, a, h * .12, h);
     for (let i = 0; i < tiers; i++) {
       const t = (i + 1) / (tiers + 1), p = axis(t), reach = h * .26 * (1 - t * .64);
-      ring(S, p, h * .022);
-      for (let j = 0; j < 7; j++) stem(S, p, a + j * TAU / 7 + i, reach, reach * .75);
+      let q;
+      for (let j = 0; j < 7; j++) q = stem(S, p, a + j * TAU / 7 + i, reach, reach * .75)(.2);
+      ring(S, [ p[0], q[1], p[2] ], Math.hypot(q[0] - p[0], q[2] - p[2]));
     }
     capsule(S, axis(1), h * .055, h * .17, 5);
   };
@@ -5875,6 +5889,10 @@ function oddityGrowth({strand: strand, petal: petal, loop: loop, quad: quad, fla
         const girth = t => .075 + .07 * (1 - t) ** 4 - .015 * t;
         for (let i = 0; i < 8; i++) strand(S, t => polar(axis(t * .93), i * TAU / 8 + .3 * t, girth(t * .93), 0));
         for (const t of [ .04, .6 ]) strand(S, u => polar(axis(t), u * TAU, girth(t) * (t > .5 ? 1.5 : 1.08), 0));
+        for (let i = 0; i < 8; i++) {
+          const a = i * TAU / 8 + .3 * .66;
+          strand(S, quad(polar(axis(.66), a, girth(.66), 0), polar(axis(.64), a, girth(.6) * 1.4, 0), polar(axis(.6), a, girth(.6) * 1.5, 0)));
+        }
         for (let i = 0; i < 7; i++) {
           const a = i * golden;
           strand(S, quad(polar(O, a, .1, .03), polar(O, a + .2, .2, .004), polar(O, a + .3, .3 + .06 * (i % 3), .005)));
@@ -6164,10 +6182,14 @@ export function createGarden(KG) {
             const ph = t * Math.PI * .5, th = t * TAU * 5;
             return add(top, [ Math.cos(th) * Math.sin(ph) * R, Math.cos(ph) * R * .55 - .01, Math.sin(th) * Math.sin(ph) * R ]);
           });
+          for (let k = 0; k < 6; k++) strand(S, t => {
+            const ph = t * Math.PI * .5, th = k * TAU / 6;
+            return add(top, [ Math.cos(th) * Math.sin(ph) * R, Math.cos(ph) * R * .55 - .01, Math.sin(th) * Math.sin(ph) * R ]);
+          });
           loop(S, add(top, [ 0, -.012, 0 ]), [ 1, 0, 0 ], [ 0, 0, 1 ], R, R, .04);
           strand(S, t => {
             const k = Math.min(11, Math.floor(t * 12)), u = t * 12 % 1, w = u < .5 ? u * 2 : 2 - u * 2;
-            return add(top, add(mul(flat(k / 12 * TAU), R * (.15 + .82 * w)), [ 0, -.016, 0 ]));
+            return add(top, add(mul(flat(k / 12 * TAU), .012 + (R * .97 - .012) * w), [ 0, -.016 * w, 0 ]));
           });
           A.set(c.id, [ cap, 0 ]);
         });
@@ -6287,39 +6309,65 @@ export function createGarden(KG) {
     "uff1a5bd3-4a0d-492c-aeb3-3631766b5514": "axolotl",
     "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108": "monstera"
   };
-  function maturityStats(node) {
-    const ownNote = (node.note || "").trim().length;
-    let desc = 0, subNote = ownNote;
-    for (const c of node.children || []) {
-      const s = maturityStats(c);
-      desc += 1 + s.desc;
-      subNote += s.subNote;
-    }
-    return {
-      ownNote: ownNote,
-      desc: desc,
-      subNote: subNote
-    };
+  const stageCache = new Map;
+  function wordCount(node) {
+    const text = (node.note || "").trim();
+    return text ? text.split(/\s+/).length : 0;
   }
-  function isSpecimen(node) {
-    if (!node || !node.parent) return false;
-    const {ownNote: ownNote, desc: desc, subNote: subNote} = maturityStats(node);
-    return desc >= 3 && (ownNote >= 1e3 || subNote >= 2500);
+  function articleCount(node) {
+    return KG.articleCount ? KG.articleCount(node.id) : (node.articles || []).length;
   }
-  function isLandmark(node) {
-    if (!node || !node.parent) return false;
-    const {ownNote: ownNote, desc: desc, subNote: subNote} = maturityStats(node);
-    return desc >= 8 && (ownNote >= 2500 || subNote >= 8e3);
+  function linkCount(node) {
+    return (node.links || []).length;
+  }
+  function meetsMedium(node) {
+    if (!node) return false;
+    const words = wordCount(node);
+    const articles = articleCount(node);
+    const links = linkCount(node);
+    return words >= 100 || (words >= 50 && articles >= 1) || (words >= 50 && links >= 1) || (words >= 25 && articles >= 1 && links >= 1);
   }
   function stageOf(node) {
-    if (node.reviewStage) return {
+    if (!node) return "sprout";
+    if (stageCache.has(node.id)) return stageCache.get(node.id);
+    let stage;
+    if (node.reviewStage) stage = {
       new: "sprout",
       regular: "medium",
       specimen: "specimen",
       landmark: "landmark"
     }[node.reviewStage];
-    if (node.landmark || isLandmark(node)) return "landmark";
-    return isSpecimen(node) ? "specimen" : node.children.length ? "medium" : "sprout";
+    else if (node.landmark) stage = "landmark";
+    else if (!meetsMedium(node)) stage = "sprout";
+    else {
+      let mediums = 0, specimens = 0;
+      for (const c of node.children || []) {
+        const cs = stageOf(c);
+        if (cs === "medium" || cs === "specimen" || cs === "landmark") mediums++;
+        if (cs === "specimen" || cs === "landmark") specimens++;
+      }
+      stage = node.parent && specimens >= 3 ? "landmark" : node.parent && mediums >= 3 ? "specimen" : "medium";
+    }
+    stageCache.set(node.id, stage);
+    return stage;
+  }
+  function isSpecimen(node) {
+    if (!node || !node.parent || !meetsMedium(node)) return false;
+    let mediums = 0;
+    for (const c of node.children || []) {
+      const cs = stageOf(c);
+      if (cs === "medium" || cs === "specimen" || cs === "landmark") mediums++;
+    }
+    return mediums >= 3;
+  }
+  function isLandmark(node) {
+    if (!node || !node.parent || !meetsMedium(node)) return false;
+    let specimens = 0;
+    for (const c of node.children || []) {
+      const cs = stageOf(c);
+      if (cs === "specimen" || cs === "landmark") specimens++;
+    }
+    return specimens >= 3;
   }
   function assignedSpecies(node) {
     if (node.species && planted.has(node.species)) return node.species;
@@ -6512,11 +6560,16 @@ export function createGarden(KG) {
     const {S: S, D: D, anchorsOut: anchorsOut, motion: motion, groups: groups} = grow(node);
     const a = new Float32Array(S.length * L * 3);
     let h = 0, top = 0, w = 0;
+    // Seeds already blown clear of the plant are drawn, but do not count towards its size.
+    const near = S.map(s => Math.min(...s.map(p => Math.hypot(p[0], p[2]))));
+    const clear = Math.max(.1, 2 * [ ...near ].sort((p, q) => p - q)[Math.floor(.95 * (S.length - 1))]);
+    const adrift = near.map(d => d > clear);
     S.forEach((s, k) => s.forEach((p, i) => {
       const j = (k * L + i) * 3;
       a[j] = p[0];
       a[j + 1] = p[1];
       a[j + 2] = p[2];
+      if (adrift[k]) return;
       if (p[1] > h) {
         h = p[1];
         top = k * L + i;
@@ -6527,6 +6580,7 @@ export function createGarden(KG) {
     a.h = h;
     a.top = top;
     a.w = w;
+    a.adrift = adrift;
     if (motion) a.motion = motion;
     if (motion && groups) a.groups = Int16Array.from({
       length: S.length
@@ -6561,7 +6615,36 @@ export function createGarden(KG) {
   }
   const anchors = node => figure(node).anchors;
   const isGarden = n => n.children.some(c => c.children.length);
-  const closeUpScale = n => Math.max(1.1, Math.min(3.6, 1.9 / figure(n).h));
+  // How large each growth stage stands, whatever the design. Size is the plant's average width over all directions,
+  // so a wide crab and a tall tree at the same stage have the same presence. Rings lying on the ground do not count.
+  const SIZE = { sprout: .62, medium: .95, specimen: 1.4, landmark: 1.95 };
+  const CLOSE_UP = { sprout: 1.3, medium: 1.5, specimen: 1.7, landmark: 1.9 };
+  const DIRECTIONS = Array.from({ length: 24 }, (_, i) => {
+    const y = (i + .5) / 24, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+    return [ r * Math.cos(a), y, r * Math.sin(a) ];
+  });
+  function spanOf(node) {
+    const f = figure(node);
+    if (f.span) return f.span;
+    const low = DIRECTIONS.map(() => Infinity), high = DIRECTIONS.map(() => -Infinity);
+    for (let k = 0; k < f.k; k++) {
+      if (f.adrift[k]) continue;
+      let top = 0;
+      for (let i = 0; i < L; i++) top = Math.max(top, f[(k * L + i) * 3 + 1]);
+      if (top < .06 * f.h) continue;
+      for (let i = 0; i < L; i += 2) {
+        const j = (k * L + i) * 3;
+        DIRECTIONS.forEach((d, n) => {
+          const v = f[j] * d[0] + f[j + 1] * d[1] + f[j + 2] * d[2];
+          low[n] = Math.min(low[n], v);
+          high[n] = Math.max(high[n], v);
+        });
+      }
+    }
+    return f.span = high.reduce((sum, v, n) => sum + v - low[n], 0) / DIRECTIONS.length || 1;
+  }
+  const sizeOf = n => SIZE[stageOf(n)];
+  const closeUpScale = n => CLOSE_UP[stageOf(n)] / spanOf(n);
   const PLOT_K = .3, sceneCache = new Map;
   const nestedT = (P0, k) => q => add(P0, mul(add(q, [ 0, -FLOOR, 0 ]), k));
   // Each design appears once per screen. The small plants inside plots give way, and the plots take turns choosing.
@@ -6598,11 +6681,10 @@ export function createGarden(KG) {
       const kids = node.children, n = kids.length, r = rng(hash(node.id + "garden"));
       const nests = kids.some(isGarden), a0 = r() * TAU;
       const R = n === 1 ? 0 : nests ? Math.min(1.15, .9 + .05 * n) : Math.min(.95, .6 + .06 * n);
-      const loose = kids.filter(c => !isGarden(c));
-      let gs = loose.length ? Math.max(.9, Math.min(2.6, 1.4 / Math.max(...loose.map(c => figure(c).h)))) : 1;
-      if (kids.some(isGarden)) gs = Math.min(gs, .7);
-      const plotScale = c => Math.min(.96, .49 / Math.max(.35, figure(c).w));
-      const reach = kids.map(c => isGarden(c) ? Math.max(1.45 * PLOT_K, figure(c).w * plotScale(c)) : figure(c).w * gs);
+      // Everything here shares one zoom, so stages compare directly. A garden of young plants is seen from a little closer.
+      const zoom = 1.1 * Math.max(...kids.map(sizeOf)) ** -.5 * (nests ? .55 : 1);
+      const scaleOf = c => zoom * sizeOf(c) / spanOf(c);
+      const reach = kids.map(c => Math.max(isGarden(c) ? 1.45 * PLOT_K : 0, figure(c).w * scaleOf(c)));
       let Rfit = R;
       if (n > 1) for (let i = 0; i < n; i++) Rfit = Math.max(Rfit, (reach[i] + reach[(i + 1) % n] + .12) / (2 * Math.sin(Math.PI / n)) / .92);
       out = {
@@ -6614,11 +6696,12 @@ export function createGarden(KG) {
         const P0 = [ Math.cos(a) * d, FLOOR, Math.sin(a) * d ];
         if (isGarden(c)) {
           const T = nestedT(P0, PLOT_K), sub = scene(c);
-          const tallest = Math.min(.25, .35 * figure(c).h * plotScale(c));
-          for (const p of sub.plants) if (!p.representative) out.plants.push({
+          const small = sub.plants.filter(p => !p.representative);
+          const k = Math.min(PLOT_K, Math.min(.24, .4 * zoom * sizeOf(c)) / Math.max(...small.map(p => p.s * spanOf(p.node))));
+          for (const p of small) out.plants.push({
             node: p.node,
             pos: T(p.pos),
-            s: Math.min(p.s * PLOT_K, tallest / Math.max(.05, figure(p.node).h)),
+            s: p.s * k,
             crosses: false,
             top: c,
             nested: true
@@ -6626,7 +6709,7 @@ export function createGarden(KG) {
           out.plants.push({
             node: c,
             pos: P0,
-            s: plotScale(c),
+            s: scaleOf(c),
             crosses: false,
             top: c,
             nested: false,
@@ -6649,7 +6732,7 @@ export function createGarden(KG) {
         } else out.plants.push({
           node: c,
           pos: P0,
-          s: gs,
+          s: scaleOf(c),
           crosses: false,
           top: c,
           nested: false
@@ -6669,12 +6752,14 @@ export function createGarden(KG) {
     stageOf: stageOf,
     forget: () => {
       chosen = null;
+      stageCache.clear();
       cache.clear();
       sceneCache.clear();
     },
     L: L,
     FLOOR: FLOOR,
     figure: figure,
+    spanOf: spanOf,
     anchors: anchors,
     scene: scene,
     isGarden: isGarden,
@@ -6976,8 +7061,8 @@ function landmarkFlowers({strand: strand, petal: petal, loop: loop, quad: quad, 
         for (let j = 0; j < count; j++) {
           const a = j * TAU / count + tier * golden, length = 1.28 - tier * .2;
           const surface = (t, v) => {
-            const b = a + .23 * t;
-            return at(p, b, .1 + length * sin(t * pi * .68) - .2 * t ** 4, .1 * tier + (.48 + tier * .08) * t + (tier - 2) * .23 * t * t + .2 * sin(pi * t), v * (.115 - tier * .012) * sin(pi * t) ** .72 + .12 * sin(TAU * t) * t);
+            const b = a + .23 * t, k = 1 - Math.exp(-14 * t);
+            return at(p, b, .1 * k + length * sin(t * pi * .68) - .2 * t ** 4, .1 * tier * k + (.48 + tier * .08) * t + (tier - 2) * .23 * t * t + .2 * sin(pi * t), v * (.115 - tier * .012) * sin(pi * t) ** .72 + .12 * sin(TAU * t) * t);
           };
           ribs(S, surface, [ -1, 1 ]);
         }
