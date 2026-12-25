@@ -414,16 +414,41 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
   }
   // moving through a suggestion list: arrows, or Ctrl+J/K and Ctrl+N/P
   const listMove = (k) => k.key === "ArrowDown" || (k.ctrlKey && (k.key === "j" || k.key === "n")) ? 1 : k.key === "ArrowUp" || (k.ctrlKey && (k.key === "k" || k.key === "p")) ? -1 : 0;
-  // Rank every concept against what has been typed: whole-word and early matches first, then scattered letters.
+  // Match initials or the starts of words, in order: "cnn", "umap" and "relu" for their spelled-out names.
+  const minorWords = new Set(["a", "an", "and", "as", "for", "from", "in", "of", "on", "the", "to", "vs", "with"]);
+  function initials(q, title) {
+    const letters = q.replace(/[^\p{L}\p{N}]/gu, "");
+    const words = [...title.matchAll(/[\p{L}\p{N}]+/gu)];
+    if (letters.length < 2 || words.length < 2) return null;
+    let best = null;
+    const search = (at, from, cost, hits) => {
+      if (at === letters.length) {
+        cost += (words.length - from) * 5;
+        if (!best || cost < best.cost) best = { cost, hits };
+        return;
+      }
+      for (let w = from; w < words.length; w++) {
+        const { 0: word, index } = words[w];
+        for (let n = 1; word.startsWith(letters.slice(at, at + n)) && at + n <= letters.length; n++) {
+          search(at + n, w + 1, cost + (n - 1) * 10, [...hits, ...Array.from({ length: n }, (_, i) => index + i)]);
+        }
+        cost += minorWords.has(word) ? 2 : 60;
+      }
+    };
+    search(0, 0, 0, []);
+    return best && { score: 1150 - best.cost - title.length, hits: best.hits };
+  }
+  // Rank every concept against what has been typed: whole-word and early matches first, then initials, then scattered letters.
   function rank(q, cands) {
     const out = [];
     for (const m of cands) {
       const t = m.title.toLowerCase();
+      const short = initials(q, t);
       let at = t.indexOf(q), score, hits;
       if (at >= 0) {
         score = 1000 - at * 4 - t.length + (at === 0 ? 400 : /[\s\-_/]/.test(t[at - 1]) ? 250 : 0);
         hits = Array.from({ length: q.length }, (_, i) => at + i);
-      } else {
+      } else if (!short) {
         hits = []; let j = 0, gaps = 0;
         for (let i = 0; i < t.length && j < q.length; i++) if (t[i] === q[j]) { if (hits.length && i !== hits[hits.length - 1] + 1) gaps++; hits.push(i); j++; }
         if (j < q.length) continue;
@@ -432,6 +457,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "" } = {})
         if (hits[hits.length - 1] - hits[0] + 1 > 3 * q.length && starts * 2 < hits.length) continue;
         score = 500 - gaps * 30 - hits[0] * 2 - t.length + starts * 25;
       }
+      if (short && !(score >= short.score)) ({ score, hits } = short);
       out.push({ m, score, hits });
     }
     return out.sort((a, b) => b.score - a.score).slice(0, 8);
