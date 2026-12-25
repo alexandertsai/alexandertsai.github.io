@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { getBlogPosts } from "@/lib/blog";
 import SiteHeader from "../components/SiteHeader";
+import PreloadWriting from "../blog/PreloadWriting";
+import type { Layouts } from "../blog/layouts";
 import content from "@/content/about/page.json";
 import KoiPond from "./KoiPond";
 import ContactIcon from "./ContactIcon";
@@ -144,7 +147,8 @@ export default function Home() {
         </div>
       </div>
 
-      <footer className="site-footer site-width" data-pond-text><a href="mailto:alexyrtsai@gmail.com">Get in touch ↗</a></footer>
+      <footer className="site-footer site-width" data-pond-text><a href="mailto:alexyrtsai@gmail.com">Get in touch</a></footer>
+      <PreloadWriting layouts={getBlogPosts()[0]?.layouts as Layouts | undefined} />
     </main>
   );
 }

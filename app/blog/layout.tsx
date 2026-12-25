@@ -33,7 +33,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
       {children}
       <footer id="writing-footer" className="site-footer site-width" data-pond-text>
         {newsletter && <NewsletterSignup username={newsletter} />}
-        <a href="mailto:alexyrtsai@gmail.com">Get in touch ↗</a>
+        <a href="mailto:alexyrtsai@gmail.com">Get in touch</a>
       </footer>
     </div>
   );

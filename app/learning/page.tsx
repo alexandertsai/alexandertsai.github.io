@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
+import { getBlogPosts } from "@/lib/blog";
+import PreloadWriting from "../blog/PreloadWriting";
+import type { Layouts } from "../blog/layouts";
 import LearningGarden from "./LearningGarden";
 import "./garden.css";
 
@@ -28,5 +31,8 @@ export const metadata: Metadata = {
 
 export default function Learning() {
   const store = JSON.parse(fs.readFileSync(path.join(process.cwd(), "content/learning/garden.json"), "utf8"));
-  return <LearningGarden store={store} className={plexMono.variable} />;
+  return <>
+    <LearningGarden store={store} className={plexMono.variable} />
+    <PreloadWriting layouts={getBlogPosts()[0]?.layouts as Layouts | undefined} />
+  </>;
 }
