@@ -1,5 +1,5 @@
 {
-  "saved": 1796860767648,
+  "saved": 1798164108779,
   "added": [
     {
       "id": "umwixasws",
@@ -62,18 +62,6 @@
       "parent": "umwizyqff"
     },
     {
-      "id": "umwj021w0",
-      "title": "grpo",
-      "note": "",
-      "parent": "umwizyqff"
-    },
-    {
-      "id": "umwj022hi",
-      "title": "dpo",
-      "note": "",
-      "parent": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34"
-    },
-    {
       "id": "umwj0gssf",
       "title": "sparse autoencoders",
       "note": "",
@@ -116,12 +104,6 @@
       "parent": "u55ebfabe-c8c7-4f26-a780-5e2848197520"
     },
     {
-      "id": "umwk71qu8",
-      "title": "LLMs",
-      "note": "",
-      "parent": "umwixb2wh"
-    },
-    {
       "id": "umwlgpkgm",
       "title": "inference",
       "note": "",
@@ -132,12 +114,6 @@
       "title": "vlm",
       "note": "",
       "parent": "umwljzrh2"
-    },
-    {
-      "id": "umwlgqbx7",
-      "title": "llm",
-      "note": "",
-      "parent": "umwk71qu8"
     },
     {
       "id": "umwlgrszb",
@@ -233,19 +209,19 @@
       "id": "umwljzler",
       "title": "autoregressive",
       "note": "",
-      "parent": "umwlgqbx7"
+      "parent": "u0743ada4-0e34-41bc-97e4-754fbee3e35a"
     },
     {
       "id": "umwljzrh2",
       "title": "multimodal",
       "note": "",
-      "parent": "umwk71qu8"
+      "parent": "umwixb2wh"
     },
     {
       "id": "umwlk1ho5",
       "title": "token",
       "note": "",
-      "parent": "umwlgqbx7"
+      "parent": "u0743ada4-0e34-41bc-97e4-754fbee3e35a"
     },
     {
       "id": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
@@ -273,27 +249,27 @@
     },
     {
       "id": "u5c9911fc-ede3-4a78-b567-22ab83413c84",
+      "title": "tools",
       "note": "Tools are functions that agents can call to get things done. If you asked ChatGPT what’s the weather today, it can’t answer you without external help. The weather today wasn’t in its training data.\n\nIt can call a tool to search the internet for the current weather. In practice, Chat might output something like this.\n\n<tool_call>{\"name\": \"web_search\", \"arguments\": {\"query\": \"Berkeley weather\"}}</tool_call>\n\nOur ChatGPT app detects “<tool_call>” and immediately knows “hey, the user wants to use a tool now”. It parses the argument and runs a function (usually a simple python one) to search the web for that exact thing. It then returns the answer to Chat, who can now tell you the answer. The exact way these answers are passed around are discussed in harnesses.",
-      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
-      "title": "tools"
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
     },
     {
       "id": "uac43448b-3ccf-4e40-97bb-0c88cf1e7f19",
+      "title": "harness",
       "note": "The harness can be thought of as the environment that really turns an LLM into an agent. Imagine the following scenario: you want your LLM to write code to create a website. One way it could do this is to output code into your GPT desktop app. You can then paste this code, run it, and preview the app yourself. \n\nThis process, however, is extremely tedious. Harnesses were invented to help automate this. One simple idea is giving an LLM tools and a while loop. *While* website design not good, write or edit code for website, use tool to preview in browser, and determine if satisfactory. Only when you’re satisfied, end the loop.\n\nHarnesses today have grown incredibly complex and often involve many subtle design choices. One area of particular interest is harnesses that recursively improve themselves.",
-      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
-      "title": "harness"
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
     },
     {
       "id": "uc4274a5b-d6a1-4fd9-bfc8-0af4700bac97",
+      "title": "spatial",
       "note": "The traditional way in which we represent images in the spatial domain is typically by having three separate *channels* for each pixel. \n\nTake a standard 1920x1080 image. That would contain approximately 2 million pixels. Each pixel has a certain colour. If I took your mugshot, the center pixels would be skin-colored, and the outer pixels might be the color of the prison facility. We typically represent each pixel as a combination of red, green, and blue, with a scale between 0-255, depending on the intensity. If we say each pixel is represented by a (R, G, B) list, then:\n\n- A pure red pixel: (255, 0, 0)\n- A purple pixel: (255, 0, 255)\n- A brown pixel: (165, 42, 42)\n- A grey pixel: (128, 128, 128)\n\nSo really, to represent an image that is 1920x1080, we'd just have about 1080 rows of pixels, with each row containing 1920 of these pixel lists. The total numerical values across all three colors we'd store would then be 1920x1080x3.\n\nThink about how we would represent white pixels or black pixels!",
-      "parent": "uff1a5bd3-4a0d-492c-aeb3-3631766b5514",
-      "title": "spatial"
+      "parent": "uff1a5bd3-4a0d-492c-aeb3-3631766b5514"
     },
     {
       "id": "uded9722d-991d-4253-87eb-194b451248a1",
+      "title": "frequency",
       "note": "The frequency domain, in my opinion, is incredibly difficult to really understand, so this explanation will remain overly simplified. The idea is that in most images we've got two areas: high-frequency areas and low-frequency ones.\n\nHigh-frequency areas have lots of fine, rapidly-changing details, such as a photo of the many blades of waving grass on the ground, or a microscropic view of a cell. Low-frequency areas are smooth. Picture a blue sky or a plain and boring white wall.\n\nConsider a black and white image. Instead of representing each pixel as a number representing how bright that pixel is, we instead represent them as complex numbers. This complex number tells us about a certain pattern and how much it is present. For example, if I took an image of a brick wall, vertical and horizontal edges would be very present (since bricks are rectangular), but diagonal edges probably wouldn't be too present.\n\nFrequency domains are useful for image sharpening and blurring. If I wanted to blur an image, I could just delete all the high frequency parts.",
-      "parent": "uff1a5bd3-4a0d-492c-aeb3-3631766b5514",
-      "title": "frequency"
+      "parent": "uff1a5bd3-4a0d-492c-aeb3-3631766b5514"
     },
     {
       "id": "u2c604cae-5ff1-4ee7-b4fb-c45aa4967598",
@@ -342,12 +318,6 @@
       "note": "",
       "parent": "u13b5da65-8459-415e-beea-178e119f317b",
       "title": "SwigLU"
-    },
-    {
-      "id": "u84aa9829-2ae3-40aa-96e0-1f674cef3f14",
-      "note": "",
-      "parent": "u13b5da65-8459-415e-beea-178e119f317b",
-      "title": "Sigmoid"
     },
     {
       "id": "ued1da260-09c7-4d53-aed7-778de1322f89",
@@ -632,12 +602,6 @@
       "title": "KTO"
     },
     {
-      "id": "uef92a2c4-2c9f-44d6-8466-69a978410485",
-      "note": "",
-      "parent": "umwizyqff",
-      "title": "PPO"
-    },
-    {
       "id": "u629658f3-7478-4cc3-9f3f-184db02cf242",
       "note": "",
       "parent": "umwizyqff",
@@ -660,12 +624,6 @@
       "note": "",
       "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
       "title": "memory"
-    },
-    {
-      "id": "u1fced936-d67a-4949-abae-934cf28ca443",
-      "note": "",
-      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
-      "title": "planning"
     },
     {
       "id": "u9f8605e9-8220-4981-926d-b06bc1252cda",
@@ -753,45 +711,45 @@
     },
     {
       "id": "ue9dd8646-fd55-46e1-ba19-c226c0477317",
-      "title": "Software & UI",
       "note": "Interface examples, components, libraries, and tools for designing, prototyping, and building software.",
-      "parent": "root"
+      "parent": "root",
+      "title": "Software & UI"
     },
     {
       "id": "u21f02b22-e563-4bed-b4a0-0ff2dfd85d7d",
-      "title": "capabilities & behaviour",
       "note": "",
-      "parent": "umwixb2wh"
+      "parent": "u94d8d224-e822-40f8-be3c-469ed70fea29",
+      "title": "capabilities & behaviour"
     },
     {
       "id": "u8bf421aa-86cf-4ef3-865c-ee8bd4ef4108",
-      "title": "3D representations",
       "note": "Ways to represent the shape and appearance of three-dimensional objects and scenes for reconstruction, rendering, and editing.",
-      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6"
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
+      "title": "3D representations"
     },
     {
       "id": "ue0c621fb-58e9-4ff2-ad9f-1a51c335c045",
-      "title": "classical vision",
       "note": "",
-      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6"
+      "parent": "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6",
+      "title": "classical vision"
     },
     {
       "id": "uac3c080c-6666-4c53-ac04-5ab7641c13fa",
-      "title": "UI",
       "note": "Interface examples, visual references, and tools for designing and prototyping interfaces.",
-      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317"
+      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317",
+      "title": "UI"
     },
     {
       "id": "uafc25990-f5cf-47e8-a258-540c1b275a4f",
-      "title": "Agent software",
       "note": "Apps, libraries, and tools for building and running AI agents.",
-      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317"
+      "parent": "ue9dd8646-fd55-46e1-ba19-c226c0477317",
+      "title": "Agent software"
     },
     {
       "id": "u0c98a380-803b-45c6-b53f-2b5768ea3337",
-      "title": "context engineering",
       "note": "Choosing and organizing what a language model sees for a task, including instructions, conversation history, retrieved documents, and tool results. The available context window constrains what to keep, summarize, or leave out.",
-      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30"
+      "parent": "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30",
+      "title": "context engineering"
     },
     {
       "id": "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8",
@@ -942,6 +900,180 @@
       "title": "reward hacking",
       "note": "",
       "parent": "uec90c9f1-cd7d-4796-9b8b-002abdba6aed"
+    },
+    {
+      "id": "u0743ada4-0e34-41bc-97e4-754fbee3e35a",
+      "title": "core concepts",
+      "note": "",
+      "parent": "umwixb2wh"
+    },
+    {
+      "id": "u6a64a02e-90ce-4f7b-83ad-c2b36fa7a2d3",
+      "title": "agentic robotics",
+      "note": "Agentic robotics leverages LLMs to control the machines. Instead of directly outputting actions such as \"move left, move right\", LLMs can instead write and execute code for a robot to move its arm three inches upwards and stop if it hits a wall.\n\nThis concept of agentic robotics first gained popularity with the launch of GPT-6 Astra. It outperformed several traditional models in robotics while allegedly having never been trained on any robotics data.",
+      "parent": "umwj20i3k"
+    },
+    {
+      "id": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "data sources",
+      "note": "Where training data comes from. Some datasets are carefully labelled by people, while others are scraped from the web at a huge scale and then filtered.",
+      "parent": "ua98b4874-87a2-48ed-b44d-e34e68eb76e5"
+    },
+    {
+      "id": "u7798f419-527f-475e-8bfc-988e14f31c51",
+      "title": "Recurrent Neural Networks",
+      "note": "RNNs are typically employed in tasks that deal with sequential data. One example is predicting the price of a stock at a certain time given the price of that stock at previous times.\n\nRecurrence within RNNs is the specific idea of repeatedly processing a certain piece of data through many layers (?)",
+      "parent": "u9eab5d42-2a21-45bf-9ccc-3c0b838934b9"
+    },
+    {
+      "id": "u50488022-dc96-4ed9-81a4-89f81d17821a",
+      "title": "multi-token prediction",
+      "note": "",
+      "parent": "u9f28a4d9-ee29-4d69-b750-4c4910749086"
+    },
+    {
+      "id": "u67088169-efee-4c32-8d80-37c4e1f7e6e1",
+      "title": "swarm communication",
+      "note": "How agents in a swarm should communicate turns out to be a pretty difficult question to address. We do not want agents over-communicating and flooding each other's context. However, we also do not want them to silo themselves. Some early studies suggest having Slack-like channels may be the most effective here.",
+      "parent": "uc15dc0e5-2869-4a84-8523-0116981f4e11"
+    },
+    {
+      "id": "u1e4b82a5-3e33-408e-933a-976830d5d0c7",
+      "title": "swarm scaling laws",
+      "note": "When we study agent swarms, our primary question of interest is \"do swarms actually lead to a better result?\". Preliminary analysis reveals swarms can dramatically speed up parallelizable tasks (such as searching a codebase for vulnerabilities), revealing an approximate N^0.5 relationship. This means that if I assign 100 agents to work on one task, I can do it around 100^0.5 = 10 times faster than if a single agent did it. However, it is currently contested whether the actual output quality improves. Most gains seem to come from the increased token spending. Empirically, we've observed that giving a single agent the same token budget leads to similar performance.",
+      "parent": "uc15dc0e5-2869-4a84-8523-0116981f4e11"
+    },
+    {
+      "id": "u81a73f13-bd85-470d-956f-c4117a761e97",
+      "note": "The running vector that each token carries through a transformer. Because of residual connections, every attention and MLP layer reads from this vector and adds its output back to it, rather than replacing it. We can think of it as a shared channel that layers use to pass information to later layers.",
+      "parent": "umwk7yqzf",
+      "title": "residual stream"
+    },
+    {
+      "id": "uc9936c6f-f91d-4086-86e1-9e91ad296614",
+      "note": "Common Objects in Context. 328,000 images of everyday scenes with 2.5 million labelled objects. Each object has its own outline, which makes COCO a standard dataset for object detection and segmentation.",
+      "parent": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "COCO"
+    },
+    {
+      "id": "uf99ec8d8-a3e6-499a-9a5d-3a5449785153",
+      "note": "A free, regularly updated archive of web pages, run by a non-profit. It is the starting point for the pre-training data of many language models. The raw pages are noisy, so they are usually filtered and deduplicated first.",
+      "parent": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "Common Crawl"
+    },
+    {
+      "id": "u6e40da4f-e9c8-4c6e-bd68-8b962c388272",
+      "note": "A cleaned 15 trillion token text dataset made from 96 Common Crawl snapshots. The authors document which filtering and deduplication choices actually lead to better models.",
+      "parent": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "FineWeb"
+    },
+    {
+      "id": "ub5e72b17-f83d-49eb-9e74-7dc4003f75e9",
+      "note": "A large collection of labelled images. The yearly ImageNet challenge, which began in 2010, became the main benchmark for image classification.",
+      "parent": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "ImageNet"
+    },
+    {
+      "id": "ub7cedc54-2f98-4480-b8e6-b1df9172d321",
+      "note": "Over a million pairs of real and AI-generated images, used to train and test detectors for AI-generated images. The fake images come from eight different generators, including Midjourney and Stable Diffusion.",
+      "parent": "u4e40eb0a-10bc-4aa4-88f0-7312793613e9",
+      "title": "GenImage"
+    },
+    {
+      "id": "u7c4db830-1d67-490b-ab8f-048e942c229f",
+      "note": "",
+      "parent": "u4dcfe4b3-8252-4f4f-8fa7-8cb606d15dc1",
+      "title": "representational collapse"
+    },
+    {
+      "id": "u92896899-0068-43f9-a266-bf3698cafad0",
+      "note": "",
+      "parent": "u7798f419-527f-475e-8bfc-988e14f31c51",
+      "title": "Long Short-Term Memory Networks"
+    },
+    {
+      "id": "u83f2dad7-03a5-425b-a7ae-c35ca42f3976",
+      "note": "",
+      "parent": "u6f62e386-263c-4e79-a720-212257296482",
+      "title": "Manifold-Constrained Hyper-Connections"
+    },
+    {
+      "id": "u5af9a025-b699-477a-96d1-3ae73ac53acb",
+      "note": "",
+      "parent": "ubc33a860-467e-4515-946e-71ecc9391fe5",
+      "title": "Sliding Window Attention"
+    },
+    {
+      "id": "u60a019b1-fec4-4e6f-a8f1-477fb8ef02ad",
+      "note": "",
+      "parent": "ubc33a860-467e-4515-946e-71ecc9391fe5",
+      "title": "Kimi Delta Attention"
+    },
+    {
+      "id": "u36538abb-d06c-458d-82d4-fedccd07b79d",
+      "note": "",
+      "parent": "ubc33a860-467e-4515-946e-71ecc9391fe5",
+      "title": "linear attention"
+    },
+    {
+      "id": "u9a3f275f-fbc9-42e5-8205-198b2748fd69",
+      "note": "The algorithms we can use to carry out RL for modern LLMs.",
+      "parent": "umwizyqff",
+      "title": "algorithms"
+    },
+    {
+      "id": "u67ef35d4-fae4-4529-84e8-1e7efb095e4e",
+      "note": "Often described as \"not really RL\" (why is it not really RL again), all DPO does is take two responses, one desirable and the other undesirable, and maximise the probability of the desirable response while minimizing the probability of the undesirable one.",
+      "parent": "u2a0dd428-bdb1-4b5d-9a10-9e5e3890bd34",
+      "title": "Direct Preference Optimization"
+    },
+    {
+      "id": "u1062cc4f-fcc8-4548-a599-36d349ea5f10",
+      "note": "Off-policy distillation is when a student model learns from a typically larger and more powerful teacher model. For example, the student model could be generating a sentence such as \"2 plus 2 is\". It then predicts 3 with a 90% probability. The smarter teacher model predicts 4 with a 90% probability. We can then compare the student model's predictions with the teacher model's predictions, and calculate the loss using KL divergence.\n\nOn-policy distillation refers to when a model learns from itself. One way to do this is to give one version of the model privileged information. For example, when encountering a difficult math problem, give it a hint \"psst... you should use integration here!\". This model will then be far more likely to generate the correct answer. We can use this response to fine-tune our original model.\n\nOn-policy distillation has generally been shown to far outperform off-policy distillation. The linked article explains it so well I will plagiarise their explanation. Off-policy distillation is kind of like being a chess amateur watching chess experts. The moves the experts make are incredible. But in reality, you will almost never find yourself in the same game states they find themselves in.",
+      "parent": "uc98b1075-5276-4d04-a8a4-92a7f52d77bd",
+      "title": "on-policy vs off-policy"
+    },
+    {
+      "id": "u37f5c960-42e8-4cef-8026-f81d3d8fd14c",
+      "note": "",
+      "parent": "uc98b1075-5276-4d04-a8a4-92a7f52d77bd",
+      "title": "Multi-Teacher On-Policy Distillation"
+    },
+    {
+      "id": "u33297d16-771c-4d1a-a12f-305eae02c110",
+      "note": "Cross entropy loss can be calculated by summing over -p x log(q), where p is the class, and q is the predicted probability of that class. For example, let's say we are predicting the next word in this sentence: \"The quick brown fox jumps over the lazy\". The next word should be \"dog\". Our model might assign a 30% chance to the word dog, and a 70% chance to the word \"cat\". Terrible model. We typically define the desired class as 1, and the incorrect class as 0. Hence we get -1 x log(0.3) + 0 x log(0.7). Notice if we had predicted \"dog\" with 100% probability, our loss would be zero.",
+      "parent": "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "title": "Cross Entropy"
+    },
+    {
+      "id": "ufc2edad8-13cb-4254-956f-b76ba83af8ab",
+      "note": "KL divergence feels awfully similar to cross-entropy and it's easy to get them confused.",
+      "parent": "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "title": "Kullback-Leibler Divergence"
+    },
+    {
+      "id": "u78bc4036-3c98-4ea8-96d3-f85d7422fdec",
+      "note": "The mean-squared error is typically used in regression scenarios where we want to predict how far off our prediction is from the true value. We do this by squaring the difference between our predicted value and the actual value.",
+      "parent": "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "title": "mean-squared error"
+    },
+    {
+      "id": "u6e7dd96a-5988-49d8-8977-ee52f9e8f0e3",
+      "note": "You may have heard of the phrase \"chinchilla optimal\". This was born from a rather famous paper studying how training a smaller model on more data could allow it to vastly outperform a larger model trained on less data. \n\nThe key idea is that you have a fixed amount of compute. Training a larger model means training it on fewer tokens. Training a smaller model means training it on more tokens. How do you find that optimal amount? The paper suggests that it is around 20 tokens per parameter.",
+      "parent": "ua59f74d2-584d-4b37-ad7e-5875e6e39712",
+      "title": "chinchilla"
+    },
+    {
+      "id": "u11f9c3f5-4478-454e-83d9-43397a89e7f0",
+      "note": "Famously introduced in a DeepSeek paper, GRPO has become a staple in RL today. The core idea is getting rid of the value (critic) model, saving on computation. Instead, a model generates a group of responses, each response is given a reward, and the advantage of the response is then calculated via advantage = (reward - mean(reward))/std(group). Put simply, how good is this response relative to others in the group?",
+      "parent": "u9a3f275f-fbc9-42e5-8205-198b2748fd69",
+      "title": "Group Relative Policy Optimization"
+    },
+    {
+      "id": "u9e68d801-c23a-4fbc-9b9c-316c1b111156",
+      "note": "",
+      "parent": "u9a3f275f-fbc9-42e5-8205-198b2748fd69",
+      "title": "proximal policy optimization"
     }
   ],
   "edits": {
@@ -965,13 +1097,9 @@
       "title": "post-training",
       "note": "How do you make models even better?"
     },
-    "umwk71qu8": {
-      "title": "models",
-      "note": ""
-    },
     "umwj0gssf": {
       "title": "sparse autoencoders",
-      "note": "The objective of an SAE is to try and find interpretable features within models. For example, a feature corresponding to deception. In an ideal world we'd find that, and remove it. This has not been that successful.\n\nSAEs have two components: an encoder and a decoder. The basic idea: \n1. Take some intermediate representation (x) from the residual stream\n2. The encoder E is literally a large, wide matrix and a bias. We take ReLU(Ex + b). \n3. The decoder D is another matrix that maps the ReLU(Ex + b) back into the x's dimension.\n4. Apply loss and train encoder and decoder\n\nConsider this more concrete example:\n1. The intermediate representation is a 768x1 vector.\n2. The encoder E is a 3072x768 matrix + a bias. ReLU(Ex + b_e) has dimensions 3072 x 1. \n3. We use the decoder D of dimensions 768 x 3072 (also has a bias). output = D ReLU(Ex + b_e) + b_d is another vector of 768x1 dimensions.\n\nSAEs have two types of losses. The reconstruction loss determines how well our output matches our input. To prevent the SAE from learning a dense identity map (trivially reconstructing x), we also use a sparsity loss - forcing many activations within the ReLU(Ex +b) to be zero. The hope is that this allows us to identify interpretable features (columns) within D."
+      "note": "The objective of an SAE is to try and find interpretable features within models. For example, a feature corresponding to deception. In an ideal world we'd find that, and remove it. This has not been that successful.\n\nSAEs have two components: an encoder and a decoder. The basic idea: \n1. Take some intermediate representation (x) from the residual stream\n2. The encoder E is literally a large, wide matrix and a bias. We take ReLU(Ex + b). \n3. The decoder D is another matrix that maps the ReLU(Ex + b) back into x's dimension.\n4. Apply loss and train encoder and decoder\n\nConsider this more concrete example:\n1. The intermediate representation is a 768x1 vector.\n2. The encoder E is a 3072x768 matrix + a bias. ReLU(Ex + b_e) has dimensions 3072 x 1. \n3. We use the decoder D of dimensions 768 x 3072 (also has a bias). output = D ReLU(Ex + b_e) + b_d is another vector of 768x1 dimensions.\n\nSAEs have two types of losses. The reconstruction loss determines how well our output matches our input. To prevent the SAE from learning a dense identity map (trivially reconstructing x), we also use a sparsity loss - forcing many activations within the ReLU(Ex +b) to be zero. The hope is that this allows us to identify interpretable features (columns) within D."
     },
     "umwlgticb": {
       "title": "top-p",
@@ -983,14 +1111,14 @@
     },
     "umwlgt6rn": {
       "title": "temperature",
-      "note": "A value more than or equal to zero. Lower temperature (0-0.3) makes models deterministic, they output fixed, typically rigid-sounding responses. High temperature (past 1) can make models go crazy. Typically we elect around 0.7."
+      "note": "A value more than or equal to zero. Lower temperature (0-0.3) makes models deterministic; they output fixed, typically rigid-sounding responses. High temperature (past 1) can make models go crazy. Typically we elect around 0.7."
     },
     "umwlgy8ux": {
       "title": "constrained decoding",
       "note": "You ensure the model outputs some kind of structured output. This is useful when you want the model to output a very specific format, e.g. valid JSON only. We do this by masking invalid tokens and setting them to negative infinity.\n\nThis guarantees a valid output but not a good one. If your model was going to violate the constraints anyway, the output is probably going to be bad."
     },
     "umwlh3050": {
-      "title": "CoT monitoring",
+      "title": "chain-of-thought monitoring",
       "note": "Chain-of-Thought monitoring is essentially reading the model's reasoning and from there understanding its thoughts and intents. We would hope that if the model was cheating on a task, it would expose this through its CoT."
     },
     "umwlh6v7h": {
@@ -999,27 +1127,23 @@
     },
     "umwlh6vxc": {
       "title": "decode",
-      "note": "Decoding is the process of generating tokens one at a time. The weights of each layer are read again and again for each new token. In each layer the new tokens attend to the keys and values of the previous layers (reading the KV cache). Decode is memory bandwidth bound."
+      "note": "Decoding is the process of generating tokens one at a time. The weights of each layer are read again and again for each new token. In each layer the new tokens attend to the keys and values of the previous tokens (reading the KV cache). Decode is memory bandwidth bound."
     },
     "umwlhb019": {
-      "title": "KV cache",
+      "title": "key-value cache",
       "note": "When our LLM is generating a response, the keys and values of previously generated tokens do not change. To avoid continuously recomputing these values, we cache them. This process is memory-bound. \n\nKV cache grows linearly, potentially causing KV caches to overtake model weights themselves in memory usage for extremely long sequences."
     },
     "umwlhpunw": {
       "title": "speculative decoding",
       "note": "This is a technique used to drastically speed up inference. Not to be confused with greedy decoding - they can actually be used together. We ask a smaller, faster model to generate k tokens (e.g. generate four tokens) and pass these into our larger model. The larger model treats verifying these as a prefill phase, instead of a decode phase, significantly improving latency. If the four tokens are good, keep them. Else, keep the longest acceptable run (first two tokens could be good, last two bad), generate the next token yourself, and continue speculating.\n\nThere is clever math that proves this technique is identical in distribution to having the big model generate the answer itself. \n\nAlmost all models being served today likely use some form of speculative decoding."
     },
-    "umwlgqbx7": {
-      "title": "Large Language Models",
-      "note": "Large language models (LLMs) are predominantly based on the transformer architecture, introduced by researchers at Google in 2017. They surged in popularity after OpenAI launched ChatGPT in November 2022. The term originally referred to models that processed only text, but it now also covers multimodal models that accept images, audio or video alongside text.\n\nResearchers have also explored alternatives, such as the Mamba architecture and diffusion-based generation. Even so, the autoregressive transformer remains the center of attention."
-    },
     "umwlgqbcv": {
       "title": "Vision Language Models",
-      "note": "Vision Language Models (VLM) take in both images and text. They are multimodal. The simple idea is to use a Vision Transformer to convert the image into a type of embedding the regular Language Model can accept. This lets images \"mix\" with text, enabling VLMs to answer questions containing both images and text."
+      "note": "Vision Language Models (VLMs) take in both images and text. They are multimodal. The simple idea is to use a Vision Transformer to convert the image into a type of embedding the regular Language Model can accept. This lets images \"mix\" with text, enabling VLMs to answer questions containing both images and text."
     },
     "umwljuysy": {
       "title": "Vision Transformers",
-      "note": "Vision Transformers (ViTs) apply the transformer architecture towards images. They process images in patches (e.g. a 14x14 square) and typically transform each patch into an embedding. Most VLMs consist of combining an LLM and a ViT together."
+      "note": "Vision Transformers (ViTs) apply the transformer architecture to images. They process images in patches (e.g. a 14x14 square) and typically transform each patch into an embedding. Most VLMs consist of combining an LLM and a ViT together."
     },
     "umwljzler": {
       "title": "autoregressive",
@@ -1038,22 +1162,25 @@
       "title": "Classical Machine Learning"
     },
     "uded9722d-991d-4253-87eb-194b451248a1": {
-      "note": "The frequency domain, in my opinion, is incredibly difficult to really understand, so this explanation will remain overly simplified. The idea is that in most images we've got two areas: high-frequency areas and low-frequency ones.\n\nHigh-frequency areas have lots of fine, rapidly-changing details, such as a photo of the many blades of waving grass on the ground, or a microscropic view of a cell. Low-frequency areas are smooth. Picture a blue sky or a plain and boring white wall.\n\nConsider a 1920x1080 black and white image. Instead of representing each pixel as a number between 0-255 signalling how bright that pixel is, we now have 1920x1080 complex numbers. Each complex number contains the magnitude and phase of a certain pattern - sorta like how present it is and where it started being present. The angle and period of the pattern are derived from the angle of that point from the centre of an image and and how far that coordinate is from the centre of an image. I recommend watching a video on this as you will likely remain confused if you only read blogs.\n\nIf I took an image of a brick wall, vertical and horizontal edges would be very present (since bricks are rectangular), but diagonal edges probably wouldn't be too present.\n\nFrequency domains are useful for image sharpening and blurring. If I wanted to blur an image, I could just delete all the high frequency parts."
+      "note": "The frequency domain, in my opinion, is incredibly difficult to really understand, so this explanation will remain overly simplified. The idea is that in most images we've got two areas: high-frequency areas and low-frequency ones.\n\nHigh-frequency areas have lots of fine, rapidly-changing details, such as a photo of the many blades of waving grass on the ground, or a microscopic view of a cell. Low-frequency areas are smooth. Picture a blue sky or a plain and boring white wall.\n\nConsider a 1920x1080 black and white image. Instead of representing each pixel as a number between 0-255 signalling how bright that pixel is, we now have 1920x1080 complex numbers. Each complex number contains the magnitude and phase of a certain pattern - sorta like how present it is and where it started being present. The angle and period of the pattern are derived from the angle of that point from the centre of an image and how far that coordinate is from the centre of an image. I recommend watching a video on this as you will likely remain confused if you only read blogs.\n\nIf I took an image of a brick wall, vertical and horizontal edges would be very present (since bricks are rectangular), but diagonal edges probably wouldn't be too present.\n\nFrequency domains are useful for image sharpening and blurring. If I wanted to blur an image, I could just delete all the high frequency parts."
     },
     "u062bec1a-3116-41b8-9f3d-eb5e548a12b4": {
-      "title": "loss functions"
+      "title": "loss functions",
+      "note": "Loss functions signal to us how incorrect our model's prediction is."
     },
     "u80f7a2e0-6b85-42cd-bc24-2498fe8ae61b": {
-      "title": "SwiGLU"
+      "title": "Swish-Gated Linear Unit"
     },
     "ue35b9b58-694d-4a79-9d46-959b925ac510": {
       "title": "initialisation"
     },
     "ued1da260-09c7-4d53-aed7-778de1322f89": {
-      "title": "backpropagation"
+      "title": "backpropagation",
+      "note": "Backpropagation is the process by which we determine how each weight in the model affects our loss. The idea relies heavily on the chain rule from calculus. \n\nLet's say we have a model with four layers, designed for some classification task. We begin by computing our loss (how wrong our prediction is). We can then consider how the weights in the fourth layer affect our loss. If the weights heavily contributed to the loss, we should probably adjust those weights more. To propagate this error backwards, we then determine how the weights in the third layer affect the fourth. Then, we determine how the weights in the second layer affect the third, and so on. This is how the signal from the loss propagates through the network."
     },
     "ufbda9578-0bcb-4f51-9a7a-a9682a95a7f6": {
-      "title": "Computer Vision"
+      "title": "Computer Vision",
+      "note": "Computer vision usually refers to using computers to ingest visual data and do something with that. For example, we might want to:\n\n- Use our camera footage to track how many visitors are entering our store every day. \n- Analyse an X-ray for signs of cancer.\n- Improve the accuracy of Face ID. \n\nThese are all computer vision tasks."
     },
     "ufdf07e0b-ff08-49b9-8045-d7d66db48dc4": {
       "title": "Deep Learning"
@@ -1063,19 +1190,15 @@
       "note": "Domains are different ways to represent the information within an image. Thinking of images as pixels is pretty intuitive. There are, however, many other ways to represent images too! \n\nMathematically, we can think of switching domains as a change of basis."
     },
     "umwixb2wh": {
-      "title": "Foundation Models & LLMs"
+      "title": "Large Language Models",
+      "note": "This focuses on everything related to Large Language Models.\n\nLarge language models (LLMs) are predominantly based on the transformer architecture, introduced by researchers at Google in 2017. They surged in popularity after OpenAI launched ChatGPT in November 2022. The term originally referred to models that processed only text, but it now also covers multimodal models that accept images, audio or video alongside text.\n\nResearchers have also explored alternatives, such as the Mamba architecture and diffusion-based generation. Even so, the autoregressive transformer remains the center of attention."
     },
     "umwj20i3k": {
-      "title": "Robotics"
-    },
-    "umwj021w0": {
-      "title": "GRPO"
-    },
-    "umwj022hi": {
-      "title": "DPO"
+      "title": "Robotics",
+      "note": "Robotics deals with robots!"
     },
     "umwlgrszb": {
-      "note": "How do we alter the process of when a model generates a response?",
+      "note": "How do we alter the process by which a model generates a response?",
       "title": "decoding & sampling"
     },
     "umwlh6qe1": {
@@ -1085,10 +1208,155 @@
       "title": "optimizations"
     },
     "umwj0iacw": {
-      "note": "The"
+      "note": "The",
+      "title": "Jacobian lens"
     },
     "uad5fd9d0-bb2e-4ce6-b234-0cefacd86f53": {
-      "title": "tasks"
+      "title": "tasks",
+      "note": "This section describes the tasks vision models set out to accomplish."
+    },
+    "u1cc37379-3032-4e6d-a080-839651b865ed": {
+      "note": "The sim-to-real issue describes the discrepancy between training a robot in a simulation versus deploying it in real environments. Simulations of reality are often imperfect and fail to capture the exact physics of our world, causing robots trained in simulations to underperform in the real world."
+    },
+    "u3a26c72b-4855-48d9-b8e7-4dc5546edc76": {
+      "title": "Reinforcement Learning from Human Feedback"
+    },
+    "u4dcfe4b3-8252-4f4f-8fa7-8cb606d15dc1": {
+      "note": "The Joint-Embedding Predictive Architecture is a model that takes in images or videos and outputs embeddings to represent these images or videos. JEPA's core objective is to represent the world without influence from ???",
+      "title": "Joint-Embedding Predictive Architecture"
+    },
+    "u5c9911fc-ede3-4a78-b567-22ab83413c84": {
+      "note": "Tools are functions that agents can call to get things done. If you asked ChatGPT what the weather is today, it couldn’t answer you without external help. The weather today wasn’t in its training data.\n\nIt can call a tool to search the internet for the current weather. In practice, Chat might output something like this.\n\n<tool_call>{\"name\": \"web_search\", \"arguments\": {\"query\": \"Berkeley weather\"}}</tool_call>\n\nOur ChatGPT app detects “<tool_call>” and immediately knows “hey, the user wants to use a tool now”. It parses the argument and runs a function (usually a simple Python one) to search the web for that exact thing. It then returns the answer to Chat, who can now tell you the answer. The exact way these answers are passed around is discussed in harnesses."
+    },
+    "u6f62e386-263c-4e79-a720-212257296482": {
+      "note": "Residual connections were famously introduced by ResNet to address issues within very deep networks. We observed that networks with many layers would often encounter vanishing gradients - a phenomenon where weights near the start of the network would receive very little backpropagation signal and did not train well. This often resulted in incredibly deep networks underperforming shallower networks. Residual connections resolve this by literally adding the input at a certain earlier point in the network to a later point in it.\n\nImagine we have a network with 17 layers. We observe our previous 16 layer network can already classify an image. At the very least, we want to preserve that functionality. The 17th layer needs to output f(x) = x to do this. However, if we add the 17th layer's own input back to its output, then we only need our 17th layer to output f(x) = 0 (simply set all weights and biases to 0), which is a much easier task."
+    },
+    "u9f8605e9-8220-4981-926d-b06bc1252cda": {
+      "note": "Benchmarks consist of a series of tasks in a specific domain that a model has to complete. The model is typically run many times on a benchmark and the average score is taken. There are a variety of prominent benchmarks today such as GPQA that tests graduate-level science, BrowseComp that tests web browsing, and SWE-bench that tests programming ability."
+    },
+    "u13b5da65-8459-415e-beea-178e119f317b": {
+      "note": "Activation functions are crucial for introducing non-linearity into a neural network. Without them, most neural networks would collapse into a singular linear function (y=mx+c) and become relatively useless."
+    },
+    "u23e5c2c5-9c6b-48d2-918b-76227aafeed9": {
+      "note": "Segmentation relates to finding outlines around certain key objects within a picture. For example, if I gave you a picture of a dog sitting on grass, how do I trace the outline of the dog and segment it? \n\nSegmentation is typically used in medical scans, self-driving cars, and background removal."
+    },
+    "u27cefd59-d26f-4410-ad30-451351ced78b": {
+      "note": "There exist several tasks where defining task success is complicated. For example, explaining a concept correctly. There is no universal best way to explain linear regression, but most people can tell when an explanation is intuitive versus when it's horrid.\n\nLLM-as-a-judge tackles this by using LLMs to judge the quality of responses. They are typically given a rubric beforehand, informing the LLM what to look out for.",
+      "title": "Large Language Model as a Judge"
+    },
+    "u53a5b122-f6bc-405c-a508-97e9cbd1bf62": {
+      "note": "Normalization is typically done by subtracting the mean and dividing by the standard deviation + some very small value (to prevent division by zero). \n\nNormalization can be done across a batch of inputs, in between certain layers, or not done at all. The famous paper Attention is All You Need implemented normalization after the attention layer (post-norm), although most architectures use pre-norm instead."
+    },
+    "u53d909d0-eca8-423f-8ca3-eaf92a9ffb30": {
+      "note": "Agents are LLMs with tools. The objective is to extend the functionalities of a basic LLM. Instead of a simple chatbot, agents are able to perform tasks end-to-end. For example, they could use a web-search tool to find you the cheapest flights to Hawaii and then use a browser tool to book it in your Chrome browser."
+    },
+    "u55c96259-6644-4df5-a5fc-c89758a8e314": {
+      "note": "Most agents are reactive. Always-on agents aim to be proactive instead, doing things before you ask for them. For example, they might scan your email and send you a reminder that someone is trying to reach you about your extended car warranty.\n\nBeyond basic scanning capabilities, today’s proactive agents can be incredibly intelligent. I once forgot about a piece of homework. Overnight (without being asked), it scanned my course website and told me I’ve got a deadline today that the instructors added later.\n\nExamples include Meta’s Muse, X’s Grokbot, or ChatGPT dots."
+    },
+    "u62c24063-c927-4d36-b19c-62b087b4421d": {
+      "note": "Polysemanticity is the idea that neurons may represent more than a singular concept. We may run tests and realise a neuron is connected to lying. To prevent the model from lying, we simply ensure this neuron never activates. However, this neuron may also have other functions such as detecting if a sentence is grammatically correct. As a result, turning it off may also have unintended consequences."
+    },
+    "u66ac758d-1e61-4376-894f-9db75e505671": {
+      "note": "Clustering algorithms are designed to find clusters (or groups) of data."
+    },
+    "u89e0247c-2e3e-4fd7-ac4a-246f8991c1e8": {
+      "note": "Typically referred to as RSI, this is a scenario where a model continuously researches and finds ways to better itself, without human intervention. The reason this is such a frightening idea for a lot of people is primarily because it may lead to an exponential \"explosion in intelligence\", where, as we increase the amount of compute, the rate of intelligence also increases exponentially.",
+      "title": "Recursive self-improvement"
+    },
+    "u94d8d224-e822-40f8-be3c-469ed70fea29": {
+      "note": "Evaluations are the process of testing a model's ability on a specific domain."
+    },
+    "u117fe6fa-d945-4f3e-ba10-ac2097735d8d": {
+      "note": "Exactly as the name says. How do we detect specific objects in an image? This becomes incredibly useful in contexts where we need to count things, for example tracking footfall in a mall or tracking the number of potatoes our factory is producing."
+    },
+    "u346c52bf-e7df-4b00-a18a-31b259dd5b78": {
+      "title": "Kahneman-Tversky Optimization"
+    },
+    "u993cf888-9b28-4de0-bb76-68c1e4efc7bf": {
+      "note": "Diffusion has traditionally been used for image generation. The intuition is that we can start from a completely normal image and gradually add noise to degrade this image. Very slowly, the image becomes unrecognisable, morphing into random pixels that resemble the static you see on old TVs when you lose signal.\n\nNow what if we could train a model to predict what noise was added at every step? And then, very slowly, regenerate the original image? This idea, while seeming rather ridiculous on the surface, turns out to work amazingly well."
+    },
+    "u4156b00c-ce2f-4d01-b0ac-fc4d32b1b6f0": {
+      "title": "Uniform Manifold Approximation and Projection"
+    },
+    "u6719c4d0-afee-4d86-a0c7-53bf92684f12": {
+      "note": "Transformers were famously introduced in the 2017 paper \"Attention Is All You Need\". They consist of an encoder and decoder."
+    },
+    "u6950d07c-44cb-4057-9e07-925178dc068b": {
+      "note": "RANSAC (Random Sample Consensus) is a non-deterministic algorithm to determine the parameters of some model. The key idea is that we want to avoid standard regression methods that use all the data points at once, and instead slowly build up our model from the smallest subset of data we can.\n\n1. Select a random subsample of all your data points.\n2. Fit a model only using those points.\n3. Consider all other points in the dataset. Do they fit your model with some acceptable amount of error? If they do, they are inliers. Else, they are outliers.\n4. Repeat this, varying the subsample chosen, and keeping track of the number of inliers.\n5. Keep the subsample with the most inliers. Use all the inliers and refit to obtain the final model.\n\nThis technique is popularly used when stitching two images together. Here we’d use key points from both images (e.g. corners of a table) as data points instead.",
+      "title": "Random Sample Consensus"
+    },
+    "u43773cf2-e035-436c-9dd8-7b32d388321c": {
+      "note": "Bias is the assumptions a model makes about a distribution of data. A method like linear regression would have strong bias, since it's assuming the data is linear. Variance is the sensitivity of the model's output to changes in training data. Imagine a wiggly curve that deliberately ensures it goes through each and every point in the training data. Usually, models with high variance tend to overfit and perform poorly on the testing set. Models with high bias tend to perform poorly on both the training set and the testing set. However, it has been shown today that with proper regularization we can achieve both low bias and variance."
+    },
+    "u93114398-de0d-4b62-b0c5-9e247fbd3a70": {
+      "title": "Density-Based Spatial Clustering of Applications with Noise"
+    },
+    "ua59f74d2-584d-4b37-ad7e-5875e6e39712": {
+      "note": "Scaling laws describe how model capabilities improve as training data and model size increase."
+    },
+    "ua226d790-f004-474c-b903-e825623be65b": {
+      "note": "LLMs generate outputs slowly. However, if we could reduce their memory footprint, we could batch more requests and serve them more quickly. This is precisely the problem MoE architectures aim to tackle. The simple idea is to split the model into several \"experts\", and add a router at the start to direct inputs to the right expert. At inference time, the model only needs to activate a subset of its weights to answer a query, reducing the overall computation needed. You may have seen model names such as Qwen3-30B-A3B. These are MoE models that have 30 billion parameters in total, but only 3 billion are active at any time."
+    },
+    "uaad9f9bf-b559-4715-838d-36d030b5af50": {
+      "note": "The PRH is a simple yet elegant idea that all models converge to common representations. For example, take two different language models and inspect their representations for the sentence \"The capital of France is\". If we take this internal representation from one model, scale it and rotate it, and plug it into another model, it has been shown that the other model will still predict the next token as \"Paris\" correctly."
+    },
+    "uac3c080c-6666-4c53-ac04-5ab7641c13fa": {
+      "title": "User Interfaces"
+    },
+    "ub772fe56-7f4b-4626-9b72-64d6ae0cbb03": {
+      "title": "t-Distributed Stochastic Neighbor Embedding"
+    },
+    "ubbbd3adb-7ad7-41d9-9d4f-a8790110c6c1": {
+      "note": "Overfitting is when a model performs well on the training dataset but poorly on the hidden testing dataset. We say the model has fit too well (\"over\" fit) to the training data, and is not able to generalize."
+    },
+    "ubc33a860-467e-4515-946e-71ecc9391fe5": {
+      "note": "Attention, in the context of text, allows a current word to \"attend\" to previous words. Each word, or more precisely, token, possesses a key, a query, and a value (all just vectors). We can take the query from our current token and find the dot product against the key vectors in the previous tokens to determine which tokens are related to which. For example, in the sentence \"The lazy cat jumped over the brown dog.\", the query vector from \"dog\" might have a high attention score with the keys \"brown\" and \"jumped\", but a low score with \"lazy\"."
+    },
+    "uc15b909a-23ba-495b-91e8-5d5e0e53bdce": {
+      "note": "Principal Component Analysis typically tries to find the \"Principal Components\" that are able to explain the greatest amount of variance within our data. Principal components are linear combinations of our features. If we had a dataset of flowers with features `petal_length`, `petal_count`, `stem_length` and so on, our principal component P1 could be 0.1 x `petal_length` + 0.7 x `petal_count` - 1.2 x `stem_length`.",
+      "title": "Principal Component Analysis"
+    },
+    "uc15dc0e5-2869-4a84-8523-0116981f4e11": {
+      "note": "How massive teams of agents come together to conquer tasks."
+    },
+    "uc98b1075-5276-4d04-a8a4-92a7f52d77bd": {
+      "note": "Distillation refers to the act of distilling knowledge or abilities from a stronger model into a weaker one. You may notice that several frontier labs no longer expose their models' chain of thought to prevent distillation."
+    },
+    "uc4274a5b-d6a1-4fd9-bfc8-0af4700bac97": {
+      "note": "The traditional way in which we represent images in the spatial domain is typically by having three separate *channels* for each pixel. \n\nTake a standard 1920x1080 image. That would contain approximately 2 million pixels. Each pixel has a certain colour. If I took your mugshot, the center pixels would be skin-colored, and the outer pixels might be the color of the prison facility. We typically represent each pixel as a combination of red, green, and blue, with a scale between 0-255, depending on the intensity. If we say each pixel is represented by a (R, G, B) list, then:\n\n- A pure red pixel: (255, 0, 0)\n- A purple pixel: (128, 0, 128)\n- A brown pixel: (165, 42, 42)\n- A grey pixel: (128, 128, 128)\n\nSo really, to represent an image that is 1920x1080, we'd just have about 1080 rows of pixels, with each row containing 1920 of these pixel lists. The total number of values across all three colors we'd store would then be 1920x1080x3.\n\nThink about how we would represent white pixels or black pixels!"
+    },
+    "ucbd93cf6-1ed6-4971-99dd-36684774264e": {
+      "note": "The Rectified Linear Unit is a simple function that takes in input x and outputs 0 for x<0, and returns x for x>=0. If I feed ReLU -1, it'll return 0. If I feed it 2034, it'll return 2034.",
+      "title": "Rectified Linear Unit"
+    },
+    "ud106a3b3-c6c4-43cb-bf87-9cd411c8d58e": {
+      "note": "Convolutional neural networks are primarily used to process images, although they may be used to process text and other modalities as well. Their main function is classification. For example, finding out whether an image is a dog or a cat.\n\nDefining a convolution only using my writing is difficult, but I'll try. Imagine a black and white image of a cat. We represent black pixels with 0, and white pixels with 1. Now we've got a square matrix of 0s and 1s, representing the entire image. We take a much smaller square matrix (filter) and slide it over our cat image, multiplying it element-wise (like a dot product) at every point.\n\nThe result is a new matrix that may carry specific information. For example, certain filters may be used to detect edges or corners, so our new matrix will encode information about where these edges or corners are.",
+      "title": "Convolutional Neural Networks"
+    },
+    "uda944bb2-4e63-4cf8-b21a-d55190c4540a": {
+      "note": "Regularization comes in several forms. The key idea is to prevent overfitting. For example, you may penalize a model for having weights that are too large. You might also force certain neurons during training to deactivate and receive no training signal, a practice called dropout."
+    },
+    "ude9d93a8-3e55-446f-9eed-6c30a6297b0c": {
+      "note": "Dimensionality reduction methods are useful when trying to visualise high-dimensional data on a 2D screen. One example could be visualising the embedding produced by a vision transformer to determine how it classifies and clusters different images."
+    },
+    "udffddaea-d321-42c9-b7e6-beff1bad4d34": {
+      "note": "K-means clustering is an unsupervised clustering algorithm. Given a dataset, for example a set of 3D points: (3,1,0), (-2,1,5), (6,1,0)... It follows the following steps:\n\n1. Initialise K random centroids (random points basically). These are our initial cluster centres.\n2. Calculate the Euclidean distance of each point within our dataset to each centroid.\n3. Assign each point to its nearest cluster centre.\n4. Derive a new cluster centre by calculating the mean of all points within a cluster.\n5. Repeat steps 2 to 4 until satisfied.\n\nWe can use k-means when we don't know the exact structure of the data. For example, we might have a dataset about certain penguins containing features such as `flipper_length`, but we don't know how many species there are. We can use k-means clustering while continuously varying k to make a reasonable guess."
+    },
+    "ue9dd8646-fd55-46e1-ba19-c226c0477317": {
+      "note": "This section is comprised of UI and software. Software generally contains a useful set of libraries or applications you can install to make development easier. UI instead contains tasteful visuals to use as inspiration when designing anything.",
+      "title": "Software & User Interfaces"
+    },
+    "ue6155016-3f43-4742-a848-acc962b9faef": {
+      "note": "Gradient descent is the essence of deep learning. The steps are as follows:\n\n1. We have some loss which tells us how incorrect our model is. \n2. For each weight in the model, we calculate dL/dw, the change in loss with respect to the weight.\n3. We update the weights using w_new = w_old - alpha x dL/dw. Alpha is the learning rate, or how fast the model learns. \n\nIntuitively, if our model is very close to the correct solution, dL/dw should be very small, and hence our updates to the weights will also be very small. There is almost this idea of slowly descending down a valley with the objective of reaching the very bottom. As we near the bottom of the valley, we take smaller and smaller steps, cautious not to overshoot and miss the very bottom."
+    },
+    "uf578ffa2-7a6b-4962-af43-08a17aa7053a": {
+      "note": "A looped transformer takes the hidden state at some layer and \"loops\" it, passing it back into an earlier layer. This has been shown to improve performance while keeping the amount of GPU memory needed to host the model constant. Typically, we loop only the middle or later layers."
+    },
+    "umwj0h6zo": {
+      "note": "Circuits are paths of interconnected neurons that perform certain tasks. For example, a set of neurons in a vision model may be responsible for determining if a dog is facing left or facing right."
+    },
+    "umwk7yqze": {
+      "note": "Tools we use to perform mechanistic interpretability"
     }
   },
   "deleted": [],
@@ -1101,11 +1369,6 @@
     [
       "umwlhpunw",
       "umwlh6vxc",
-      "related"
-    ],
-    [
-      "umwlgqbcv",
-      "umwlgqbx7",
       "related"
     ],
     [
@@ -1126,11 +1389,6 @@
     [
       "umwj20q3a",
       "umwlgqbcv",
-      "related"
-    ],
-    [
-      "umwlh3050",
-      "umwlgqbx7",
       "related"
     ],
     [
@@ -1171,6 +1429,76 @@
     [
       "ua226d790-f004-474c-b903-e825623be65b",
       "u6719c4d0-afee-4d86-a0c7-53bf92684f12",
+      "related"
+    ],
+    [
+      "umwlgqbcv",
+      "umwixb2wh",
+      "related"
+    ],
+    [
+      "umwlh3050",
+      "umwixb2wh",
+      "related"
+    ],
+    [
+      "u43773cf2-e035-436c-9dd8-7b32d388321c",
+      "uda944bb2-4e63-4cf8-b21a-d55190c4540a",
+      "related"
+    ],
+    [
+      "ubbbd3adb-7ad7-41d9-9d4f-a8790110c6c1",
+      "uda944bb2-4e63-4cf8-b21a-d55190c4540a",
+      "related"
+    ],
+    [
+      "ubbbd3adb-7ad7-41d9-9d4f-a8790110c6c1",
+      "u43773cf2-e035-436c-9dd8-7b32d388321c",
+      "related"
+    ],
+    [
+      "ud106a3b3-c6c4-43cb-bf87-9cd411c8d58e",
+      "uc4274a5b-d6a1-4fd9-bfc8-0af4700bac97",
+      "related"
+    ],
+    [
+      "u6a64a02e-90ce-4f7b-83ad-c2b36fa7a2d3",
+      "umwixb2wh",
+      "related"
+    ],
+    [
+      "u1062cc4f-fcc8-4548-a599-36d349ea5f10",
+      "ufc2edad8-13cb-4254-956f-b76ba83af8ab",
+      "related"
+    ],
+    [
+      "ued1da260-09c7-4d53-aed7-778de1322f89",
+      "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "related"
+    ],
+    [
+      "ued1da260-09c7-4d53-aed7-778de1322f89",
+      "ue6155016-3f43-4742-a848-acc962b9faef",
+      "related"
+    ],
+    [
+      "ue6155016-3f43-4742-a848-acc962b9faef",
+      "u062bec1a-3116-41b8-9f3d-eb5e548a12b4",
+      "related"
+    ],
+    [
+      "umwk7yqzg",
+      "u62c24063-c927-4d36-b19c-62b087b4421d",
+      "related"
+    ],
+    [
+      "u81a73f13-bd85-470d-956f-c4117a761e97",
+      "u6f62e386-263c-4e79-a720-212257296482",
+      "related"
+    ],
+    [
+      "ufc2edad8-13cb-4254-956f-b76ba83af8ab",
+      "u33297d16-771c-4d1a-a12f-305eae02c110",
       "related"
     ]
   ],
@@ -1232,16 +1560,6 @@
       {
         "url": "https://arxiv.org/abs/2211.17192",
         "title": "Fast Inference from Transformers via Speculative Decoding"
-      }
-    ],
-    "umwlgqbx7": [
-      {
-        "url": "https://arxiv.org/abs/1706.03762",
-        "title": "Attention is All You Need"
-      },
-      {
-        "url": "https://openai.com/index/chatgpt/",
-        "title": "Introducing ChatGPT"
       }
     ],
     "umwlk1ho5": [
@@ -1416,6 +1734,10 @@
       {
         "title": "Research acceleration: The jagged frontier",
         "url": "https://openai.com/index/research-acceleration-jagged-frontier/"
+      },
+      {
+        "title": "Aligning Autoresearch: Co-Improvement between Agents and Humans",
+        "url": "https://arxiv.org/abs/2610.38882"
       }
     ],
     "u5c9911fc-ede3-4a78-b567-22ab83413c84": [
@@ -1442,10 +1764,6 @@
       {
         "title": "Scaling Swarms to Thousands of Agents",
         "url": "https://huggingfaceswarms-scaling-swarms.hf.space/"
-      },
-      {
-        "title": "Swarm Scaling",
-        "url": "https://www.tobyord.com/writing/swarm-scaling"
       }
     ],
     "u9f8605e9-8220-4981-926d-b06bc1252cda": [
@@ -1556,6 +1874,10 @@
       {
         "title": "(KV) Cache Rules Everything Around Me",
         "url": "https://x.com/CompleteSkeptic/status/2097738214589215173"
+      },
+      {
+        "title": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression",
+        "url": "https://arxiv.org/abs/2609.19969"
       }
     ],
     "umwizymrr": [
@@ -1648,22 +1970,80 @@
         "url": "https://arxiv.org/abs/2203.15556"
       }
     ],
-    "uf578ffa2-7a6b-4962-af43-08a17aa7053a": [
+    "u3a26c72b-4855-48d9-b8e7-4dc5546edc76": [
+      {
+        "title": "Deep Reinforcement Learning from Human Preferences",
+        "url": "https://arxiv.org/pdf/1706.03741"
+      }
+    ],
+    "u1e4b82a5-3e33-408e-933a-976830d5d0c7": [
+      {
+        "title": "Swarm Scaling",
+        "url": "https://www.tobyord.com/writing/swarm-scaling"
+      }
+    ],
+    "u6e40da4f-e9c8-4c6e-bd68-8b962c388272": [
+      {
+        "title": "The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale",
+        "url": "https://arxiv.org/abs/2406.17557"
+      }
+    ],
+    "u81a73f13-bd85-470d-956f-c4117a761e97": [
+      {
+        "title": "A Mathematical Framework for Transformer Circuits",
+        "url": "https://transformer-circuits.pub/2021/framework/index.html"
+      }
+    ],
+    "u83f2dad7-03a5-425b-a7ae-c35ca42f3976": [
+      {
+        "title": "mHC: Manifold-Constrained Hyper-Connections",
+        "url": "https://arxiv.org/abs/2512.24880"
+      }
+    ],
+    "u1062cc4f-fcc8-4548-a599-36d349ea5f10": [
       {
         "title": "Introducing Inkling 2 Mini",
         "url": "https://thinkingmachines.ai/news/inkling-2-mini/"
       }
     ],
-    "uec90c9f1-cd7d-4796-9b8b-002abdba6aed": [
+    "u55840925-cd9b-4739-bbd9-789154a96f88": [
       {
         "title": "Reducing Reward Hacking by Localizing Bad Behavior Instead of Penalizing It",
         "url": "https://alignment.anthropic.com/2026/graft/"
       }
     ],
-    "u3a26c72b-4855-48d9-b8e7-4dc5546edc76": [
+    "ub5e72b17-f83d-49eb-9e74-7dc4003f75e9": [
       {
-        "title": "Deep Reinforcement Learning from Human Preferences",
-        "url": "https://arxiv.org/pdf/1706.03741"
+        "title": "ImageNet Large Scale Visual Recognition Challenge",
+        "url": "https://arxiv.org/abs/1409.0575"
+      }
+    ],
+    "ub7cedc54-2f98-4480-b8e6-b1df9172d321": [
+      {
+        "title": "GenImage: A Million-Scale Benchmark for Detecting AI-Generated Image",
+        "url": "https://arxiv.org/abs/2306.08571"
+      }
+    ],
+    "uc9936c6f-f91d-4086-86e1-9e91ad296614": [
+      {
+        "title": "Microsoft COCO: Common Objects in Context",
+        "url": "https://arxiv.org/abs/1405.0312"
+      }
+    ],
+    "uf99ec8d8-a3e6-499a-9a5d-3a5449785153": [
+      {
+        "title": "Common Crawl",
+        "url": "https://commoncrawl.org/"
+      }
+    ],
+    "umwixb2wh": [
+      {
+        "title": "Attention is All You Need",
+        "url": "https://arxiv.org/abs/1706.03762"
+      },
+      {
+        "title": "Introducing ChatGPT",
+        "url": "https://openai.com/index/chatgpt/"
       }
     ]
   }
