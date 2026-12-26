@@ -504,7 +504,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
 
   on($("r-connections"), "click", (e) => {
     const un = e.target.closest("[data-unlink]");
-    if (un) { dropConnection(un.dataset.unlink); saveLinks(); return renderReader(); }
+    if (un) { dropConnection(un.dataset.unlink); saveLinks(); refresh(); return renderReader(); }
     const change = e.target.closest("[data-relation]");
     if (change && editable) {
       const n = subj(), [from, to, type] = change.dataset.relation.split("|");
@@ -532,7 +532,7 @@ export function mountGarden(host, file, { editable = false, saveUrl = "", saveSn
     const pick = (i) => {
       const r = found[i]; if (!r) return;
       addConnection([f.id, r.m.id, "related"]);
-      saveLinks(); renderReader(); $("r-link")?.focus();
+      saveLinks(); refresh(); renderReader(); $("r-link")?.focus();
     };
     input.focus();
     on(input, "input", () => { sel = 0; show(); });
